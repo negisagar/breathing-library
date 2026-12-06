@@ -22,27 +22,40 @@ const practices = {
     shape: 'bee',
     defaults: { inhale: 3, exhale: 5, rounds: 5, showCues: true, beeSound: false },
     phases: [['inhale', 'Breathe in gently'], ['exhale', 'Hum as you breathe out']]
-  }
-};
-
-const guides = {
+  },
   'long-exhale': {
     title: 'Long Exhale',
-    description: 'Try a smooth out-breath that lasts a little longer than the in-breath.',
-    steps: ['Let your breathing settle before introducing a count.', 'Breathe in gently, then breathe out a little more slowly.', 'Return to your natural pace whenever you need to.'],
-    source: 'https://www.asph.nhs.uk/relaxation-breathing-and-mindful-movement'
+    description: 'Breathe in gently as the tide rises. Let it recede on a longer, easy exhale.',
+    note: 'Choose a longer exhale that still feels comfortable.',
+    source: 'https://www.asph.nhs.uk/relaxation-breathing-and-mindful-movement',
+    shape: 'tide',
+    defaults: { inhale: 3, exhale: 5, rounds: 6, showCues: true },
+    phases: [['inhale', 'Breathe in gently'], ['exhale', 'Breathe out slowly']]
   },
   alternate: {
     title: 'Alternate Nostril',
-    description: 'Nadi Shodhana alternates which nostril you breathe through.',
-    steps: ['Sit comfortably and gently close the right nostril.', 'Inhale on the left, switch sides, and exhale on the right.', 'Inhale on the right, then switch back and exhale on the left.'],
-    source: 'https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=56'
+    description: 'Sit comfortably. Use your right thumb to gently close your right nostril and your right ring finger to close your left nostril. The highlighted side is the one you breathe through.',
+    note: 'Breathe in left, out right, in right, then out left. Switch sides gently between cues.',
+    source: 'https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=56',
+    sessionHint: 'Nadi Shodhana · Follow the highlighted side and the inhale or exhale cue.',
+    shape: 'nostril',
+    defaults: { inhale: 4, exhale: 4, rounds: 5, showCues: true },
+    phases: [
+      ['inhale', 'Inhale through your left nostril', 'left'],
+      ['exhale', 'Exhale through your right nostril', 'right'],
+      ['inhale', 'Inhale through your right nostril', 'right'],
+      ['exhale', 'Exhale through your left nostril', 'left']
+    ]
   },
   belly: {
     title: 'Belly Breathing',
-    description: 'Notice the movement of your abdomen with each breath.',
-    steps: ['Sit supported or lie comfortably and rest one hand on your belly.', 'Notice your hand rise as you inhale and fall as you exhale.', 'Keep the breath gentle and let your shoulders rest.'],
-    source: 'https://www.cuh.nhs.uk/patient-information/introduction-to-relaxation/'
+    description: 'Sit supported or lie comfortably. Rest one hand on your belly and notice it rise and fall with each easy breath.',
+    note: 'Use your own rhythm, or turn off self-paced mode to follow a gentle count.',
+    source: 'https://www.cuh.nhs.uk/patient-information/introduction-to-relaxation/',
+    sessionHint: 'Rest a hand on your belly and let your shoulders settle.',
+    shape: 'belly',
+    defaults: { inhale: 4, exhale: 4, rounds: 6, showCues: true, selfPaced: true, minutes: 2 },
+    phases: [['inhale', 'Notice your belly rise'], ['exhale', 'Let your belly fall']]
   }
 };
 
@@ -55,10 +68,10 @@ const progress = get('progress');
 const playPause = get('play-pause');
 const dialog = get('setup');
 const form = get('setup-form');
-const guideView = get('guide');
 const formControls = form.elements;
 const saved = new Map();
 const countdownMs = 3000;
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let selected;
 let session;
@@ -82,23 +95,45 @@ function readSettings() {
     holdOut: formControls.holdOut.disabled ? 0 : formControls.holdOut.valueAsNumber,
     rounds: formControls.rounds.valueAsNumber,
     showCues: formControls.showCues.checked,
-    beeSound: !formControls.beeSound.disabled && formControls.beeSound.checked
+    beeSound: !formControls.beeSound.disabled && formControls.beeSound.checked,
+    selfPaced: !formControls.selfPaced.disabled && formControls.selfPaced.checked,
+    minutes: formControls.minutes.valueAsNumber
   };
 }
 
 function createTimeline(practice, settings) {
+  if (settings.selfPaced) {
+    const duration = settings.minutes * 60_000;
+    return { phases: [{ key: 'natural', label: 'Notice each breath at your own pace', start: 0, duration }], roundMs: duration, totalMs: duration };
+  }
+
   let roundMs = 0;
   const phases = [];
-  for (const [key, label] of practice.phases) {
+  for (const [key, label, side] of practice.phases) {
     const duration = settings[key] * 1000;
     if (duration === 0) continue;
-    phases.push({ key, label, start: roundMs, duration });
+    phases.push({ key, label, side, start: roundMs, duration });
     roundMs += duration;
   }
   return { phases, roundMs, totalMs: roundMs * settings.rounds };
 }
 
-function updateSessionLength() {
+function updateSetupControls() {
+  const shape = practices[selected].shape;
+  const selfPaced = shape === 'belly' && formControls.selfPaced.checked;
+  get('phase-timings').hidden = selfPaced;
+  get('phase-timings').disabled = selfPaced;
+  get('round-options').hidden = selfPaced;
+  formControls.rounds.disabled = selfPaced;
+  formControls.showCues.disabled = selfPaced;
+  get('minutes-option').hidden = !selfPaced;
+  formControls.minutes.disabled = !selfPaced;
+  formControls.inhale.max = shape === 'tide' ? 29 : 30;
+  const inhale = formControls.inhale.valueAsNumber;
+  formControls.exhale.min = shape === 'tide'
+    ? Math.min(30, Math.max(2, Math.floor(inhale || 1) + 1))
+    : 1;
+
   const settings = readSettings();
   const length = form.checkValidity()
     ? formatTime(createTimeline(practices[selected], settings).totalMs / 1000)
@@ -120,8 +155,17 @@ function openSetup(id) {
   writeText(get('setup-title'), practice.title);
   writeText(get('setup-description'), practice.description);
   const isBee = practice.shape === 'bee';
+  const isBelly = practice.shape === 'belly';
   writeText(get('exhale-label'), isBee ? 'Exhale with hum' : 'Exhale');
   get('bee-instructions').hidden = !isBee;
+  get('practice-instructions').hidden = !practice.source;
+  writeText(get('practice-note'), practice.note ?? '');
+  if (practice.source) get('practice-source').href = practice.source;
+  get('pace-option').hidden = !isBelly;
+  formControls.selfPaced.disabled = !isBelly;
+  formControls.selfPaced.checked = Boolean(settings.selfPaced);
+  const minutes = settings.minutes;
+  formControls.minutes.value = Number.isInteger(minutes) && minutes >= 1 && minutes <= 15 ? minutes : 2;
   formControls.beeSound.disabled = !isBee || !beeFlight.soundSupported;
   formControls.beeSound.checked = Boolean(settings.beeSound);
   get('bee-sound-option').hidden = formControls.beeSound.disabled;
@@ -133,28 +177,11 @@ function openSetup(id) {
     label.hidden = practice.shape !== 'box';
     label.querySelector('input').disabled = label.hidden;
   }
-  guideView.hidden = true;
-  form.hidden = false;
-  updateSessionLength();
-  showDialog('setup-title', isBee ? 'setup-description bee-instructions' : 'setup-description');
-  formControls.inhale.focus();
-}
-
-function openGuide(id) {
-  selected = id;
-  const guide = guides[id];
-  writeText(get('guide-title'), guide.title);
-  writeText(get('guide-description'), guide.description);
-  get('guide-steps').replaceChildren(...guide.steps.map(text => {
-    const item = document.createElement('li');
-    item.textContent = text;
-    return item;
-  }));
-  get('guide-source').href = guide.source;
-  form.hidden = true;
-  guideView.hidden = false;
-  showDialog('guide-title', 'guide-description');
-  get('close-guide').focus();
+  updateSetupControls();
+  const description = isBee ? 'setup-description bee-instructions'
+    : practice.source ? 'setup-description practice-instructions' : 'setup-description';
+  showDialog('setup-title', description);
+  (formControls.minutes.disabled ? formControls.inhale : formControls.minutes).focus();
 }
 
 function stopFrame() {
@@ -177,18 +204,28 @@ function handleRoute() {
   if (session) leaveSession();
   if (Object.hasOwn(practices, id)) {
     openSetup(id);
-  } else if (Object.hasOwn(guides, id)) {
-    openGuide(id);
   } else {
     if (dialog.open) dialog.close('navigation');
     if (id === 'practice-library') get(id).scrollIntoView();
   }
 }
 
-function drawShape(key, part) {
+function drawShape(key, part, side) {
   const inhale = key === 'inhale';
   const eased = (1 - Math.cos(part * Math.PI)) / 2;
-  if (session.practice.shape === 'circle') {
+  const shape = session.practice.shape;
+  if (shape === 'tide' || shape === 'belly') {
+    const fullness = key === 'natural' ? .5 : inhale ? eased : 1 - eased;
+    stage.style.setProperty('--breath-level', fullness.toFixed(4));
+    return;
+  }
+  if (shape === 'nostril') {
+    if (stage.dataset.nostrilSide !== (side ?? '')) stage.dataset.nostrilSide = side ?? '';
+    if (stage.dataset.breathDirection !== key) stage.dataset.breathDirection = key;
+    stage.style.setProperty('--air-travel', `${(inhale ? 1 - eased : eased) * 18}px`);
+    return;
+  }
+  if (shape === 'circle') {
     const fullness = inhale ? eased : 1 - eased;
     stage.style.setProperty('--circle-scale', .64 + .68 * fullness);
     stage.style.setProperty('--motion-fade', .45 + .55 * fullness);
@@ -207,7 +244,8 @@ function drawShape(key, part) {
 
 function updateScreen() {
   const { elapsed, totalMs, roundMs, phases, settings, status } = session;
-  const isBee = session.practice.shape === 'bee';
+  const shape = session.practice.shape;
+  const isBee = shape === 'bee';
   let cue = '';
   let round = 1;
 
@@ -218,7 +256,7 @@ function updateScreen() {
       const finished = status === 'finished';
       beeFlight.draw(finished ? 'exhale' : 'inhale', Number(finished), round, elapsed, status);
     } else {
-      drawShape('inhale', 0);
+      drawShape(settings.selfPaced ? 'natural' : 'inhale', 0);
     }
   } else {
     round = 1 + Math.floor(elapsed / roundMs);
@@ -232,16 +270,17 @@ function updateScreen() {
         if (settings.beeSound) beeFlight.playBuzz();
       }
     } else {
-      drawShape(phase.key, part);
+      drawShape(phase.key, part, phase.side);
     }
     cue = phase.label;
   }
 
   if (status === 'paused') cue = 'Paused';
-  const showCues = settings.showCues || (isBee && beeFlight.reducedMotion);
+  const showCues = settings.selfPaced || settings.showCues
+    || (motionPreference.matches && ['bee', 'tide', 'nostril', 'belly'].includes(shape));
   message.classList.toggle('visually-hidden', status === 'running' && elapsed >= 0 && !showCues);
   writeText(message, cue);
-  writeText(get('round-label'), 'Round ' + round + ' of ' + settings.rounds);
+  writeText(get('round-label'), settings.selfPaced ? 'Self-paced' : 'Round ' + round + ' of ' + settings.rounds);
   writeText(get('elapsed-label'), formatTime(Math.floor(Math.max(0, elapsed) / 1000)) + ' / ' + formatTime(totalMs / 1000));
   progress.value = Math.max(0, elapsed) / totalMs;
 }
@@ -296,7 +335,7 @@ function startSession(id, settings) {
   playPause.focus();
 }
 
-form.addEventListener('input', updateSessionLength);
+form.addEventListener('input', updateSetupControls);
 
 form.addEventListener('submit', event => {
   event.preventDefault();
@@ -307,7 +346,6 @@ form.addEventListener('submit', event => {
 });
 
 get('cancel-setup').addEventListener('click', () => dialog.close());
-get('close-guide').addEventListener('click', () => dialog.close());
 
 dialog.addEventListener('close', () => {
   if (dialog.returnValue === 'navigation') return;

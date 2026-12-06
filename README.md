@@ -2,9 +2,13 @@
 
 [Open the practice library](https://negisagar.github.io/breathing-library/)
 
-Manali Yogashala's breathing library pairs a six-card grid with configurable Circle, Box, and Humming Bee sessions. The library includes short guides for Long Exhale, Alternate Nostril, and Belly Breathing.
+Manali Yogashala's breathing library includes six configurable sessions: Circle, Box, Humming Bee, Long Exhale, Alternate Nostril, and Belly Breathing.
 
 Humming Bee follows the basic Bhramari practice in the [Ministry of Ayush Common Yoga Protocol](https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=60). The bee rises on the inhale and descends on the hummed exhale. The timings are adjustable and the sound cue is off by default.
+
+- **Long Exhale** uses a moving tide to cue a shorter inhale and longer exhale. [NHS practice guide](https://www.asph.nhs.uk/relaxation-breathing-and-mindful-movement)
+- **Alternate Nostril** guides one round through inhale left, exhale right, inhale right, and exhale left. [Ministry of Ayush Common Yoga Protocol](https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=56)
+- **Belly Breathing** starts in self-paced mode with an adjustable session timer. Turn off self-paced mode to follow the animated inhale and exhale cues. [Cambridge University Hospitals practice guide](https://www.cuh.nhs.uk/patient-information/introduction-to-relaxation/)
 
 ## Run locally
 
@@ -18,7 +22,7 @@ Open [http://localhost:4173](http://localhost:4173). The site uses plain HTML, C
 
 ## Add a practice
 
-Add a card to `docs/index.html` and a matching entry in the `practices` or `guides` catalog in `docs/practice.js`. Guided practices define their timed phases, defaults, and visual shape. Visual patterns share the session clock, progress display, and controls.
+Add a card to `docs/index.html` and a matching entry in the `practices` catalog in `docs/practice.js`. Guided practices define their timed phases, defaults, and visual shape. Visual patterns share the session clock, progress display, and controls.
 
 ## GitHub Pages
 

@@ -86,8 +86,6 @@ dialog { width: min(480px, calc(100% - 2rem)); max-height: calc(100% - 2rem); ov
 dialog::backdrop { background: #07110ed9; backdrop-filter: blur(6px); }
 dialog h2 { font-size: clamp(1.85rem, 5vw, 2.4rem); }
 dialog p { color: var(--muted); margin-top: .65rem; }
-dialog ol { padding-left: 1.4rem; }
-dialog li + li { margin-top: .5rem; }
 dialog a { color: var(--sage); }
 .timings { border: 0; margin: 1.3rem 0 0; padding: 0; }
 .timings legend { font-size: .88rem; color: var(--sage); font-weight: 650; margin-bottom: .62rem; padding: 0; }
@@ -104,7 +102,6 @@ input[type="checkbox"], progress { accent-color: var(--sage); }
 .button.secondary:hover { background: #344b40; }
 .button.primary { border-color: transparent; color: #15271d; background: var(--sage); }
 .button.primary:hover { background: #d4f1c4; }
-#close-guide { margin-top: 1.1rem; }
 .session { position: relative; min-height: calc(100svh - 76px); padding-block: 1.45rem 2rem; }
 .session-top { display: flex; justify-content: space-between; gap: .8rem; }
 .session-heading { text-align: center; margin-top: 1.6rem; }

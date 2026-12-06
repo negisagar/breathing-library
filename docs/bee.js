@@ -110,12 +110,5 @@ const beeFlight = (() => {
     if (document.hidden) stopBuzz();
   });
 
-  return {
-    draw,
-    enableSound,
-    playBuzz,
-    stopBuzz,
-    soundSupported: Boolean(AudioContext),
-    get reducedMotion() { return motionPreference.matches; }
-  };
+  return { draw, enableSound, playBuzz, stopBuzz, soundSupported: Boolean(AudioContext) };
 })();
