@@ -195,55 +195,23 @@
   padding-bottom: 2.4rem;
   background: radial-gradient(ellipse at 50% 43%, #536344, #26372d 66%, #203027);
 }
-.belly-outline {
-  position: relative;
-  width: clamp(140px, 29vw, 200px);
-  aspect-ratio: .96;
-  border: 1px solid #c2d9a174;
-  border-radius: 46% 46% 31% 31% / 34% 34% 28% 28%;
-  background:
-    radial-gradient(ellipse at 50% 0%, #365345 0 12%, #aac69c29 13%, transparent 14%),
-    linear-gradient(130deg, #cedead31, #7c976e29);
-  box-shadow: inset 0 0 34px #a1b88d22;
+.belly-illustration {
+  display: block;
+  width: clamp(192px, 46vw, 282px);
+  height: auto;
 }
+.belly-shirt { fill: url(#belly-shirt); stroke: #c8d9ae8f; stroke-width: 1; }
+.belly-shirt-seams { fill: none; stroke: #c6d7ab79; stroke-width: 1; stroke-linecap: round; }
 .belly-glow {
-  position: absolute;
-  inset: 38% 13% 7%;
-  border: 1px solid #d3e4ab64;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #dbe9ac4e, #a4b77a1a 67%);
+  transform-box: fill-box;
+  transform-origin: center;
   transform: scale(calc(.76 + var(--breath-level, .5) * .27));
-  box-shadow: 0 0 0 9px #c4d89915, 0 0 0 18px #c4d8990b;
 }
-.belly-hand {
-  position: absolute;
-  left: 34%;
-  top: 56%;
-  width: 44%;
-  aspect-ratio: 1.7;
-  transform: rotate(-17deg);
-  filter: drop-shadow(0 2px 4px #24312255);
-}
-.belly-hand::before {
-  content: "";
-  position: absolute;
-  inset: 11% 12% 5% 35%;
-  border-radius: 26% 36% 36% 27%;
-  background: #edc59b;
-}
-.belly-hand span {
-  position: absolute;
-  right: 43%;
-  width: 46%;
-  height: 17%;
-  border-radius: 999px;
-  background: #edc59b;
-}
-.belly-hand span:nth-child(1) { top: 0; width: 34%; transform: rotate(6deg); }
-.belly-hand span:nth-child(2) { top: 20%; width: 48%; }
-.belly-hand span:nth-child(3) { top: 40%; width: 53%; }
-.belly-hand span:nth-child(4) { top: 60%; width: 43%; }
-.belly-hand span:nth-child(5) { bottom: 0; right: 23%; width: 34%; transform: rotate(-24deg); transform-origin: right center; }
+.belly-ripple-outer { fill: url(#belly-ripple); stroke: #d7e3a84b; }
+.belly-ripple-inner { fill: none; stroke: #e9f4bb99; }
+.belly-arm { fill: url(#belly-skin); stroke: #f6d2a1a6; stroke-width: .8; filter: drop-shadow(0 3px 3px #2131235c); }
+.belly-hand-detail { fill: none; stroke: #8e604d65; stroke-width: .9; stroke-linecap: round; }
+.belly-sleeve-edge { fill: #536e56; stroke: #c8d9ae79; stroke-width: .7; }
 
 @media (max-width: 540px) {
   .nostril-scene { padding-inline: .55rem; }
