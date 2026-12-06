@@ -8,9 +8,9 @@
   <title>Breathing Room · Manali Yogashala</title>
   <link rel="stylesheet" href="./styles.css?v=simple-settings">
   <link rel="stylesheet" href="./bee.css?v=simple-settings">
-  <link rel="stylesheet" href="./practice-scenes.css?v=kitten">
+  <link rel="stylesheet" href="./practice-scenes.css?v=kitten-meadow">
   <script src="./bee.js?v=all-practices" defer></script>
-  <script src="./practice.js?v=kitten" defer></script>
+  <script src="./practice.js?v=kitten-meadow" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -81,7 +81,7 @@
           <div class="card-art art-belly" aria-hidden="true"><span></span><i></i></div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
-            <p>Breathe at your own pace or follow a tiny hopping kitten.</p>
+            <p>Breathe at your own pace or follow a kitten across a little pond.</p>
             <span class="card-action">Configure practice</span>
           </div>
         </a>
@@ -141,43 +141,39 @@
         </div>
       </div>
       <div class="practice-scene belly-scene" aria-hidden="true">
-        <svg class="belly-illustration" viewBox="0 0 280 240" focusable="false">
+        <svg class="belly-landscape" viewBox="0 0 360 220" focusable="false">
           <defs>
-            <linearGradient id="belly-shirt" x2=".88" y2="1" gradientUnits="objectBoundingBox">
-              <stop stop-color="#7f9472"></stop>
-              <stop offset="1" stop-color="#3e5746"></stop>
+            <linearGradient id="meadow-grass" x2="0" y2="1">
+              <stop stop-color="#91ad70"></stop>
+              <stop offset=".43" stop-color="#587e60"></stop>
+              <stop offset="1" stop-color="#2c4c48"></stop>
             </linearGradient>
-            <radialGradient id="belly-ripple">
-              <stop stop-color="#d4e9a4" stop-opacity=".31"></stop>
-              <stop offset="1" stop-color="#d4e9a4" stop-opacity=".04"></stop>
+            <linearGradient id="meadow-water" x2=".25" y2="1">
+              <stop stop-color="#7cabb0"></stop>
+              <stop offset="1" stop-color="#335c6d"></stop>
+            </linearGradient>
+            <radialGradient id="meadow-mist">
+              <stop stop-color="#c8da9a" stop-opacity=".33"></stop>
+              <stop offset="1" stop-color="#c8da9a" stop-opacity="0"></stop>
             </radialGradient>
-            <linearGradient id="belly-skin" x1=".2" y1=".1" x2=".6" y2="1" gradientUnits="objectBoundingBox">
-              <stop stop-color="#f5d7b6"></stop>
-              <stop offset=".58" stop-color="#e7b88f"></stop>
-              <stop offset="1" stop-color="#bd8869"></stop>
-            </linearGradient>
-            <linearGradient id="belly-resting-skin" x2="0" y2="1">
-              <stop stop-color="#d2a888" stop-opacity=".78"></stop>
-              <stop offset=".5" stop-color="#b58a70" stop-opacity=".47"></stop>
-              <stop offset="1" stop-color="#ac8068" stop-opacity="0"></stop>
-            </linearGradient>
             <clipPath id="kitten-frame-clip">
               <rect width="96" height="96"></rect>
             </clipPath>
           </defs>
-          <path fill="url(#belly-resting-skin)" d="M46 105L73 113C68 127 63 145 63 158C63 177 68 201 68 220H53C48 204 42 180 40 161C38 143 40 122 46 105Z"></path>
-          <path class="belly-shirt" d="M112 27C120 39 130 45 140 45S160 39 168 27L188 34C219 44 233 66 240 107L209 120L203 108C200 134 203 165 208 198Q209 214 192 214H88Q71 214 72 198C77 165 80 134 77 108L71 120L40 107C47 66 61 44 92 34Z"></path>
-          <path class="belly-shirt-seams" d="M112 27Q124 53 140 53T168 27M77 86L77 108M203 86L203 108M44 100L73 112"></path>
-          <g class="belly-glow">
-            <ellipse class="belly-ripple-outer" cx="140" cy="156" rx="61" ry="51"></ellipse>
-            <ellipse class="belly-ripple-inner" cx="140" cy="156" rx="46" ry="37"></ellipse>
+          <ellipse cx="181" cy="105" rx="153" ry="98" fill="url(#meadow-mist)"></ellipse>
+          <circle cx="239" cy="60" r="21" class="meadow-sun"></circle>
+          <path class="meadow-distance" d="M33 151Q68 129 99 138T160 127T218 133T281 127T332 149L327 167H42Z"></path>
+          <path class="meadow-distance meadow-distance-near" d="M20 163Q44 153 72 155T131 149T189 152T245 143T342 162L330 182H31Z"></path>
+          <path class="meadow-pond" d="M133 173C154 161 175 162 205 166C233 164 267 160 292 173C306 183 286 199 248 201H178C148 200 119 188 133 173Z"></path>
+          <g class="meadow-ripples">
+            <path d="M169 176q9-2 20 0m10 6q16-3 32 0m-56 5q9-2 17 0m44 1q10-2 20 0m-64 6q11-2 24 0m-1-20q13-3 26 0"></path>
           </g>
-          <path class="belly-arm" d="M234 110C239 124 241 140 237 152C233 164 227 170 215 174C198 179 181 178 167 181C157 184 150 184 142 181L126 178Q120 177 121 173Q122 170 127 170L140 171L112 168Q106 167 106 163Q106 159 112 159L137 160L105 157Q99 156 100 152Q100 148 106 148L137 150L111 146Q105 145 106 141Q107 137 112 138L141 141C149 142 153 138 156 133L160 127C163 122 168 122 170 126C172 129 168 137 165 142C171 146 177 148 184 148L208 146Q217 145 214 137L208 120Z"></path>
-          <path class="belly-hand-detail" d="M111 142l6 .8M105 152l6 .8M111 163l5 .7M126 173l4 .6M150 150q6-3 10-1M219 149q4-3 8-3"></path>
-          <path class="belly-sleeve-edge" d="M207 119L240 107L238 101Q226 108 206 111Z"></path>
+          <path id="belly-launch-hill" class="meadow-hill"></path>
+          <path class="meadow-hill" d="M238 185C262 181 271 145 292 145H306C325 145 330 161 345 169Q352 174 346 184Q335 202 308 204H267Q246 201 238 189Z"></path>
+          <path class="meadow-grass-details" d="M36 172l3 4m5-6-1 6m40 8q5-4 9 0m-16 11h13m27-16q9-3 15 0m135 8q6-4 12 0m40-20 2 5m5-6-1 6m-37 20q12-3 23 0"></path>
+          <circle cx="39" cy="171" r="1.7" class="meadow-flower"></circle>
+          <circle cx="323" cy="167" r="2" class="meadow-flower"></circle>
           <g id="belly-kitten" hidden>
-            <ellipse class="kitten-perch" cx="46" cy="166" rx="20" ry="4"></ellipse>
-            <ellipse class="kitten-perch" cx="245" cy="166" rx="22" ry="4"></ellipse>
             <g id="kitten-position">
               <svg class="kitten-pose" x="-24" y="-45.5" width="48" height="48" viewBox="0 0 96 96" overflow="hidden">
                 <g clip-path="url(#kitten-frame-clip)">

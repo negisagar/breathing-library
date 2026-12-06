@@ -192,27 +192,23 @@
 }
 
 .belly-scene {
-  padding-bottom: 2.4rem;
-  background: radial-gradient(ellipse at 50% 43%, #536344, #26372d 66%, #203027);
+  padding: .2rem .65rem 2rem;
+  background: radial-gradient(ellipse at 51% 41%, #495e4a, #2a4138 47%, #192e2a 89%);
 }
-.belly-illustration {
+.belly-landscape {
   display: block;
-  width: clamp(192px, 46vw, 282px);
-  height: auto;
+  width: min(100%, 568px);
+  height: 100%;
+  min-height: 0;
 }
-.belly-shirt { fill: url(#belly-shirt); stroke: #c8d9ae8f; stroke-width: 1; }
-.belly-shirt-seams { fill: none; stroke: #c6d7ab79; stroke-width: 1; stroke-linecap: round; }
-.belly-glow {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(calc(.76 + var(--breath-level, .5) * .27));
-}
-.belly-ripple-outer { fill: url(#belly-ripple); stroke: #d7e3a84b; }
-.belly-ripple-inner { fill: none; stroke: #e9f4bb99; }
-.belly-arm { fill: url(#belly-skin); stroke: #f6d2a1a6; stroke-width: .8; filter: drop-shadow(0 3px 3px #2131235c); }
-.belly-hand-detail { fill: none; stroke: #8e604d65; stroke-width: .9; stroke-linecap: round; }
-.belly-sleeve-edge { fill: #536e56; stroke: #c8d9ae79; stroke-width: .7; }
-.kitten-perch { fill: #b6ca9445; }
+.meadow-sun { fill: #e5dcb0; opacity: .84; filter: drop-shadow(0 0 10px #e8d7a968); }
+.meadow-distance { fill: #839b8185; }
+.meadow-distance-near { fill: #6c8b77a1; }
+.meadow-pond { fill: url(#meadow-water); stroke: #a9d0c594; stroke-width: .8; }
+.meadow-ripples { fill: none; stroke: #ddf1dfa3; stroke-width: .7; stroke-linecap: round; }
+.meadow-hill { fill: url(#meadow-grass); stroke: #abc6879c; stroke-width: .9; stroke-linejoin: round; }
+.meadow-grass-details { fill: none; stroke: #c8dd9b77; stroke-width: .8; stroke-linecap: round; }
+.meadow-flower { fill: #ead6a6; }
 .kitten-pose { filter: drop-shadow(0 2px 4px #15261bad); }
 
 @media (max-width: 540px) {
@@ -222,5 +218,4 @@
 @media (prefers-reduced-motion: reduce) {
   .tide-water { top: 52%; }
   .stage[data-nostril-side] .nose-side .air-arrow { transform: none; }
-  .belly-glow { transform: none; }
 }

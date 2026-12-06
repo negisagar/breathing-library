@@ -54,12 +54,23 @@ const playPause = get('play-pause');
 const dialog = get('setup');
 const form = get('setup-form');
 const formControls = form.elements;
+const launchHill = get('belly-launch-hill');
 const kitten = get('belly-kitten');
 const kittenPosition = get('kitten-position');
 const kittenFrames = get('kitten-frames');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const saved = new Map();
 const countdownMs = 3000;
+const meadow = {
+  hillStart: 28,
+  hillFoot: 169,
+  hillTop: 126,
+  takeoffX: 142,
+  restingY: 149,
+  peakY: 107,
+  landingX: 300,
+  landingY: 145
+};
 
 let selected;
 let session;
@@ -158,25 +169,29 @@ function handleRoute() {
   }
 }
 
-function drawKitten(inhale, part, fullness) {
-  let x = 140;
-  let y = 123;
+function drawKitten(inhale, part, fullness, crest) {
+  const { hillStart, hillFoot, hillTop, takeoffX, peakY, landingX, landingY } = meadow;
+  let x = takeoffX;
+  let y = crest;
   let opacity = 1;
   let pose = 0;
 
   if (!reducedMotion.matches) {
     const step = Math.floor(Math.max(0, session.elapsed) / 190) % 4;
     if (inhale) {
-      x = 46 + 86 * fullness;
-      y = 166 - 47 * fullness;
+      const entryX = 42;
+      x = entryX + (takeoffX - entryX) * fullness;
+      const slope = Math.min(1, (x - hillStart) / (hillTop - hillStart));
+      const height = slope * slope * (3 - 2 * slope);
+      y = hillFoot + (crest - hillFoot) * height;
       if (part > .06 && part < .86) pose = 4 + step;
       else pose = step;
       if (session.elapsed >= session.cycleMs) opacity = Math.min(1, part / .2);
     } else {
       const jumpSeconds = Math.min(session.settings.exhale * .72, 2.1);
       const jump = Math.min(1, part * session.settings.exhale / jumpSeconds);
-      x = 132 + 113 * jump;
-      y = 119 + 47 * jump - 46 * Math.sin(jump * Math.PI);
+      x = takeoffX + (landingX - takeoffX) * jump;
+      y = peakY + (landingY - peakY) * jump - 45 * Math.sin(jump * Math.PI);
       if (jump < .5) pose = 8 + Math.floor(jump * 6);
       else if (jump < 1) pose = 11 + Math.floor((jump - .5) * 6);
       else pose = step;
@@ -190,14 +205,29 @@ function drawKitten(inhale, part, fullness) {
   if (kittenFrames.getAttribute('x') !== frameOffset) kittenFrames.setAttribute('x', frameOffset);
 }
 
+function drawMeadow(inhale, part, fullness) {
+  const { hillStart, hillFoot, hillTop, takeoffX, restingY, peakY } = meadow;
+  const level = reducedMotion.matches ? .5 : fullness;
+  const crest = Number((restingY + (peakY - restingY) * level).toFixed(2));
+  const third = (hillTop - hillStart) / 3;
+  const path = `M12 176Q19 ${hillFoot} ${hillStart} ${hillFoot}
+    C${hillStart + third} ${hillFoot} ${hillTop - third} ${crest} ${hillTop} ${crest}H${takeoffX}
+    C164 ${crest} 172 173 192 177Q199 181 193 189Q184 203 158 204H42Q17 202 11 186Q9 181 12 176Z`;
+  if (launchHill.getAttribute('d') !== path) launchHill.setAttribute('d', path);
+  if (!session.settings.selfPaced) drawKitten(inhale, part, fullness, crest);
+}
+
 function drawShape(key, part, side) {
   const inhale = key === 'inhale';
   const eased = (1 - Math.cos(part * Math.PI)) / 2;
   const shape = session.practice.shape;
-  if (shape === 'tide' || shape === 'belly') {
+  if (shape === 'tide') {
+    stage.style.setProperty('--breath-level', (inhale ? eased : 1 - eased).toFixed(4));
+    return;
+  }
+  if (shape === 'belly') {
     const fullness = key === 'natural' ? .5 : inhale ? eased : 1 - eased;
-    stage.style.setProperty('--breath-level', fullness.toFixed(4));
-    if (shape === 'belly' && !session.settings.selfPaced) drawKitten(inhale, part, fullness);
+    drawMeadow(inhale, part, fullness);
     return;
   }
   if (shape === 'nostril') {
