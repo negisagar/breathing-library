@@ -212,6 +212,8 @@
 .belly-arm { fill: url(#belly-skin); stroke: #f6d2a1a6; stroke-width: .8; filter: drop-shadow(0 3px 3px #2131235c); }
 .belly-hand-detail { fill: none; stroke: #8e604d65; stroke-width: .9; stroke-linecap: round; }
 .belly-sleeve-edge { fill: #536e56; stroke: #c8d9ae79; stroke-width: .7; }
+.kitten-perch { fill: #b6ca9445; }
+.kitten-pose { filter: drop-shadow(0 2px 4px #15261bad); }
 
 @media (max-width: 540px) {
   .nostril-scene { padding-inline: .55rem; }

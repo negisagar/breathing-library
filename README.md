@@ -8,7 +8,9 @@ Humming Bee follows the basic Bhramari practice in the [Ministry of Ayush Common
 
 - **Long Exhale** uses a moving tide to cue a shorter inhale and longer exhale. [NHS practice guide](https://www.asph.nhs.uk/relaxation-breathing-and-mindful-movement)
 - **Alternate Nostril** repeats inhale left, exhale right, inhale right, and exhale left. [Ministry of Ayush Common Yoga Protocol](https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=56)
-- **Belly Breathing** starts in self-paced mode. Turn off self-paced mode to follow the animated inhale and exhale cues. [Cambridge University Hospitals practice guide](https://www.cuh.nhs.uk/patient-information/introduction-to-relaxation/)
+- **Belly Breathing** starts in self-paced mode. Select **Follow the kitten** to guide a small hop with timed inhale and exhale cues. [Cambridge University Hospitals practice guide](https://www.cuh.nhs.uk/patient-information/introduction-to-relaxation/)
+
+The kitten uses [Tiny Kitten Game Sprite by Segel](https://opengameart.org/content/tiny-kitten-game-sprite), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The selected idle, run, jump, and falling frames were resized, mirrored, and combined into a sprite sheet for the site.
 
 ## Run locally
 

@@ -54,6 +54,10 @@ const playPause = get('play-pause');
 const dialog = get('setup');
 const form = get('setup-form');
 const formControls = form.elements;
+const kitten = get('belly-kitten');
+const kittenPosition = get('kitten-position');
+const kittenFrames = get('kitten-frames');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const saved = new Map();
 const countdownMs = 3000;
 
@@ -73,7 +77,7 @@ function readSettings() {
     exhale: formControls.exhale.valueAsNumber,
     holdOut: formControls.holdOut.disabled ? 0 : formControls.holdOut.valueAsNumber,
     beeSound: !formControls.beeSound.disabled && formControls.beeSound.checked,
-    selfPaced: !formControls.selfPaced.disabled && formControls.selfPaced.checked
+    selfPaced: !formControls.followKitten.disabled && !formControls.followKitten.checked
   };
 }
 
@@ -91,7 +95,7 @@ function createTimeline(practice, settings) {
 
 function updateSetupControls() {
   const shape = practices[selected].shape;
-  const selfPaced = shape === 'belly' && formControls.selfPaced.checked;
+  const selfPaced = shape === 'belly' && !formControls.followKitten.checked;
   get('phase-timings').hidden = selfPaced;
   get('phase-timings').disabled = selfPaced;
   formControls.inhale.max = shape === 'tide' ? 29 : 30;
@@ -110,8 +114,8 @@ function openSetup(id) {
   const isBelly = practice.shape === 'belly';
   writeText(get('exhale-label'), isBee ? 'Exhale with hum' : 'Exhale');
   get('pace-option').hidden = !isBelly;
-  formControls.selfPaced.disabled = !isBelly;
-  formControls.selfPaced.checked = Boolean(settings.selfPaced);
+  formControls.followKitten.disabled = !isBelly;
+  formControls.followKitten.checked = isBelly && !settings.selfPaced;
   formControls.beeSound.disabled = !isBee || !beeFlight.soundSupported;
   formControls.beeSound.checked = Boolean(settings.beeSound);
   get('bee-sound-option').hidden = formControls.beeSound.disabled;
@@ -125,7 +129,7 @@ function openSetup(id) {
   updateSetupControls();
   dialog.returnValue = '';
   if (!dialog.open) dialog.showModal();
-  (isBelly && settings.selfPaced ? formControls.selfPaced : formControls.inhale).focus();
+  (isBelly && settings.selfPaced ? formControls.followKitten : formControls.inhale).focus();
 }
 
 function stopFrame() {
@@ -154,6 +158,38 @@ function handleRoute() {
   }
 }
 
+function drawKitten(inhale, part, fullness) {
+  let x = 140;
+  let y = 123;
+  let opacity = 1;
+  let pose = 0;
+
+  if (!reducedMotion.matches) {
+    const step = Math.floor(Math.max(0, session.elapsed) / 190) % 4;
+    if (inhale) {
+      x = 46 + 86 * fullness;
+      y = 166 - 47 * fullness;
+      if (part > .06 && part < .86) pose = 4 + step;
+      else pose = step;
+      if (session.elapsed >= session.cycleMs) opacity = Math.min(1, part / .2);
+    } else {
+      const jumpSeconds = Math.min(session.settings.exhale * .72, 2.1);
+      const jump = Math.min(1, part * session.settings.exhale / jumpSeconds);
+      x = 132 + 113 * jump;
+      y = 119 + 47 * jump - 46 * Math.sin(jump * Math.PI);
+      if (jump < .5) pose = 8 + Math.floor(jump * 6);
+      else if (jump < 1) pose = 11 + Math.floor((jump - .5) * 6);
+      else pose = step;
+      opacity = Math.min(1, (1 - part) / .17);
+    }
+  }
+
+  kittenPosition.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+  kittenPosition.setAttribute('opacity', opacity.toFixed(2));
+  const frameOffset = String(-pose * 96);
+  if (kittenFrames.getAttribute('x') !== frameOffset) kittenFrames.setAttribute('x', frameOffset);
+}
+
 function drawShape(key, part, side) {
   const inhale = key === 'inhale';
   const eased = (1 - Math.cos(part * Math.PI)) / 2;
@@ -161,6 +197,7 @@ function drawShape(key, part, side) {
   if (shape === 'tide' || shape === 'belly') {
     const fullness = key === 'natural' ? .5 : inhale ? eased : 1 - eased;
     stage.style.setProperty('--breath-level', fullness.toFixed(4));
+    if (shape === 'belly' && !session.settings.selfPaced) drawKitten(inhale, part, fullness);
     return;
   }
   if (shape === 'nostril') {
@@ -266,6 +303,7 @@ function startSession(id, settings) {
   const timeline = settings.selfPaced ? {} : createTimeline(practice, settings);
   session = { id, practice, settings, ...timeline, elapsed: -countdownMs };
   stage.dataset.shape = practice.shape;
+  kitten.toggleAttribute('hidden', practice.shape !== 'belly' || settings.selfPaced);
   stage.classList.toggle('amber', practice.shape === 'box');
   writeText(get('session-title'), practice.title);
   stopButton.hidden = false;

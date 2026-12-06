@@ -8,9 +8,9 @@
   <title>Breathing Room · Manali Yogashala</title>
   <link rel="stylesheet" href="./styles.css?v=simple-settings">
   <link rel="stylesheet" href="./bee.css?v=simple-settings">
-  <link rel="stylesheet" href="./practice-scenes.css?v=belly-illustration">
+  <link rel="stylesheet" href="./practice-scenes.css?v=kitten">
   <script src="./bee.js?v=all-practices" defer></script>
-  <script src="./practice.js?v=simple-settings" defer></script>
+  <script src="./practice.js?v=kitten" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -81,7 +81,7 @@
           <div class="card-art art-belly" aria-hidden="true"><span></span><i></i></div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
-            <p>A visual guide with a self-paced option.</p>
+            <p>Breathe at your own pace or follow a tiny hopping kitten.</p>
             <span class="card-action">Configure practice</span>
           </div>
         </a>
@@ -161,6 +161,9 @@
               <stop offset=".5" stop-color="#b58a70" stop-opacity=".47"></stop>
               <stop offset="1" stop-color="#ac8068" stop-opacity="0"></stop>
             </linearGradient>
+            <clipPath id="kitten-frame-clip">
+              <rect width="96" height="96"></rect>
+            </clipPath>
           </defs>
           <path fill="url(#belly-resting-skin)" d="M46 105L73 113C68 127 63 145 63 158C63 177 68 201 68 220H53C48 204 42 180 40 161C38 143 40 122 46 105Z"></path>
           <path class="belly-shirt" d="M112 27C120 39 130 45 140 45S160 39 168 27L188 34C219 44 233 66 240 107L209 120L203 108C200 134 203 165 208 198Q209 214 192 214H88Q71 214 72 198C77 165 80 134 77 108L71 120L40 107C47 66 61 44 92 34Z"></path>
@@ -172,6 +175,17 @@
           <path class="belly-arm" d="M234 110C239 124 241 140 237 152C233 164 227 170 215 174C198 179 181 178 167 181C157 184 150 184 142 181L126 178Q120 177 121 173Q122 170 127 170L140 171L112 168Q106 167 106 163Q106 159 112 159L137 160L105 157Q99 156 100 152Q100 148 106 148L137 150L111 146Q105 145 106 141Q107 137 112 138L141 141C149 142 153 138 156 133L160 127C163 122 168 122 170 126C172 129 168 137 165 142C171 146 177 148 184 148L208 146Q217 145 214 137L208 120Z"></path>
           <path class="belly-hand-detail" d="M111 142l6 .8M105 152l6 .8M111 163l5 .7M126 173l4 .6M150 150q6-3 10-1M219 149q4-3 8-3"></path>
           <path class="belly-sleeve-edge" d="M207 119L240 107L238 101Q226 108 206 111Z"></path>
+          <g id="belly-kitten" hidden>
+            <ellipse class="kitten-perch" cx="46" cy="166" rx="20" ry="4"></ellipse>
+            <ellipse class="kitten-perch" cx="245" cy="166" rx="22" ry="4"></ellipse>
+            <g id="kitten-position">
+              <svg class="kitten-pose" x="-24" y="-45.5" width="48" height="48" viewBox="0 0 96 96" overflow="hidden">
+                <g clip-path="url(#kitten-frame-clip)">
+                  <image id="kitten-frames" href="./assets/kitten-sprite.webp" x="0" y="0" width="1344" height="96"></image>
+                </g>
+              </svg>
+            </g>
+          </g>
         </svg>
       </div>
       <p id="stage-message" role="status"></p>
@@ -186,7 +200,7 @@
     <form id="setup-form">
       <h2 id="setup-title"></h2>
       <label class="check pace-option" id="pace-option" hidden>
-        <input name="selfPaced" type="checkbox"> Breathe at my own pace
+        <input name="followKitten" type="checkbox"> Follow the kitten
       </label>
       <fieldset class="timings" id="phase-timings">
         <legend>Timing (seconds)</legend>
