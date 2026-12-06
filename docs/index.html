@@ -7,7 +7,9 @@
   <meta name="description" content="Choose a breathing practice, set your own pace, and follow a guided animation.">
   <title>Breathing Room · Manali Yogashala</title>
   <link rel="stylesheet" href="./styles.css">
-  <script src="./practice.js" defer></script>
+  <link rel="stylesheet" href="./bee.css">
+  <script src="./bee.js" defer></script>
+  <script src="./practice.js?v=humming-bee" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -31,7 +33,7 @@
     <section class="library-section" id="practice-library" aria-labelledby="library-title">
       <div class="section-heading">
         <h2 id="library-title">Choose a practice</h2>
-        <p>Two guided sessions and four practice ideas to explore.</p>
+        <p>Three guided sessions and three practice ideas to explore.</p>
       </div>
       <div class="practice-grid">
         <a class="practice-card jade" href="#circle">
@@ -54,8 +56,8 @@
           <div class="card-art art-hum" aria-hidden="true"><span></span><i></i></div>
           <div class="card-copy">
             <h3>Humming Bee <small>Bhramari</small></h3>
-            <p>Let a soft hum carry the out-breath.</p>
-            <span class="card-action">Preview guide</span>
+            <p>Follow the bee up to inhale and hum softly as it glides down.</p>
+            <span class="card-action">Configure practice</span>
           </div>
         </a>
         <a class="practice-card blue" href="#long-exhale">
@@ -101,6 +103,23 @@
         <div class="stage-circle"><span></span></div>
         <div class="stage-box"><span class="box-fill"></span><span class="box-dot"></span></div>
       </div>
+      <div class="bee-scene" id="bee-scene" aria-hidden="true" data-phase="inhale">
+        <svg class="bee-wave" viewBox="0 0 800 300" preserveAspectRatio="none" focusable="false">
+          <g id="bee-wave-track">
+            <path id="bee-wave-base" class="bee-wave-base"></path>
+            <path id="bee-wave-active" class="bee-wave-active"></path>
+          </g>
+        </svg>
+        <div class="bee-position">
+          <div class="bee-model">
+            <span class="bee-wing bee-wing-back"></span>
+            <span class="bee-body"></span>
+            <span class="bee-head"></span>
+            <span class="bee-wing bee-wing-front"></span>
+          </div>
+          <span class="bee-buzz"><i></i><i></i><i></i></span>
+        </div>
+      </div>
       <p id="stage-message" role="status"></p>
     </div>
     <div class="transport">
@@ -117,12 +136,13 @@
     <form id="setup-form">
       <h2 id="setup-title"></h2>
       <p id="setup-description"></p>
+      <p id="bee-instructions" hidden>Keep your breath and hum comfortable. If you feel dizzy or uncomfortable, pause and breathe normally. <a href="https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=60" target="_blank" rel="noopener noreferrer">About Bhramari</a></p>
       <fieldset class="timings">
         <legend>Phase duration (seconds)</legend>
         <div class="timing-grid">
           <label for="inhale">Inhale <input id="inhale" name="inhale" type="number" min="1" max="30" step="1" required></label>
           <label for="hold-in" data-hold>Hold after inhale <input id="hold-in" name="holdIn" type="number" min="0" max="15" step="1" required></label>
-          <label for="exhale">Exhale <input id="exhale" name="exhale" type="number" min="1" max="30" step="1" required></label>
+          <label for="exhale"><span id="exhale-label">Exhale</span><input id="exhale" name="exhale" type="number" min="1" max="30" step="1" required></label>
           <label for="hold-out" data-hold>Hold after exhale <input id="hold-out" name="holdOut" type="number" min="0" max="15" step="1" required></label>
         </div>
       </fieldset>
@@ -130,6 +150,9 @@
         <label for="rounds" class="rounds-option">Rounds <input id="rounds" name="rounds" type="number" min="1" max="30" step="1" required></label>
         <label class="check"><input id="show-cues" name="showCues" type="checkbox"> Show phase cues</label>
       </div>
+      <label class="check bee-sound-option" id="bee-sound-option" hidden>
+        <input name="beeSound" type="checkbox"> Play a soft buzz at the start of each exhale
+      </label>
       <p id="session-length"></p>
       <div class="dialog-actions">
         <button type="button" class="button secondary" id="cancel-setup">Cancel</button>

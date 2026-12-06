@@ -14,16 +14,18 @@ const practices = {
     shape: 'box',
     defaults: { inhale: 4, holdIn: 4, exhale: 4, holdOut: 4, rounds: 4, showCues: true },
     phases: [['inhale', 'Inhale'], ['holdIn', 'Hold'], ['exhale', 'Exhale'], ['holdOut', 'Hold']]
+  },
+  humming: {
+    title: 'Humming Bee',
+    description: 'Sit comfortably. Inhale gently through your nose as the bee rises, then hum softly as you breathe out down the wave.',
+    sessionHint: 'Bhramari · Breathe in as the bee rises. Hum as it glides down.',
+    shape: 'bee',
+    defaults: { inhale: 3, exhale: 5, rounds: 5, showCues: true, beeSound: false },
+    phases: [['inhale', 'Breathe in gently'], ['exhale', 'Hum as you breathe out']]
   }
 };
 
 const guides = {
-  humming: {
-    title: 'Humming Bee',
-    description: 'Bhramari pairs an easy inhale with a softly hummed exhale.',
-    steps: ['Sit comfortably and let your shoulders settle.', 'Breathe in gently through your nose.', 'Hum softly through the out-breath, then return to an easy inhale.'],
-    source: 'https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=60'
-  },
   'long-exhale': {
     title: 'Long Exhale',
     description: 'Try a smooth out-breath that lasts a little longer than the in-breath.',
@@ -79,7 +81,8 @@ function readSettings() {
     exhale: formControls.exhale.valueAsNumber,
     holdOut: formControls.holdOut.disabled ? 0 : formControls.holdOut.valueAsNumber,
     rounds: formControls.rounds.valueAsNumber,
-    showCues: formControls.showCues.checked
+    showCues: formControls.showCues.checked,
+    beeSound: !formControls.beeSound.disabled && formControls.beeSound.checked
   };
 }
 
@@ -116,6 +119,12 @@ function openSetup(id) {
   const settings = saved.get(id) ?? practice.defaults;
   writeText(get('setup-title'), practice.title);
   writeText(get('setup-description'), practice.description);
+  const isBee = practice.shape === 'bee';
+  writeText(get('exhale-label'), isBee ? 'Exhale with hum' : 'Exhale');
+  get('bee-instructions').hidden = !isBee;
+  formControls.beeSound.disabled = !isBee || !beeFlight.soundSupported;
+  formControls.beeSound.checked = Boolean(settings.beeSound);
+  get('bee-sound-option').hidden = formControls.beeSound.disabled;
   for (const name of ['inhale', 'holdIn', 'exhale', 'holdOut', 'rounds']) {
     formControls[name].value = settings[name] ?? 0;
   }
@@ -127,7 +136,7 @@ function openSetup(id) {
   guideView.hidden = true;
   form.hidden = false;
   updateSessionLength();
-  showDialog('setup-title', 'setup-description');
+  showDialog('setup-title', isBee ? 'setup-description bee-instructions' : 'setup-description');
   formControls.inhale.focus();
 }
 
@@ -155,6 +164,7 @@ function stopFrame() {
 
 function leaveSession() {
   stopFrame();
+  if (session.practice.shape === 'bee') beeFlight.stopBuzz();
   session = undefined;
   resumeOnClose = false;
   sessionView.hidden = true;
@@ -197,23 +207,39 @@ function drawShape(key, part) {
 
 function updateScreen() {
   const { elapsed, totalMs, roundMs, phases, settings, status } = session;
+  const isBee = session.practice.shape === 'bee';
   let cue = '';
   let round = 1;
 
   if (elapsed < 0 || status === 'finished') {
-    drawShape('inhale', 0);
     cue = status === 'finished' ? 'Session complete' : 'Starting in ' + Math.ceil(-elapsed / 1000);
     if (status === 'finished') round = settings.rounds;
+    if (isBee) {
+      const finished = status === 'finished';
+      beeFlight.draw(finished ? 'exhale' : 'inhale', Number(finished), round, elapsed, status);
+    } else {
+      drawShape('inhale', 0);
+    }
   } else {
     round = 1 + Math.floor(elapsed / roundMs);
     const position = elapsed % roundMs;
     const phase = phases.find(step => position < step.start + step.duration);
-    drawShape(phase.key, (position - phase.start) / phase.duration);
+    const part = (position - phase.start) / phase.duration;
+    if (isBee) {
+      beeFlight.draw(phase.key, part, round, elapsed, status);
+      if (phase.key === 'exhale' && status === 'running' && session.buzzedRound !== round) {
+        session.buzzedRound = round;
+        if (settings.beeSound) beeFlight.playBuzz();
+      }
+    } else {
+      drawShape(phase.key, part);
+    }
     cue = phase.label;
   }
 
   if (status === 'paused') cue = 'Paused';
-  message.classList.toggle('visually-hidden', status === 'running' && elapsed >= 0 && !settings.showCues);
+  const showCues = settings.showCues || (isBee && beeFlight.reducedMotion);
+  message.classList.toggle('visually-hidden', status === 'running' && elapsed >= 0 && !showCues);
   writeText(message, cue);
   writeText(get('round-label'), 'Round ' + round + ' of ' + settings.rounds);
   writeText(get('elapsed-label'), formatTime(Math.floor(Math.max(0, elapsed) / 1000)) + ' / ' + formatTime(totalMs / 1000));
@@ -243,6 +269,7 @@ function play() {
 
 function pause() {
   stopFrame();
+  if (session.practice.shape === 'bee') beeFlight.stopBuzz();
   session.elapsed = Math.min(performance.now() - session.origin, session.totalMs - .01);
   session.status = 'paused';
   writeText(playPause, 'Resume');
@@ -252,12 +279,16 @@ function pause() {
 function startSession(id, settings) {
   stopFrame();
   const practice = practices[id];
+  if (practice.shape === 'bee') {
+    beeFlight.stopBuzz();
+    if (settings.beeSound) beeFlight.enableSound();
+  }
   const timeline = createTimeline(practice, settings);
   session = { id, practice, settings, ...timeline, elapsed: -countdownMs };
   stage.dataset.shape = practice.shape;
   stage.classList.toggle('amber', practice.shape === 'box');
   writeText(get('session-title'), practice.title);
-  writeText(get('session-summary'), practice.description);
+  writeText(get('session-summary'), practice.sessionHint ?? practice.description);
   library.hidden = true;
   sessionView.hidden = false;
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -291,8 +322,10 @@ dialog.addEventListener('close', () => {
 
 playPause.addEventListener('click', () => {
   if (session.status === 'running') pause();
-  else if (session.status === 'paused') play();
-  else startSession(session.id, session.settings);
+  else if (session.status === 'paused') {
+    if (session.settings.beeSound) beeFlight.enableSound();
+    play();
+  } else startSession(session.id, session.settings);
 });
 
 get('restart').addEventListener('click', () => startSession(session.id, session.settings));
