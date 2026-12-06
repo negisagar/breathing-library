@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c19">
+  <meta name="description" content="Choose a breathing practice, set your own pace, and follow a guided animation.">
+  <title>Breathing Room · Manali Yogashala</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./practice.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#" aria-label="Breathing Room library">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Breathing Room <small>Manali Yogashala</small></span>
+      </a>
+      <a class="header-link" href="#practice-library" id="library-link"><span class="grid-mark" aria-hidden="true"></span> Practice library</a>
+    </div>
+  </header>
+
+  <main class="shell" id="library">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Find your<br>breathing rhythm.</h1>
+        <p>Choose a practice, set a comfortable pace,<br class="hero-break"> and follow the animation one breath at a time.</p>
+      </div>
+    </section>
+
+    <section class="library-section" id="practice-library" aria-labelledby="library-title">
+      <div class="section-heading">
+        <h2 id="library-title">Choose a practice</h2>
+        <p>Two guided sessions and four practice ideas to explore.</p>
+      </div>
+      <div class="practice-grid">
+        <a class="practice-card jade" href="#circle">
+          <div class="card-art art-circle" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-copy">
+            <h3>Circle Breathing</h3>
+            <p>A growing and shrinking circle guides a steady inhale and exhale.</p>
+            <span class="card-action">Configure practice</span>
+          </div>
+        </a>
+        <a class="practice-card amber" href="#box">
+          <div class="card-art art-box" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-copy">
+            <h3>Box Breathing</h3>
+            <p>Follow a point around four sides for inhale, hold, exhale and hold.</p>
+            <span class="card-action">Configure practice</span>
+          </div>
+        </a>
+        <a class="practice-card violet" href="#humming">
+          <div class="card-art art-hum" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-copy">
+            <h3>Humming Bee <small>Bhramari</small></h3>
+            <p>Let a soft hum carry the out-breath.</p>
+            <span class="card-action">Preview guide</span>
+          </div>
+        </a>
+        <a class="practice-card blue" href="#long-exhale">
+          <div class="card-art art-exhale" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-copy">
+            <h3>Long Exhale</h3>
+            <p>Take a gentle inhale and give the exhale a little more time.</p>
+            <span class="card-action">Preview guide</span>
+          </div>
+        </a>
+        <a class="practice-card clay" href="#alternate">
+          <div class="card-art art-alternate" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-copy">
+            <h3>Alternate Nostril <small>Nadi Shodhana</small></h3>
+            <p>Switch sides using simple left and right cues.</p>
+            <span class="card-action">Preview guide</span>
+          </div>
+        </a>
+        <a class="practice-card lime" href="#belly">
+          <div class="card-art art-belly" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-copy">
+            <h3>Belly Breathing</h3>
+            <p>Notice the gentle rise and fall of your abdomen.</p>
+            <span class="card-action">Preview guide</span>
+          </div>
+        </a>
+      </div>
+    </section>
+    <footer class="library-footer">Keep each breath comfortable. You can pause any time.</footer>
+  </main>
+
+  <main class="session shell" id="session" hidden aria-labelledby="session-title">
+    <div class="session-top">
+      <a class="button secondary" href="#practice-library">All practices</a>
+      <button class="button secondary" type="button" id="session-settings">Settings</button>
+    </div>
+    <div class="session-heading">
+      <h1 id="session-title"></h1>
+      <p id="session-summary"></p>
+    </div>
+    <div class="stage" id="stage" data-shape="circle">
+      <div class="stage-art" aria-hidden="true">
+        <div class="stage-circle"><span></span></div>
+        <div class="stage-box"><span class="box-fill"></span><span class="box-dot"></span></div>
+      </div>
+      <p id="stage-message" role="status"></p>
+    </div>
+    <div class="transport">
+      <div class="progress-labels"><span id="round-label"></span><span id="elapsed-label"></span></div>
+      <progress id="progress" value="0" max="1" aria-label="Session progress"></progress>
+      <div class="transport-actions">
+        <button type="button" class="button secondary" id="restart">Restart</button>
+        <button type="button" class="button primary" id="play-pause">Pause</button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="setup" aria-labelledby="setup-title" aria-describedby="setup-description">
+    <form id="setup-form">
+      <h2 id="setup-title"></h2>
+      <p id="setup-description"></p>
+      <fieldset class="timings">
+        <legend>Phase duration (seconds)</legend>
+        <div class="timing-grid">
+          <label for="inhale">Inhale <input id="inhale" name="inhale" type="number" min="1" max="30" step="1" required></label>
+          <label for="hold-in" data-hold>Hold after inhale <input id="hold-in" name="holdIn" type="number" min="0" max="15" step="1" required></label>
+          <label for="exhale">Exhale <input id="exhale" name="exhale" type="number" min="1" max="30" step="1" required></label>
+          <label for="hold-out" data-hold>Hold after exhale <input id="hold-out" name="holdOut" type="number" min="0" max="15" step="1" required></label>
+        </div>
+      </fieldset>
+      <div class="session-options">
+        <label for="rounds" class="rounds-option">Rounds <input id="rounds" name="rounds" type="number" min="1" max="30" step="1" required></label>
+        <label class="check"><input id="show-cues" name="showCues" type="checkbox"> Show phase cues</label>
+      </div>
+      <p id="session-length"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" id="cancel-setup">Cancel</button>
+        <button type="submit" class="button primary">Start session</button>
+      </div>
+    </form>
+    <div id="guide" hidden>
+      <h2 id="guide-title"></h2>
+      <p id="guide-description"></p>
+      <ol id="guide-steps"></ol>
+      <p><a id="guide-source" target="_blank" rel="noopener noreferrer">Read the practice guide</a></p>
+      <button type="button" class="button primary" id="close-guide">Done</button>
+    </div>
+  </dialog>
+  <noscript><p class="shell">Enable JavaScript to configure and run a breathing session.</p></noscript>
+</body>
+</html>
