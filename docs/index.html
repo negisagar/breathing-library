@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#101c19">
   <meta name="description" content="Choose a breathing practice, set your own pace, and follow a guided animation.">
   <title>Breathing Room · Manali Yogashala</title>
-  <link rel="stylesheet" href="./styles.css?v=all-practices">
-  <link rel="stylesheet" href="./bee.css">
-  <link rel="stylesheet" href="./practice-scenes.css">
+  <link rel="stylesheet" href="./styles.css?v=simple-settings">
+  <link rel="stylesheet" href="./bee.css?v=simple-settings">
+  <link rel="stylesheet" href="./practice-scenes.css?v=simple-settings">
   <script src="./bee.js?v=all-practices" defer></script>
-  <script src="./practice.js?v=all-practices" defer></script>
+  <script src="./practice.js?v=simple-settings" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -49,7 +49,7 @@
           <div class="card-art art-box" aria-hidden="true"><span></span><i></i></div>
           <div class="card-copy">
             <h3>Box Breathing</h3>
-            <p>Follow a point around four sides for inhale, hold, exhale and hold.</p>
+            <p>A moving dot guides four phases with two holds.</p>
             <span class="card-action">Configure practice</span>
           </div>
         </a>
@@ -57,7 +57,7 @@
           <div class="card-art art-hum" aria-hidden="true"><span></span><i></i></div>
           <div class="card-copy">
             <h3>Humming Bee <small>Bhramari</small></h3>
-            <p>Follow the bee up to inhale and hum softly as it glides down.</p>
+            <p>A bee climbs on the inhale and glides down on the hummed exhale.</p>
             <span class="card-action">Configure practice</span>
           </div>
         </a>
@@ -65,7 +65,7 @@
           <div class="card-art art-exhale" aria-hidden="true"><span></span><i></i></div>
           <div class="card-copy">
             <h3>Long Exhale</h3>
-            <p>Breathe in as the tide rises and let the out-breath recede more slowly.</p>
+            <p>A rising tide and a longer, slower out-breath.</p>
             <span class="card-action">Configure practice</span>
           </div>
         </a>
@@ -73,7 +73,7 @@
           <div class="card-art art-alternate" aria-hidden="true"><span></span><i></i></div>
           <div class="card-copy">
             <h3>Alternate Nostril <small>Nadi Shodhana</small></h3>
-            <p>Follow clear left and right cues as you alternate sides.</p>
+            <p>Left and right cues for switching sides.</p>
             <span class="card-action">Configure practice</span>
           </div>
         </a>
@@ -81,13 +81,12 @@
           <div class="card-art art-belly" aria-hidden="true"><span></span><i></i></div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
-            <p>Rest a hand on your belly and notice each breath at your own pace.</p>
+            <p>A visual guide with a self-paced option.</p>
             <span class="card-action">Configure practice</span>
           </div>
         </a>
       </div>
     </section>
-    <footer class="library-footer">Keep each breath comfortable. You can pause any time.</footer>
   </main>
 
   <main class="session shell" id="session" hidden aria-labelledby="session-title">
@@ -97,7 +96,6 @@
     </div>
     <div class="session-heading">
       <h1 id="session-title"></h1>
-      <p id="session-summary"></p>
     </div>
     <div class="stage" id="stage" data-shape="circle">
       <div class="stage-art" aria-hidden="true">
@@ -150,27 +148,20 @@
       </div>
       <p id="stage-message" role="status"></p>
     </div>
-    <div class="transport">
-      <div class="progress-labels"><span id="round-label"></span><span id="elapsed-label"></span></div>
-      <progress id="progress" value="0" max="1" aria-label="Session progress"></progress>
-      <div class="transport-actions">
-        <button type="button" class="button secondary" id="restart">Restart</button>
-        <button type="button" class="button primary" id="play-pause">Pause</button>
-      </div>
+    <div class="transport-actions">
+      <button type="button" class="button secondary" id="stop-session">Stop</button>
+      <button type="button" class="button primary" id="play-pause">Pause</button>
     </div>
   </main>
 
-  <dialog id="setup" aria-labelledby="setup-title" aria-describedby="setup-description">
+  <dialog id="setup" aria-labelledby="setup-title">
     <form id="setup-form">
       <h2 id="setup-title"></h2>
-      <p id="setup-description"></p>
-      <p id="bee-instructions" hidden>Keep your breath and hum comfortable. If you feel dizzy or uncomfortable, pause and breathe normally. <a href="https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=60" target="_blank" rel="noopener noreferrer">About Bhramari</a></p>
-      <p id="practice-instructions" hidden><span id="practice-note"></span> <a id="practice-source" target="_blank" rel="noopener noreferrer">Read the practice guide</a></p>
       <label class="check pace-option" id="pace-option" hidden>
         <input name="selfPaced" type="checkbox"> Breathe at my own pace
       </label>
       <fieldset class="timings" id="phase-timings">
-        <legend>Phase duration (seconds)</legend>
+        <legend>Timing (seconds)</legend>
         <div class="timing-grid">
           <label for="inhale">Inhale <input id="inhale" name="inhale" type="number" min="1" max="30" step="1" required></label>
           <label for="hold-in" data-hold>Hold after inhale <input id="hold-in" name="holdIn" type="number" min="0" max="15" step="1" required></label>
@@ -178,17 +169,9 @@
           <label for="hold-out" data-hold>Hold after exhale <input id="hold-out" name="holdOut" type="number" min="0" max="15" step="1" required></label>
         </div>
       </fieldset>
-      <div class="session-options" id="round-options">
-        <label for="rounds" class="rounds-option">Rounds <input id="rounds" name="rounds" type="number" min="1" max="30" step="1" required></label>
-        <label class="check"><input id="show-cues" name="showCues" type="checkbox"> Show phase cues</label>
-      </div>
-      <label class="rounds-option" id="minutes-option" for="minutes" hidden>Practice time (minutes)
-        <input id="minutes" name="minutes" type="number" min="1" max="15" step="1" required value="2">
-      </label>
       <label class="check bee-sound-option" id="bee-sound-option" hidden>
-        <input name="beeSound" type="checkbox"> Play a soft buzz at the start of each exhale
+        <input name="beeSound" type="checkbox"> Buzz on exhale
       </label>
-      <p id="session-length"></p>
       <div class="dialog-actions">
         <button type="button" class="button secondary" id="cancel-setup">Cancel</button>
         <button type="submit" class="button primary">Start session</button>

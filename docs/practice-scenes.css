@@ -1,5 +1,4 @@
 .pace-option { margin-top: .7rem; }
-#minutes-option { width: min(164px, 100%); margin-top: .75rem; }
 .practice-scene { display: none; }
 .stage:is([data-shape="tide"], [data-shape="nostril"], [data-shape="belly"]) {
   width: min(100%, 780px);
@@ -30,12 +29,6 @@
   padding: .35rem .8rem;
   background: #101915e8;
 }
-.stage:is([data-shape="tide"], [data-shape="nostril"], [data-shape="belly"]) #stage-message.visually-hidden {
-  width: 1px;
-  max-width: 1px;
-  padding: 0;
-}
-
 .tide-scene {
   isolation: isolate;
   overflow: hidden;

@@ -143,7 +143,6 @@
   background: #231a2acc;
   color: #fbefef;
 }
-.stage[data-shape="bee"] #stage-message.visually-hidden { width: 1px; max-width: 1px; padding: 0; }
 .bee-sound-option { margin-top: .65rem; }
 @media (prefers-reduced-motion: reduce) {
   .bee-scene.is-flying .bee-wing { animation: none; }
