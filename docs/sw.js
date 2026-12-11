@@ -1,17 +1,18 @@
 'use strict';
 
 const cachePrefix = 'breathing-room:' + self.registration.scope;
-const cacheName = cachePrefix + 'kitten-shadow-1';
+const cacheName = cachePrefix + 'valley-backdrops-2';
 const indexUrl = new URL('./index.html', self.registration.scope).href;
 const files = new Set([
   './index.html', './manifest.webmanifest',
-  './styles.css?v=twilight-flight', './practice-scenes.css?v=kitten-shadow', './bee.css?v=twilight-flight',
+  './styles.css?v=valley-backdrops-2', './practice-scenes.css?v=valley-backdrops-2', './bee.css?v=twilight-flight',
   './practice.js?v=kitten-shadow', './practice-settings.js?v=daily-practice', './practice-audio.js?v=daily-practice',
   './bee.js?v=twilight-flight', './audio-lab.js?v=procedural-audio',
   './assets/dm-sans.woff2', './assets/instrument-serif.woff2', './assets/instrument-serif-italic.woff2',
   './assets/manali-dawn.webp', './assets/manali-dawn-mobile.webp',
   './assets/manali-dusk.webp', './assets/manali-dusk-mobile.webp',
   './assets/card-circle.webp', './assets/card-box.webp', './assets/bee-twilight-preview.webp',
+  './assets/circle-valley.webp', './assets/box-glade.webp', './assets/tide-lake.webp', './assets/nostril-valley.webp',
   './assets/bee-twilight.webp', './assets/bee-body.webp', './assets/bee-wing.webp',
   './assets/card-tide.webp', './assets/card-nostril.webp',
   './assets/belly-preview.webp', './assets/belly-backdrop.webp', './assets/belly-mound.webp',
