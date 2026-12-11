@@ -335,8 +335,7 @@ function drawShape(key, part, fullness, side) {
   }
   if (shape === 'nostril') {
     if (stage.dataset.nostrilSide !== (side ?? '')) stage.dataset.nostrilSide = side ?? '';
-    if (stage.dataset.breathDirection !== key) stage.dataset.breathDirection = key;
-    stage.style.setProperty('--air-travel', `${(1 - fullness) * 18}px`);
+    stage.style.setProperty('--nostril-fullness', fullness.toFixed(4));
     return;
   }
   if (shape === 'circle') {
@@ -534,5 +533,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('hashchange', handleRoute);
-if (!location.hash) history.replaceState(null, '', '#belly');
 handleRoute();

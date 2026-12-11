@@ -120,8 +120,7 @@
   color: var(--nostril-glow);
   opacity: 1;
 }
-.air-arrow {
-  position: relative;
+.nostril-indicator {
   width: clamp(32px, 8vw, 49px);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -129,23 +128,12 @@
   background: #120e172e;
   transition: border-color .9s ease-in-out, background-color .9s ease-in-out, box-shadow .9s ease-in-out;
 }
-.stage[data-nostril-side="left"] .nose-left .air-arrow,
-.stage[data-nostril-side="right"] .nose-right .air-arrow {
+.stage[data-nostril-side="left"] .nose-left .nostril-indicator,
+.stage[data-nostril-side="right"] .nose-right .nostril-indicator {
   border-color: var(--nostril-glow);
   background: var(--nostril-wash);
   box-shadow: 0 0 20px var(--nostril-halo);
-  transform: translateY(var(--air-travel, 0px));
 }
-.stage[data-nostril-side="left"] .nose-left .air-arrow::after,
-.stage[data-nostril-side="right"] .nose-right .air-arrow::after {
-  content: "";
-  position: absolute;
-  inset: 38%;
-  border-top: 2px solid currentColor;
-  border-left: 2px solid currentColor;
-  transform: rotate(45deg);
-}
-.stage[data-breath-direction="exhale"] .nose-side .air-arrow::after { transform: rotate(225deg); }
 .nose-portrait {
   position: relative;
   width: min(100%, 150px);
@@ -198,8 +186,8 @@
   border-radius: 45%;
   transition: border-color .9s ease-in-out;
 }
-.nose-tip::before, .nose-tip::after {
-  content: "";
+.nostril {
+  position: relative;
   width: 15%;
   aspect-ratio: 1.5;
   margin-bottom: 13%;
@@ -207,10 +195,43 @@
   background: var(--nostril-line);
   transition: background-color .9s ease-in-out, box-shadow .9s ease-in-out;
 }
-.stage[data-nostril-side="left"] .nose-tip::before,
-.stage[data-nostril-side="right"] .nose-tip::after {
+.stage[data-nostril-side="left"] .nostril-left,
+.stage[data-nostril-side="right"] .nostril-right {
   background: var(--nostril-glow);
   box-shadow: 0 0 8px var(--nostril-halo);
+}
+.nostril-flow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(36px, 12vw, 52px);
+  overflow: visible;
+  translate: -95% -10.35%;
+  fill: none;
+  stroke: var(--nostril-glow);
+  stroke-linecap: round;
+  opacity: 0;
+  mask-image: linear-gradient(to bottom left, #0007, #000 33%, #0009 70%, transparent 98%);
+}
+.nostril-right .nostril-flow {
+  left: auto;
+  right: 50%;
+  translate: 95% -10.35%;
+  scale: -1 1;
+}
+.nostril-air-haze {
+  stroke-width: 4;
+  opacity: .37;
+  filter: blur(1.15px);
+}
+.nostril-air-current {
+  stroke-width: 1.35;
+  opacity: .68;
+  filter: blur(.25px);
+}
+.stage[data-status="running"]:not([data-phase="countdown"])[data-nostril-side="left"] .nostril-left .nostril-flow,
+.stage[data-status="running"]:not([data-phase="countdown"])[data-nostril-side="right"] .nostril-right .nostril-flow {
+  opacity: var(--nostril-flow-opacity, .85);
 }
 .nose-mouth {
   position: absolute;
@@ -221,6 +242,22 @@
   border-bottom: 1px solid var(--nostril-line);
   border-radius: 50%;
   transition: border-color .9s ease-in-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nose-portrait {
+    --nostril-flow-opacity: calc(.85 * var(--cue-opacity, 1));
+    transform: translateY(calc(1px - 2px * var(--nostril-fullness, 0)))
+      scale(calc(.982 + .036 * var(--nostril-fullness, 0)));
+  }
+  .nose-eyes { transform: translateY(calc(.6px - 1.2px * var(--nostril-fullness, 0))); }
+  .nose-bridge { transform: scaleY(calc(.99 + .02 * var(--nostril-fullness, 0))); }
+  .nose-tip { transform: scaleX(calc(.984 + .032 * var(--nostril-fullness, 0))); }
+  .nose-mouth { transform: scaleX(calc(.975 + .05 * var(--nostril-fullness, 0))); }
+  .nostril-air-current {
+    stroke-dasharray: 20 34;
+    stroke-dashoffset: calc(74 * var(--nostril-fullness, 0));
+  }
 }
 
 .belly-scene {
@@ -264,6 +301,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tide-water { top: 52%; }
-  .stage[data-nostril-side] .nose-side .air-arrow { transform: none; }
   .stage[data-phase] .landing-ripple { opacity: 0; transform: none; }
 }

@@ -1,6 +1,6 @@
 # Breathing Room
 
-[Open the practice library](https://negisagar.github.io/breathing-library/)
+[Open the practice library](https://negisagar.github.io/breathing-library/#practice-library)
 
 Manali Yogashala's breathing library includes six configurable sessions: Circle, Box, Humming Bee, Long Exhale, Alternate Nostril, and Belly Breathing. Each practice shows short cues during playback and continues until you select **Stop**.
 
@@ -8,7 +8,7 @@ Humming Bee follows the basic Bhramari practice in the [Ministry of Ayush Common
 
 - **Long Exhale** uses a moving tide to cue a shorter inhale and longer exhale. [NHS practice guide](https://www.asph.nhs.uk/relaxation-breathing-and-mindful-movement)
 - **Alternate Nostril** repeats inhale left, exhale right, inhale right, and exhale left. Its palette shifts from lunar blue on the left to solar amber on the right, reflecting the traditional Iḍā and Piṅgalā symbolism. [Common Yoga Protocol](https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=56) · [Yoga: Philosophy and Practice](https://col.du.ac.in/v1/dirfolder/UG%20PROGRAMMES/B.A.%20Programme/Semester%201/Paper%20VII%20-%20VAC/Sanskrit%20-%20Yog%20-%20Darshan%20Avam%20Kriyayog/English%20Medium/Unit%201-3.pdf#page=87)
-- **Belly Breathing** is selected on arrival and opens with adjustable inhale and exhale times. The near hill rises on the inhale and the kitten hops across the pond on the exhale. [Cambridge University Hospitals practice guide](https://www.cuh.nhs.uk/patient-information/introduction-to-relaxation/)
+- **Belly Breathing** opens with adjustable inhale and exhale times when selected from the library. The near hill rises on the inhale and the kitten hops across the pond on the exhale. [Cambridge University Hospitals practice guide](https://www.cuh.nhs.uk/patient-information/introduction-to-relaxation/)
 
 The kitten uses [Tiny Kitten Game Sprite by Segel](https://opengameart.org/content/tiny-kitten-game-sprite), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The selected idle, run, jump, and falling frames were resized, mirrored, and combined into a sprite sheet for the site.
 
