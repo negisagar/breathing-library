@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101c19">
+  <meta name="theme-color" content="#101c18">
   <meta name="description" content="Choose a breathing practice, set your own pace, and follow a guided animation.">
   <title>Breathing Room · Manali Yogashala</title>
-  <link rel="stylesheet" href="./styles.css?v=simple-settings">
-  <link rel="stylesheet" href="./bee.css?v=simple-settings">
-  <link rel="stylesheet" href="./practice-scenes.css?v=kitten-meadow">
-  <script src="./bee.js?v=all-practices" defer></script>
-  <script src="./practice.js?v=kitten-meadow" defer></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css?v=procedural-audio">
+  <link rel="stylesheet" href="./bee.css?v=sound-design">
+  <link rel="stylesheet" href="./practice-scenes.css?v=sound-design">
+  <script src="./practice-audio.js?v=procedural-audio" defer></script>
+  <script src="./audio-lab.js?v=procedural-audio" defer></script>
+  <script src="./bee.js?v=sound-design" defer></script>
+  <script src="./practice.js?v=procedural-audio" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -19,70 +22,92 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span>Breathing Room <small>Manali Yogashala</small></span>
       </a>
-      <a class="header-link" href="#practice-library" id="library-link"><span class="grid-mark" aria-hidden="true"></span> Practice library</a>
+      <a class="header-link" href="#practice-library"><span class="grid-mark" aria-hidden="true"></span> Practice library</a>
     </div>
   </header>
 
-  <main class="shell" id="library">
+  <main id="library">
     <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <h1 id="page-title">Find your<br>breathing rhythm.</h1>
-        <p>Choose a practice, set a comfortable pace,<br class="hero-break"> and follow the animation one breath at a time.</p>
+      <picture class="hero-landscape" aria-hidden="true">
+        <source media="(max-width: 600px)" srcset="./assets/manali-dawn-mobile.webp">
+        <img src="./assets/manali-dawn.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      </picture>
+      <div class="shell hero-copy">
+        <h1 id="page-title">Find your<br>breathing <em>rhythm.</em></h1>
+        <p>Choose a practice, set your pace, and follow the animation one breath at a time.</p>
+        <a class="button primary hero-action" href="#practice-library">Explore practices <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
-    <section class="library-section" id="practice-library" aria-labelledby="library-title">
+    <section class="shell library-section" id="practice-library" aria-labelledby="library-title">
       <div class="section-heading">
         <h2 id="library-title">Choose a practice</h2>
-        <p>Six breathing practices you can do at a comfortable pace.</p>
       </div>
       <div class="practice-grid">
         <a class="practice-card jade" href="#circle">
-          <div class="card-art art-circle" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-art art-circle" aria-hidden="true"><span class="card-orb"></span></div>
           <div class="card-copy">
             <h3>Circle Breathing</h3>
-            <p>A growing and shrinking circle guides a steady inhale and exhale.</p>
-            <span class="card-action">Configure practice</span>
+            <p>Follow a circle as it grows and shrinks.</p>
           </div>
         </a>
         <a class="practice-card amber" href="#box">
-          <div class="card-art art-box" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-art art-box" aria-hidden="true"><span class="card-square"><i></i></span></div>
           <div class="card-copy">
             <h3>Box Breathing</h3>
-            <p>A moving dot guides four phases with two holds.</p>
-            <span class="card-action">Configure practice</span>
+            <p>Trace a square, with two gentle holds.</p>
           </div>
         </a>
         <a class="practice-card violet" href="#humming">
-          <div class="card-art art-hum" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-art art-hum" aria-hidden="true">
+            <svg class="card-wave" viewBox="0 0 208 92" focusable="false">
+              <path d="M4 73C32 73 40 18 75 18S119 73 147 73 187 24 204 24"></path>
+              <path d="M4 73C32 73 40 18 75 18S119 73 147 73"></path>
+            </svg>
+            <div class="card-bee">
+              <div class="bee-model">
+                <span class="bee-wing bee-wing-back"></span>
+                <span class="bee-body"></span>
+                <span class="bee-head"></span>
+                <span class="bee-wing bee-wing-front"></span>
+              </div>
+            </div>
+          </div>
           <div class="card-copy">
             <h3>Humming Bee <small>Bhramari</small></h3>
-            <p>A bee climbs on the inhale and glides down on the hummed exhale.</p>
-            <span class="card-action">Configure practice</span>
+            <p>Follow the bee and hum as you exhale.</p>
           </div>
         </a>
         <a class="practice-card blue" href="#long-exhale">
-          <div class="card-art art-exhale" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-art art-exhale" aria-hidden="true">
+            <span class="card-moon"></span><span class="card-water"></span>
+          </div>
           <div class="card-copy">
             <h3>Long Exhale</h3>
-            <p>A rising tide and a longer, slower out-breath.</p>
-            <span class="card-action">Configure practice</span>
+            <p>Let the tide guide a longer out-breath.</p>
           </div>
         </a>
         <a class="practice-card clay" href="#alternate">
-          <div class="card-art art-alternate" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-art art-alternate" aria-hidden="true">
+            <span class="card-nostril">↑</span><span class="card-nostril">↓</span>
+          </div>
           <div class="card-copy">
             <h3>Alternate Nostril <small>Nadi Shodhana</small></h3>
             <p>Left and right cues for switching sides.</p>
-            <span class="card-action">Configure practice</span>
           </div>
         </a>
         <a class="practice-card lime" href="#belly">
-          <div class="card-art art-belly" aria-hidden="true"><span></span><i></i></div>
+          <div class="card-art art-belly" aria-hidden="true">
+            <svg class="card-meadow" viewBox="0 0 230 94" focusable="false">
+              <path class="card-pond" d="M72 74C99 62 170 61 194 73S170 92 128 92 60 86 72 74Z"></path>
+              <path class="card-hill" d="M5 75C31 69 33 47 66 49S98 69 117 77C109 89 26 93 5 75ZM146 77C171 72 175 58 196 58Q213 60 226 76C216 87 162 91 146 77Z"></path>
+              <path class="card-ripple" d="M108 79q11-3 22 0m-8 6q11-3 22 0"></path>
+            </svg>
+            <span class="card-kitten"></span>
+          </div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
-            <p>Breathe at your own pace or follow a kitten across a little pond.</p>
-            <span class="card-action">Configure practice</span>
+            <p>Raise the hill on the inhale. Watch the kitten jump on the exhale.</p>
           </div>
         </a>
       </div>
@@ -91,7 +116,7 @@
 
   <main class="session shell" id="session" hidden aria-labelledby="session-title">
     <div class="session-top">
-      <a class="button secondary" href="#practice-library">All practices</a>
+      <a class="button secondary" href="#practice-library"><span aria-hidden="true">←</span> All practices</a>
       <button class="button secondary" type="button" id="session-settings">Settings</button>
     </div>
     <div class="session-heading">
@@ -168,12 +193,13 @@
           <g class="meadow-ripples">
             <path d="M169 176q9-2 20 0m10 6q16-3 32 0m-56 5q9-2 17 0m44 1q10-2 20 0m-64 6q11-2 24 0m-1-20q13-3 26 0"></path>
           </g>
+          <ellipse class="landing-ripple" cx="248" cy="178" rx="15" ry="4"></ellipse>
           <path id="belly-launch-hill" class="meadow-hill"></path>
           <path class="meadow-hill" d="M238 185C262 181 271 145 292 145H306C325 145 330 161 345 169Q352 174 346 184Q335 202 308 204H267Q246 201 238 189Z"></path>
           <path class="meadow-grass-details" d="M36 172l3 4m5-6-1 6m40 8q5-4 9 0m-16 11h13m27-16q9-3 15 0m135 8q6-4 12 0m40-20 2 5m5-6-1 6m-37 20q12-3 23 0"></path>
           <circle cx="39" cy="171" r="1.7" class="meadow-flower"></circle>
           <circle cx="323" cy="167" r="2" class="meadow-flower"></circle>
-          <g id="belly-kitten" hidden>
+          <g>
             <g id="kitten-position">
               <svg class="kitten-pose" x="-24" y="-45.5" width="48" height="48" viewBox="0 0 96 96" overflow="hidden">
                 <g clip-path="url(#kitten-frame-clip)">
@@ -184,35 +210,72 @@
           </g>
         </svg>
       </div>
-      <p id="stage-message" role="status"></p>
+      <div class="phase-display">
+        <p id="stage-message" role="status"></p>
+      </div>
     </div>
     <div class="transport-actions">
       <button type="button" class="button secondary" id="stop-session">Stop</button>
       <button type="button" class="button primary" id="play-pause">Pause</button>
     </div>
+    <div class="session-audio" id="session-audio" hidden>
+      <button type="button" class="button secondary" id="mute-session" aria-pressed="false">Mute</button>
+      <label for="session-volume">Volume</label>
+      <input id="session-volume" type="range" min="0" max="100" value="20">
+      <button type="button" class="button secondary" id="retry-audio" hidden>Enable sound</button>
+    </div>
+  </main>
+
+  <main class="shell audio-lab" id="audio-lab" hidden aria-labelledby="audio-lab-title">
+    <a class="button secondary" href="#practice-library"><span aria-hidden="true">←</span> All practices</a>
+    <h1 id="audio-lab-title">Breathing audio lab</h1>
+    <form id="audio-audition">
+      <label>Sound
+        <select name="sound">
+          <option value="bee">Bee hum</option>
+          <option value="rise">Rising tide</option>
+          <option value="fall">Falling tide</option>
+        </select>
+      </label>
+      <label>Envelope
+        <select name="preset">
+          <option value="baseline">Baseline</option>
+          <option value="softened">Softer edges</option>
+        </select>
+      </label>
+      <label>Duration (seconds) <input name="duration" type="number" min="2" max="30" step="1" value="8" required></label>
+      <label>Volume <input name="volume" type="range" min="0" max="100" value="20"></label>
+      <div class="audio-lab-actions">
+        <button type="submit" class="button primary">Play</button>
+        <button type="button" class="button secondary" id="stop-audition">Stop</button>
+      </div>
+      <label class="audition-progress">Playback <progress max="1" value="0"></progress></label>
+      <p role="status" id="audition-status"></p>
+    </form>
   </main>
 
   <dialog id="setup" aria-labelledby="setup-title">
     <form id="setup-form">
+      <div class="setup-art" id="setup-art" aria-hidden="true"></div>
       <h2 id="setup-title"></h2>
-      <label class="check pace-option" id="pace-option" hidden>
-        <input name="followKitten" type="checkbox"> Follow the kitten
-      </label>
-      <fieldset class="timings" id="phase-timings">
+      <fieldset class="timings">
         <legend>Timing (seconds)</legend>
         <div class="timing-grid">
-          <label for="inhale">Inhale <input id="inhale" name="inhale" type="number" min="1" max="30" step="1" required></label>
+          <label for="inhale"><span id="inhale-label">Inhale</span><input id="inhale" name="inhale" type="number" min="1" max="30" step="1" required></label>
           <label for="hold-in" data-hold>Hold after inhale <input id="hold-in" name="holdIn" type="number" min="0" max="15" step="1" required></label>
           <label for="exhale"><span id="exhale-label">Exhale</span><input id="exhale" name="exhale" type="number" min="1" max="30" step="1" required></label>
           <label for="hold-out" data-hold>Hold after exhale <input id="hold-out" name="holdOut" type="number" min="0" max="15" step="1" required></label>
         </div>
       </fieldset>
-      <label class="check bee-sound-option" id="bee-sound-option" hidden>
-        <input name="beeSound" type="checkbox"> Buzz on exhale
+      <label class="check sound-option" id="sound-option" hidden>
+        <input name="sound" type="checkbox"> <span id="sound-label"></span>
+      </label>
+      <label class="setup-volume" id="setup-volume" hidden>Volume
+        <input name="volume" type="range" min="0" max="100" value="20">
       </label>
       <div class="dialog-actions">
         <button type="button" class="button secondary" id="cancel-setup">Cancel</button>
-        <button type="submit" class="button primary">Start session</button>
+        <button type="submit" class="button primary" id="submit-setup">Start session</button>
       </div>
     </form>
   </dialog>

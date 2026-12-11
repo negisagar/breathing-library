@@ -6,7 +6,6 @@ const beeFlight = (() => {
   const basePath = document.getElementById('bee-wave-base');
   const activePath = document.getElementById('bee-wave-active');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
   const width = 800;
   const height = 300;
   const launchX = 94;
@@ -16,8 +15,6 @@ const beeFlight = (() => {
   const crest = 76;
   const trough = 214;
 
-  let audio;
-  let buzz;
   let highlighted;
 
   function segment(start, ascending) {
@@ -70,45 +67,5 @@ const beeFlight = (() => {
     scene.classList.toggle('is-humming', !ascending && active);
   }
 
-  function enableSound() {
-    if (!AudioContext) return;
-    audio ??= new AudioContext();
-    if (audio.state !== 'running') audio.resume().catch(() => {});
-  }
-
-  function stopBuzz() {
-    if (!buzz) return;
-    buzz.stop();
-    buzz = undefined;
-  }
-
-  function playBuzz() {
-    if (audio?.state !== 'running' || document.hidden) return;
-    stopBuzz();
-    const start = audio.currentTime;
-    const tone = audio.createOscillator();
-    const volume = audio.createGain();
-    tone.type = 'triangle';
-    tone.frequency.setValueAtTime(169, start);
-    tone.frequency.exponentialRampToValueAtTime(147, start + .38);
-    volume.gain.setValueAtTime(.0001, start);
-    volume.gain.exponentialRampToValueAtTime(.052, start + .08);
-    volume.gain.exponentialRampToValueAtTime(.0001, start + .44);
-    tone.connect(volume);
-    volume.connect(audio.destination);
-    tone.addEventListener('ended', () => {
-      tone.disconnect();
-      volume.disconnect();
-      if (buzz === tone) buzz = undefined;
-    }, { once: true });
-    buzz = tone;
-    tone.start(start);
-    tone.stop(start + .46);
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopBuzz();
-  });
-
-  return { draw, enableSound, playBuzz, stopBuzz, soundSupported: Boolean(AudioContext) };
+  return { draw };
 })();

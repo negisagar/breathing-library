@@ -1,12 +1,6 @@
 .bee-scene { display: none; }
 .stage[data-shape="bee"] {
-  width: min(100%, 780px);
-  min-height: clamp(216px, 48svh, 380px);
-  margin: 1.15rem auto 1rem;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid #51445a;
-  border-radius: 17px;
+  border-color: #645569;
   background: #261f2b;
 }
 .stage[data-shape="bee"]::before {
@@ -15,15 +9,16 @@
     radial-gradient(circle at 73% 21%, #f0d7c744 0 1px, transparent 2px),
     radial-gradient(circle at 86% 39%, #deb3e64f 0 1px, transparent 2px),
     radial-gradient(circle at 57% 42%, #e1b9ed35 0 1px, transparent 2px),
-    radial-gradient(ellipse at 38% 120%, #302f38 0 33%, transparent 33.5%),
-    radial-gradient(ellipse at 85% 130%, #383243 0 44%, transparent 44.5%),
-    radial-gradient(ellipse at 72% -10%, #6e536b, transparent 60%),
-    linear-gradient(#312639, #241e2a 66%, #292634);
+    radial-gradient(ellipse at 25% 123%, #211f28 0 38%, transparent 38.5%),
+    radial-gradient(ellipse at 87% 133%, #302a3b 0 48%, transparent 48.5%),
+    radial-gradient(ellipse at 30% 130%, #514059 0 59%, transparent 59.5%),
+    radial-gradient(ellipse at 78% -25%, #b67a7b75, transparent 67%),
+    linear-gradient(#433142, #2f2539 63%, #262331);
 }
 .stage[data-shape="bee"] .stage-art { display: none; }
 .stage[data-shape="bee"] .bee-scene {
   position: absolute;
-  inset: 0;
+  inset: 1.7rem 0 1.45rem;
   display: block;
 }
 .bee-wave { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -133,17 +128,6 @@
 .bee-buzz i:nth-child(2) { height: 16px; }
 .bee-buzz i:nth-child(3) { height: 20px; }
 .bee-scene.is-humming .bee-buzz { opacity: .83; }
-.stage[data-shape="bee"] #stage-message {
-  bottom: .7rem;
-  width: max-content;
-  max-width: calc(100% - 1.2rem);
-  margin-inline: auto;
-  border-radius: 999px;
-  padding: .35rem .8rem;
-  background: #231a2acc;
-  color: #fbefef;
-}
-.bee-sound-option { margin-top: .65rem; }
 @media (prefers-reduced-motion: reduce) {
   .bee-scene.is-flying .bee-wing { animation: none; }
 }
