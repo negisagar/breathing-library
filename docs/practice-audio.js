@@ -1,7 +1,8 @@
 'use strict';
 
-const humHarmonics = [[130, .8], [260, .19], [390, .045]];
+const humHarmonics = [[130, .8], [260, .22], [390, .06], [520, .015]];
 const tideCutoffs = { rise: [320, 900], fall: [900, 260] };
+const phaseChimes = { 'chime-in': [523.25, 783.99], 'chime-out': [392, 587.33], 'chime-hold': [440, 659.25] };
 
 function buildBreathEnvelope(sound, duration, offset = 0, preset = 'baseline') {
   const curve = new Float32Array(256);
@@ -90,12 +91,13 @@ class BreathingAudioEngine {
     this.kittenLoading = pending;
   }
 
-  playPhase({ sound, duration, startAt = this.now, offset = 0, preset = 'baseline' }) {
+  playPhase({ sound, duration, startAt = this.now, offset = 0, preset = 'baseline', side }) {
     if (!Number.isFinite(duration) || duration <= 0) throw new RangeError('Invalid phase duration');
     if (!Number.isFinite(startAt) || !Number.isFinite(offset) || offset < 0 || offset >= duration) {
       throw new RangeError('Invalid audio start or phase offset');
     }
-    if (!['bee', 'rise', 'fall', 'kitten', 'silence'].includes(sound)) throw new RangeError('Unknown sound');
+    const chime = Object.hasOwn(phaseChimes, sound) ? phaseChimes[sound] : null;
+    if (!chime && !['bee', 'rise', 'fall', 'kitten', 'silence'].includes(sound)) throw new RangeError('Unknown sound');
     if (sound === 'silence' || !this.running) return;
 
     const context = this.context;
@@ -105,6 +107,9 @@ class BreathingAudioEngine {
     if (sound === 'kitten') {
       if (!this.kitten || elapsed > .06) return;
       remaining = Math.min(remaining, this.kitten.duration, .65);
+    } else if (chime) {
+      if (elapsed > .08) return;
+      remaining = Math.min(remaining, .52);
     }
     if (remaining < .012) return;
 
@@ -113,13 +118,18 @@ class BreathingAudioEngine {
     const gate = context.createGain();
     envelope.connect(gate);
     gate.connect(this.master);
-    if (elapsed > .002 && sound !== 'kitten') {
+    if (elapsed > .002 && sound !== 'kitten' && !chime) {
       gate.gain.setValueAtTime(0, start);
       gate.gain.linearRampToValueAtTime(1, start + Math.min(.065, remaining * .45));
     }
     if (sound === 'kitten') {
       envelope.gain.setValueAtTime(1.35, start);
       envelope.gain.setValueAtTime(1.35, end - Math.min(.075, remaining * .5));
+      envelope.gain.linearRampToValueAtTime(0, end);
+    } else if (chime) {
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(.24, start + remaining * .16);
+      envelope.gain.exponentialRampToValueAtTime(.001, end - remaining * .08);
       envelope.gain.linearRampToValueAtTime(0, end);
     } else {
       envelope.gain.setValueCurveAtTime(buildBreathEnvelope(sound, duration, elapsed, preset), start, remaining);
@@ -139,8 +149,19 @@ class BreathingAudioEngine {
       source.stop(end);
     };
 
-    if (sound === 'bee') {
-      for (const [frequency, level] of humHarmonics) {
+    if (chime && side && typeof context.createStereoPanner === 'function') {
+      const pan = context.createStereoPanner();
+      pan.pan.value = side === 'left' ? -.65 : .65;
+      gate.disconnect();
+      gate.connect(pan);
+      pan.connect(this.master);
+      voice.nodes.push(pan);
+    }
+
+    if (sound === 'bee' || chime) {
+      const pitch = side === 'left' ? .91 : side === 'right' ? 1.08 : 1;
+      const tones = chime ? [[chime[0] * pitch, .88], [chime[1] * pitch, .12]] : humHarmonics;
+      for (const [frequency, level] of tones) {
         const oscillator = context.createOscillator();
         const harmonic = context.createGain();
         oscillator.type = 'sine';

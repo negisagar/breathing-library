@@ -99,7 +99,7 @@ test('hum harmonics and tide filters remain fixed as duration changes', async ()
       const added = context.nodes.slice(before);
       if (sound === 'bee') {
         const tones = added.filter(item => item.type === 'sine');
-        assert.deepEqual(tones.map(tone => tone.frequency.value), [130, 260, 390]);
+        assert.deepEqual(tones.map(tone => tone.frequency.value), [130, 260, 390, 520]);
       } else {
         const filter = added.find(item => item.type === 'lowpass');
         const [from, to] = sound === 'rise' ? [320, 900] : [900, 260];
@@ -114,6 +114,45 @@ test('hum harmonics and tide filters remain fixed as duration changes', async ()
     }
   }
   assert.equal(audio.context, context);
+});
+
+test('nostril chimes are short, use stereo when available, and differ in mono', async () => {
+  const { BreathingAudioEngine } = loadEngine();
+  class StereoContext extends MockAudioContext {
+    createStereoPanner() { return this.record({ pan: parameter() }); }
+  }
+  for (const AudioContext of [StereoContext, MockAudioContext]) {
+    const audio = new BreathingAudioEngine(AudioContext);
+    await audio.unlock('chime-in');
+    const { context } = audio;
+    const pitches = [];
+    for (const [side, pan] of [['left', -.65], ['right', .65]]) {
+      const before = context.nodes.length;
+      const result = audio.playPhase({ sound: 'chime-in', side, duration: 30, startAt: 10.1 });
+      assert.equal(result.end, 10.1 + .52);
+      const nodes = context.nodes.slice(before);
+      const panner = nodes.find(item => item.pan);
+      assert.equal(panner?.pan.value, AudioContext === StereoContext ? pan : undefined);
+      pitches.push(nodes.find(item => item.type === 'sine').frequency.value);
+    }
+    assert.notEqual(...pitches);
+    assert.equal(audio.playPhase({ sound: 'chime-hold', duration: 4, offset: .5 }), undefined);
+    audio.stop(true);
+    assert.equal(audio.voices.size, 0);
+  }
+});
+
+test('resume reuses the audio context after an interruption', async () => {
+  const { BreathingAudioEngine } = loadEngine();
+  const audio = new BreathingAudioEngine();
+  await audio.unlock('chime-in');
+  const context = audio.context;
+  for (const state of ['suspended', 'interrupted']) {
+    context.state = state;
+    await audio.unlock('chime-in');
+    assert.equal(audio.context, context);
+    assert.equal(audio.running, true);
+  }
 });
 
 test('validation, silence, continuation, volume, and stop release the graph', async () => {

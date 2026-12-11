@@ -18,15 +18,17 @@
 }
 .stage[data-shape="nostril"][data-nostril-side="right"] { border-color: #987356; }
 
-.stage[data-shape="belly"][data-status="running"]:not([data-phase="countdown"]) .phase-display {
-  width: 1px;
-  min-width: 0;
-  height: 1px;
-  overflow: hidden;
-  padding: 0;
-  border: 0;
-  clip-path: inset(50%);
-  white-space: nowrap;
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-shape="belly"][data-status="running"]:not([data-phase="countdown"]) .phase-display {
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .tide-scene {
@@ -260,46 +262,31 @@
   }
 }
 
-.belly-scene {
-  padding: .4rem .65rem 3rem;
-  background:
-    radial-gradient(ellipse at 63% 26%, #c9cc9563, #37544b55 43%, #1c352e99 75%),
-    linear-gradient(0deg, #142721 4%, #244239ad 36%, #2442398c 78%),
-    url("./assets/manali-dawn-mobile.webp") 59% 53% / cover;
+.stage[data-shape="belly"] {
+  height: clamp(240px, 55svh, 520px);
+  min-height: 0;
+  padding: 0;
+  border-color: #8b9c7c;
+  background: #465e53;
 }
 .belly-landscape {
   display: block;
-  width: min(100%, 640px);
+  width: 100%;
   height: 100%;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
 }
-.meadow-sun { fill: #e5dcb0; opacity: .62; filter: drop-shadow(0 0 10px #e8d7a968); }
-.meadow-distance { fill: #839b8185; }
-.meadow-distance-near { fill: #6c8b77a1; }
-.meadow-pond { fill: url(#meadow-water); stroke: #a9d0c594; stroke-width: .8; }
-.meadow-ripples { fill: none; stroke: #ddf1dfa3; stroke-width: .7; stroke-linecap: round; }
-.landing-ripple {
-  fill: none;
-  stroke: #e7f6cf;
-  stroke-width: .8;
-  opacity: 0;
-  transform-origin: 248px 178px;
-}
-.stage[data-phase="exhale"] .landing-ripple {
-  --ripple-progress: clamp(0, (var(--phase-progress) - .57) / .43, 1);
-  opacity: calc(var(--ripple-progress) * (1 - var(--ripple-progress)) * 2.2);
-  transform: scale(calc(.7 + var(--ripple-progress) * 1.5));
-}
-.meadow-hill { fill: url(#meadow-grass); stroke: #abc6879c; stroke-width: .9; stroke-linejoin: round; }
-.meadow-grass-details { fill: none; stroke: #c8dd9b77; stroke-width: .8; stroke-linecap: round; }
-.meadow-flower { fill: #ead6a6; }
-.kitten-pose { filter: drop-shadow(0 2px 4px #15261bad); }
+.mound-shadow { fill: #17372b; opacity: .23; filter: blur(7px); }
+.meadow-seeds { fill: none; stroke: #fff4cf; stroke-width: 1.3; stroke-linecap: round; }
+.landing-ripples { fill: none; stroke: #fff1c7; stroke-width: 1.05; }
 
+@media (max-width: 600px) {
+  .stage[data-shape="belly"] { height: auto; aspect-ratio: 5 / 4; }
+}
 @media (max-width: 540px) {
   .nostril-scene { padding-inline: .55rem; }
   .nose-side { font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tide-water { top: 52%; }
-  .stage[data-phase] .landing-ripple { opacity: 0; transform: none; }
 }

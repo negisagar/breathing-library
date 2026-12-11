@@ -1,0 +1,76 @@
+'use strict';
+
+const preferencePrefix = 'breathing-room:';
+const sessionLengths = [0, 3, 5, 10];
+const timingKeys = { inhale: 'in', exhale: 'ex', holdIn: 'hi', holdOut: 'ho' };
+
+function readPreference(key) {
+  try {
+    return JSON.parse(localStorage.getItem(preferencePrefix + key));
+  } catch {
+    return null;
+  }
+}
+
+function writePreference(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(preferencePrefix + key);
+    else localStorage.setItem(preferencePrefix + key, JSON.stringify(value));
+  } catch {
+    // Sessions and settings still work when storage is unavailable.
+  }
+}
+
+function timingBounds(shape, key, inhale) {
+  if (key === 'holdIn' || key === 'holdOut') return [0, 15];
+  if (shape === 'tide') return key === 'inhale' ? [1, 29] : [inhale + 1, 30];
+  return [1, 30];
+}
+
+function normalizedSettings(practice, value = {}) {
+  const source = value ?? {};
+  const settings = { ...practice.defaults };
+  for (const key of Object.keys(timingKeys)) {
+    if (!Object.hasOwn(settings, key)) continue;
+    const [min, max] = timingBounds(practice.shape, key, settings.inhale);
+    const number = source[key];
+    settings[key] = Number.isInteger(number) && number >= min && number <= max
+      ? number
+      : Math.max(min, settings[key]);
+  }
+  return {
+    ...settings,
+    minutes: sessionLengths.includes(source.minutes) ? source.minutes : 0,
+    sound: Boolean(practice.soundLabel && source.sound === true),
+    spoken: source.spoken === true,
+    keepAwake: source.keepAwake === true,
+    focusMode: source.focusMode === true,
+    muted: source.muted === true,
+    volume: Number.isFinite(source.volume) && source.volume >= 0 && source.volume <= 1 ? source.volume : .2
+  };
+}
+
+function practiceRoute(hash) {
+  const [fragment, query] = hash.slice(1).split('?', 2);
+  return { id: fragment === 'humming-bee' ? 'humming' : fragment, query: new URLSearchParams(query) };
+}
+
+function linkedTimings(practice, settings, query) {
+  const timings = {};
+  for (const [key, name] of Object.entries(timingKeys)) {
+    const raw = query.get(name);
+    if (!Object.hasOwn(practice.defaults, key) || !/^\d{1,2}$/.test(raw ?? '')) continue;
+    const value = Number(raw);
+    const [min, max] = timingBounds(practice.shape, key, timings.inhale ?? settings.inhale);
+    if (value >= min && value <= max) timings[key] = value;
+  }
+  return normalizedSettings(practice, { ...settings, ...timings });
+}
+
+function shareHash(id, practice, settings) {
+  const query = new URLSearchParams();
+  for (const [key, name] of Object.entries(timingKeys)) {
+    if (Object.hasOwn(practice.defaults, key)) query.set(name, settings[key]);
+  }
+  return '#' + id + '?' + query.toString();
+}

@@ -3,17 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101c18">
+  <meta name="theme-color" id="theme-color" content="#101c18">
   <meta name="description" content="Choose a breathing practice, set your own pace, and follow a guided animation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Breathing Room · Manali Yogashala">
+  <meta property="og:description" content="Six guided breathing practices. Choose a practice and find your own rhythm.">
+  <meta property="og:url" content="https://negisagar.github.io/breathing-library/">
+  <meta property="og:image" content="https://negisagar.github.io/breathing-library/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Breathing Room by Manali Yogashala, with a Himalayan valley at dawn.">
+  <meta name="twitter:card" content="summary_large_image">
   <title>Breathing Room · Manali Yogashala</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=procedural-audio">
-  <link rel="stylesheet" href="./bee.css?v=sound-design">
-  <link rel="stylesheet" href="./practice-scenes.css?v=nostril-airflow">
-  <script src="./practice-audio.js?v=procedural-audio" defer></script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="stylesheet" href="./styles.css?v=twilight-flight">
+  <link rel="stylesheet" href="./bee.css?v=twilight-flight">
+  <link rel="stylesheet" href="./practice-scenes.css?v=kitten-shadow">
+  <script src="./practice-audio.js?v=daily-practice" defer></script>
   <script src="./audio-lab.js?v=procedural-audio" defer></script>
-  <script src="./bee.js?v=sound-design" defer></script>
-  <script src="./practice.js?v=practice-library" defer></script>
+  <script src="./bee.js?v=twilight-flight" defer></script>
+  <script src="./practice-settings.js?v=daily-practice" defer></script>
+  <script src="./practice.js?v=kitten-shadow" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -27,10 +39,10 @@
   </header>
 
   <main id="library">
-    <section class="hero" aria-labelledby="page-title">
+    <section class="hero" id="landscape" aria-labelledby="page-title">
       <picture class="hero-landscape" aria-hidden="true">
-        <source media="(max-width: 600px)" srcset="./assets/manali-dawn-mobile.webp">
-        <img src="./assets/manali-dawn.webp" alt="" width="1536" height="1024" fetchpriority="high">
+        <source id="hero-mobile" media="(max-width: 600px)" srcset="./assets/manali-dawn-mobile.webp">
+        <img id="hero-image" src="./assets/manali-dawn.webp" alt="" width="1296" height="864" fetchpriority="high">
       </picture>
       <div class="shell hero-copy">
         <h1 id="page-title">Find your<br>breathing <em>rhythm.</em></h1>
@@ -40,6 +52,10 @@
     </section>
 
     <section class="shell library-section" id="practice-library" aria-labelledby="library-title">
+      <div class="library-tools">
+        <a href="#landscape">Manali Yogashala <span aria-hidden="true">↑</span></a>
+        <button type="button" id="theme-toggle" aria-pressed="false">Dusk view</button>
+      </div>
       <div class="section-heading">
         <h2 id="library-title">Choose a practice</h2>
       </div>
@@ -59,20 +75,7 @@
           </div>
         </a>
         <a class="practice-card violet" href="#humming">
-          <div class="card-art art-hum" aria-hidden="true">
-            <svg class="card-wave" viewBox="0 0 208 92" focusable="false">
-              <path d="M4 73C32 73 40 18 75 18S119 73 147 73 187 24 204 24"></path>
-              <path d="M4 73C32 73 40 18 75 18S119 73 147 73"></path>
-            </svg>
-            <div class="card-bee">
-              <div class="bee-model">
-                <span class="bee-wing bee-wing-back"></span>
-                <span class="bee-body"></span>
-                <span class="bee-head"></span>
-                <span class="bee-wing bee-wing-front"></span>
-              </div>
-            </div>
-          </div>
+          <div class="card-art art-hum" aria-hidden="true"></div>
           <div class="card-copy">
             <h3>Humming Bee <small>Bhramari</small></h3>
             <p>Follow the bee and hum as you exhale.</p>
@@ -98,12 +101,7 @@
         </a>
         <a class="practice-card lime" href="#belly">
           <div class="card-art art-belly" aria-hidden="true">
-            <svg class="card-meadow" viewBox="0 0 230 94" focusable="false">
-              <path class="card-pond" d="M72 74C99 62 170 61 194 73S170 92 128 92 60 86 72 74Z"></path>
-              <path class="card-hill" d="M5 75C31 69 33 47 66 49S98 69 117 77C109 89 26 93 5 75ZM146 77C171 72 175 58 196 58Q213 60 226 76C216 87 162 91 146 77Z"></path>
-              <path class="card-ripple" d="M108 79q11-3 22 0m-8 6q11-3 22 0"></path>
-            </svg>
-            <span class="card-kitten"></span>
+            <img class="card-meadow" src="./assets/belly-preview.webp" alt="" width="540" height="250" loading="lazy">
           </div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
@@ -129,19 +127,28 @@
       </div>
       <div class="bee-scene" id="bee-scene" aria-hidden="true" data-phase="inhale">
         <svg class="bee-wave" viewBox="0 0 800 300" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <path id="bee-wave-shape"></path>
+            <linearGradient id="bee-wake" gradientUnits="userSpaceOnUse" x1="0" x2="170">
+              <stop stop-color="#ffda94" stop-opacity="0"></stop>
+              <stop offset=".43" stop-color="#ffc97a" stop-opacity=".48"></stop>
+              <stop offset=".81" stop-color="#fff0c7"></stop>
+              <stop offset="1" stop-color="#ffe0b5" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
           <g id="bee-wave-track">
-            <path id="bee-wave-base" class="bee-wave-base"></path>
-            <path id="bee-wave-active" class="bee-wave-active"></path>
+            <use class="bee-wave-base" href="#bee-wave-shape"></use>
+            <use class="bee-wave-light" href="#bee-wave-shape"></use>
+            <use class="bee-wave-thread" href="#bee-wave-shape"></use>
+            <g id="bee-pollen" fill="#ffe3a6"></g>
           </g>
         </svg>
         <div class="bee-position">
           <div class="bee-model">
-            <span class="bee-wing bee-wing-back"></span>
-            <span class="bee-body"></span>
-            <span class="bee-head"></span>
-            <span class="bee-wing bee-wing-front"></span>
+            <img class="bee-wing bee-wing-far" src="./assets/bee-wing.webp" alt="" width="260" height="136">
+            <img class="bee-body" src="./assets/bee-body.webp" alt="" width="260" height="140">
+            <img class="bee-wing bee-wing-near" src="./assets/bee-wing.webp" alt="" width="260" height="136">
           </div>
-          <span class="bee-buzz"><i></i><i></i><i></i></span>
         </div>
       </div>
       <div class="practice-scene tide-scene" aria-hidden="true">
@@ -186,44 +193,61 @@
         </div>
       </div>
       <div class="practice-scene belly-scene" aria-hidden="true">
-        <svg class="belly-landscape" viewBox="0 0 360 220" focusable="false">
+        <svg class="belly-landscape" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" focusable="false">
           <defs>
-            <linearGradient id="meadow-grass" x2="0" y2="1">
-              <stop stop-color="#91ad70"></stop>
-              <stop offset=".43" stop-color="#587e60"></stop>
-              <stop offset="1" stop-color="#2c4c48"></stop>
-            </linearGradient>
-            <linearGradient id="meadow-water" x2=".25" y2="1">
-              <stop stop-color="#7cabb0"></stop>
-              <stop offset="1" stop-color="#335c6d"></stop>
-            </linearGradient>
-            <radialGradient id="meadow-mist">
-              <stop stop-color="#c8da9a" stop-opacity=".33"></stop>
-              <stop offset="1" stop-color="#c8da9a" stop-opacity="0"></stop>
-            </radialGradient>
+            <path id="meadow-seed" d="M0 0q1 6-1 11M0 1q-5-1-7-5m7 5q-3-3-3-7m3 7q3-3 3-7M0 1q5-1 7-5"></path>
+            <filter id="mound-breath" x="88" y="266" width="480" height="224" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+              <feImage href="./assets/belly-mound-relief.png" x="88" y="266" width="480" height="224" preserveAspectRatio="none" result="relief"></feImage>
+              <feDisplacementMap id="mound-lift" in="SourceGraphic" in2="relief" xChannelSelector="R" yChannelSelector="G" scale="0"></feDisplacementMap>
+            </filter>
             <clipPath id="kitten-frame-clip">
-              <rect width="96" height="96"></rect>
+              <rect width="200" height="200"></rect>
             </clipPath>
+            <radialGradient id="kitten-contact-ink">
+              <stop stop-color="#342c20" stop-opacity=".74"></stop>
+              <stop offset=".52" stop-color="#393225" stop-opacity=".42"></stop>
+              <stop offset="1" stop-color="#393225" stop-opacity="0"></stop>
+            </radialGradient>
+            <filter id="kitten-shadow-ink" filterUnits="userSpaceOnUse" x="-116" y="-20" width="202" height="62">
+              <feGaussianBlur id="kitten-penumbra" in="SourceAlpha" stdDeviation="1.6" result="soft-shadow"></feGaussianBlur>
+              <feFlood flood-color="#38352c"></feFlood>
+              <feComposite in2="soft-shadow" operator="in"></feComposite>
+            </filter>
+            <mask id="meadow-shadow-surfaces" maskUnits="userSpaceOnUse" x="85" y="270" width="875" height="270" style="mask-type: alpha">
+              <use href="#belly-launch-hill"></use>
+              <!-- Upper faces of the stepping stones and the near bank, in painting coordinates. -->
+              <path fill="white" d="M573 397 Q575 387 593 386 Q610 380 627 387 Q644 387 649 398 Q629 404 607 402 Q586 403 573 397Z
+                M646 390 Q650 382 660 385 Q666 385 668 390 Q659 394 646 390Z
+                M652 408 Q656 400 674 397 Q689 390 704 395 Q724 395 733 406 Q713 414 689 413 Q667 413 652 408Z
+                M701 429 Q706 419 723 417 Q739 409 759 415 Q779 415 790 428 Q768 435 742 433 Q714 435 701 429Z
+                M675 462 Q686 446 704 444 Q725 440 746 439 Q770 437 784 443 Q809 445 818 461 Q791 472 755 470 Q704 472 675 462Z
+                M755 487 Q765 473 785 471 Q809 468 830 465 Q851 464 873 474 L960 483 V540 H673 Q683 518 707 512 Q729 499 751 499 Q775 497 793 500Z"></path>
+            </mask>
           </defs>
-          <ellipse cx="181" cy="105" rx="153" ry="98" fill="url(#meadow-mist)"></ellipse>
-          <circle cx="239" cy="60" r="21" class="meadow-sun"></circle>
-          <path class="meadow-distance" d="M33 151Q68 129 99 138T160 127T218 133T281 127T332 149L327 167H42Z"></path>
-          <path class="meadow-distance meadow-distance-near" d="M20 163Q44 153 72 155T131 149T189 152T245 143T342 162L330 182H31Z"></path>
-          <path class="meadow-pond" d="M133 173C154 161 175 162 205 166C233 164 267 160 292 173C306 183 286 199 248 201H178C148 200 119 188 133 173Z"></path>
-          <g class="meadow-ripples">
-            <path d="M169 176q9-2 20 0m10 6q16-3 32 0m-56 5q9-2 17 0m44 1q10-2 20 0m-64 6q11-2 24 0m-1-20q13-3 26 0"></path>
+          <image href="./assets/belly-backdrop.webp" width="960" height="540"></image>
+          <ellipse class="mound-shadow" cx="332" cy="465" rx="184" ry="13"></ellipse>
+          <g id="belly-ripples" class="landing-ripples" opacity="0">
+            <ellipse rx="29" ry="7"></ellipse>
+            <ellipse rx="42" ry="11"></ellipse>
           </g>
-          <ellipse class="landing-ripple" cx="248" cy="178" rx="15" ry="4"></ellipse>
-          <path id="belly-launch-hill" class="meadow-hill"></path>
-          <path class="meadow-hill" d="M238 185C262 181 271 145 292 145H306C325 145 330 161 345 169Q352 174 346 184Q335 202 308 204H267Q246 201 238 189Z"></path>
-          <path class="meadow-grass-details" d="M36 172l3 4m5-6-1 6m40 8q5-4 9 0m-16 11h13m27-16q9-3 15 0m135 8q6-4 12 0m40-20 2 5m5-6-1 6m-37 20q12-3 23 0"></path>
-          <circle cx="39" cy="171" r="1.7" class="meadow-flower"></circle>
-          <circle cx="323" cy="167" r="2" class="meadow-flower"></circle>
-          <g>
-            <g id="kitten-position">
-              <svg class="kitten-pose" x="-24" y="-45.5" width="48" height="48" viewBox="0 0 96 96" overflow="hidden">
+          <image id="belly-launch-hill" filter="url(#mound-breath)" href="./assets/belly-mound.webp" x="92" y="321" width="466" height="159" preserveAspectRatio="none"></image>
+          <g mask="url(#meadow-shadow-surfaces)">
+            <g id="kitten-shadow" transform="translate(327 341)">
+              <g id="kitten-cast" filter="url(#kitten-shadow-ink)" opacity=".38">
+                <use href="#kitten-paint" transform="matrix(1 0 .46 -.16 0 0)"></use>
+              </g>
+              <ellipse id="kitten-contact" cx="-7" cy="1" rx="23" ry="4" fill="url(#kitten-contact-ink)"></ellipse>
+            </g>
+          </g>
+          <g id="belly-seeds" class="meadow-seeds" opacity="0">
+            <use href="#meadow-seed" transform="translate(267 303) rotate(-28) scale(.67)"></use>
+            <use href="#meadow-seed" transform="translate(425 308) rotate(25)"></use>
+          </g>
+          <g id="kitten-position" transform="translate(327 341)">
+            <g id="kitten-paint">
+              <svg x="-61" y="-104.31" width="122" height="122" viewBox="0 0 200 200">
                 <g clip-path="url(#kitten-frame-clip)">
-                  <image id="kitten-frames" href="./assets/kitten-sprite.webp" x="0" y="0" width="1344" height="96"></image>
+                  <image id="kitten-frames" href="./assets/belly-kitten-motion.webp" x="0" y="0" width="2200" height="2000"></image>
                 </g>
               </svg>
             </g>
@@ -293,6 +317,26 @@
       <label class="setup-volume" id="setup-volume" hidden>Volume
         <input name="volume" type="range" min="0" max="100" value="20">
       </label>
+      <details class="more-settings" id="more-settings">
+        <summary>More settings</summary>
+        <label class="session-length">Session length
+          <select name="minutes">
+            <option value="0">Open</option>
+            <option value="3">3 minutes</option>
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+          </select>
+        </label>
+        <label class="check" id="spoken-option"><input name="spoken" type="checkbox"> Spoken breathing cues</label>
+        <label class="check" id="wake-option"><input name="keepAwake" type="checkbox"> Keep screen awake</label>
+        <label class="check"><input name="focusMode" type="checkbox"> Dim secondary controls during practice</label>
+        <div class="settings-tools">
+          <button type="button" id="copy-timing">Copy timing link</button>
+          <button type="button" id="reset-settings">Reset defaults</button>
+        </div>
+        <p class="copy-status" id="copy-status" role="status"></p>
+        <input id="share-link" type="url" aria-label="Practice timing link" readonly hidden>
+      </details>
       <div class="dialog-actions">
         <button type="button" class="button secondary" id="cancel-setup">Cancel</button>
         <button type="submit" class="button primary" id="submit-setup">Start session</button>
