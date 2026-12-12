@@ -138,17 +138,11 @@
   fill: var(--light);
   filter: drop-shadow(0 0 4px var(--light));
 }
-#nostril-breath {
-  color: var(--light);
-  filter: drop-shadow(0 0 3px currentColor);
-}
+#air-waves { color: var(--light); }
 [data-nostril-side="right"] #nostril-breath { transform: translateX(160px) scaleX(-1); }
 .stage:not([data-status="running"]) #nostril-breath { display: none; }
-.air-glint { stroke-dashoffset: var(--air-offset); }
-.air-glint:last-child { stroke: #fffef5; }
-[data-phase="exhale"] .air-glint:not(:last-child) { stroke-dashoffset: calc(var(--air-offset) + 20); }
-@media (prefers-reduced-motion: reduce) {
-  .air-glint { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #nostril-breath { opacity: var(--air-opacity, .8); }
 }
 @media (max-height: 510px) {
   .session .mudra-reference img { height: 27dvh; }

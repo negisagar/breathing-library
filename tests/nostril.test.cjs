@@ -8,7 +8,11 @@ function guide(inhale, exhale) {
   const stage = { dataset: {} };
   const reducedMotion = { matches: false };
   const style = new Map();
-  const document = { getElementById: () => ({ style: { setProperty: style.set.bind(style) } }) };
+  const elements = {
+    'nostril-breath': { style: { setProperty: style.set.bind(style) } },
+    'air-waves': { setAttribute: style.set.bind(style) }
+  };
+  const document = { getElementById: id => elements[id] };
   const scripts = ['catalog.js', 'timeline.js', 'scenes/nostril.js'];
   const { practices, createTimeline, phaseAt, breathFullness, drawNostril } = vm.runInNewContext(
     scripts.map(file => readFileSync(path.join(__dirname, '../docs', file), 'utf8')).join('\n') +
@@ -20,9 +24,11 @@ function guide(inhale, exhale) {
     reducedMotion.matches = still;
     const time = Math.max(elapsed, 0);
     const { phase, start } = phaseAt({ timing }, time);
-    const fullness = breathFullness(phase.key, (time - start) / phase.duration);
-    drawNostril({ phase, fullness, elapsed, status });
-    return { label: phase.label, side: stage.dataset.nostrilSide, offset: style.get('--air-offset') };
+    const part = (time - start) / phase.duration;
+    drawNostril({ phase, part, fullness: breathFullness(phase.key, part), elapsed, status });
+    const transform = style.get('gradientTransform');
+    const offset = transform && Number(transform.match(/translate\(([^ ]+)/)[1]);
+    return { label: phase.label, side: stage.dataset.nostrilSide, offset, opacity: style.get('--air-opacity') };
   };
 }
 
@@ -40,29 +46,38 @@ test('the lit nostril changes only at the start of each exhale, with no extra pa
   }
 });
 
-test('one complete inward or outward sweep tracks each phase at any rhythm', () => {
+test('the waves drift inward on each inhale and outward on each exhale', () => {
   for (const [inhale, exhale] of [[1, 1], [3, 9], [30, 2]]) {
     const at = guide(inhale, exhale);
     const half = (inhale + exhale) * 1000;
     for (const start of [0, half]) {
       const turn = start + inhale * 1000;
-      assert.equal(Number(at(start).offset), -100);
-      assert.equal(Number(at(turn).offset), 0);
+      assert.equal(at(start).offset, 0);
+      assert.ok(at(turn).offset > 0);
       for (let i = 1; i <= 100; i++) {
-        const a = start + i * inhale * 10;
-        const b = turn + i * exhale * 10;
-        assert.ok(Number(at(a).offset) > Number(at(a - inhale * 10).offset));
-        assert.ok(Number(at(b).offset) < Number(at(b - exhale * 10).offset));
+        // At the exact turn the other nostril starts its own wave pattern.
+        const a = start + (i - 1) * inhale * 10;
+        const b = turn + (i - 1) * exhale * 10;
+        assert.ok(at(a + inhale * 10 - 1).offset > at(a).offset);
+        assert.ok(at(b + exhale * 10 - 1).offset < at(b).offset);
       }
     }
   }
 });
 
-test('countdown, pause, completion and reduced motion skip glint updates', () => {
+test('airflow fades at each turn and longer breaths carry more waves', () => {
+  const at = guide(3, 9);
+  assert.ok(at(1500).opacity > at(0).opacity);
+  assert.ok(at(7500).opacity > at(3000).opacity);
+  assert.ok(at(7500).offset > at(1500).offset);
+  assert.equal(at(0).opacity, at(3000).opacity);
+});
+
+test('countdown, pause, completion and reduced motion skip wave updates', () => {
   const at = guide(4, 4);
   assert.equal(at(-1).offset, undefined);
   assert.equal(at(5678, 'paused').offset, undefined);
   assert.equal(at(5678, 'finished').offset, undefined);
-  assert.deepEqual(at(5678, 'running', true), { label: 'Exhale right', side: 'right', offset: undefined });
-  assert.deepEqual(at(15000, 'running', true), { label: 'Exhale left', side: 'left', offset: undefined });
+  assert.deepEqual(at(5678, 'running', true), { label: 'Exhale right', side: 'right', offset: undefined, opacity: undefined });
+  assert.deepEqual(at(15000, 'running', true), { label: 'Exhale left', side: 'left', offset: undefined, opacity: undefined });
 });

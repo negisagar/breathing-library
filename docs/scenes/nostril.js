@@ -1,13 +1,16 @@
 'use strict';
 
 const nostrilBreath = document.getElementById('nostril-breath');
+const airWaves = document.getElementById('air-waves');
 
-function drawNostril({ phase, fullness, elapsed, status }) {
+function drawNostril({ phase, fullness, part, elapsed, status }) {
   if (stage.dataset.nostrilSide !== phase.side) stage.dataset.nostrilSide = phase.side;
   if (elapsed < 0 || status !== 'running' || reducedMotion.matches) return;
 
-  // One path, measured from the nostril outwards. The light travels its full
-  // length once per breath phase, with the leading point at the moving end.
-  const offset = (fullness - 1) * 100;
-  nostrilBreath.style.setProperty('--air-offset', offset.toFixed(2));
+  // Shift both gradients along the airflow. Longer breaths get more waves,
+  // with the same soft start and finish on either side of the face.
+  const waves = Math.max(1, Math.round(phase.duration / 1500));
+  const distance = fullness * waves;
+  airWaves.setAttribute('gradientTransform', `translate(${32 * distance} ${-24 * distance})`);
+  nostrilBreath.style.setProperty('--air-opacity', (.18 + .82 * Math.sin(Math.PI * part)).toFixed(3));
 }
