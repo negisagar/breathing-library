@@ -3,10 +3,10 @@ const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const vm = require('node:vm');
-const scripts = ['catalog.js', 'timeline.js', 'scenes/lake.js', 'practice-audio.js'];
-const { practices, createTimeline, phaseAt, breathFullness, lakePose, lakeLayout, buildBreathEnvelope } =
+const scripts = ['catalog.js', 'timeline.js', 'scenes/lake.js', 'soundscapes.js'];
+const { practices, createTimeline, phaseAt, breathFullness, lakePose, lakeLayout, ambienceLevel } =
   vm.runInNewContext(scripts.map(file => readFileSync(path.join(__dirname, '../docs', file), 'utf8')).join('\n') +
-    '\n({ practices, createTimeline, phaseAt, breathFullness, lakePose, lakeLayout, buildBreathEnvelope })');
+    '\n({ practices, createTimeline, phaseAt, breathFullness, lakePose, lakeLayout, ambienceLevel })');
 const practice = practices['long-exhale'];
 
 function sample(timing, elapsed, still = false) {
@@ -52,17 +52,14 @@ test('the moon stays visible above the lake in portraits, landscapes and preview
   }
 });
 
-test('the lake sound follows the breath with bounded peaks and silent edges', () => {
-  assert.equal(practice.soundPreset, 'lake');
-  for (const duration of [1, 3, 5, 12, 30]) {
-    const rise = buildBreathEnvelope('rise', duration, 0, practice.soundPreset);
-    const fall = buildBreathEnvelope('fall', duration, 0, practice.soundPreset);
-    for (const curve of [rise, fall]) {
-      assert.equal(curve[0], 0);
-      assert.equal(curve.at(-1), 0);
-      assert.ok(curve.every(gain => gain >= 0 && gain <= .621));
-    }
-    assert.ok(fall[32] > fall[128] && fall[128] > fall[224]);
-    assert.ok(rise[32] < rise[128] && rise[128] < rise[224]);
+test('lake water recedes gently without restarting a synthesized wave at each phase', () => {
+  assert.deepEqual(Object.keys(practice.sounds), []);
+  const at = (key, x) => ambienceLevel(practice.shape, key, x);
+  assert.equal(at('inhale', 1), at('exhale', 0));
+  assert.equal(at('exhale', 1), at('inhale', 0));
+  assert.ok(at('inhale', 0) > 0 && at('inhale', 1) < .05);
+  for (let i = 0; i < 100; i++) {
+    assert.ok(at('inhale', i / 100) < at('inhale', (i + 1) / 100));
+    assert.ok(at('exhale', i / 100) > at('exhale', (i + 1) / 100));
   }
 });

@@ -109,9 +109,19 @@ async function run() {
     const engine = makeAudio(duration + .1, 2);
     engine.setVolume(1);
     const scene = new Soundscape();
-    const track = await scene.prepare(engine, practice, { cues: true });
+    const layers = await scene.prepare(engine, practice, { ambient: true, cues: true });
+    const track = layers.bed;
     check(track, practice.shape + ' failed to decode');
-    scene.start(engine, track, practice.shape, 0, duration);
+    scene.start(engine, layers, practice.shape, 0, duration);
+    if (practice.shape === 'belly') {
+      check(layers.kitten, 'Kitten foley failed to decode');
+      const samples = layers.kitten.getChannelData(0);
+      const segment = (a, b) => peak(samples, Math.round(a*sampleRate), Math.round(b*sampleRate));
+      check(segment(0, .6) < .001 && segment(1, 2.5) > .07, 'Yawn should follow the mouth');
+      check(segment(3.55, 4.6) > .08 && segment(4.85, 5.4) < .001, 'Purr should settle into silence');
+      check(segment(5.65, 5.9) > .04, 'Missing paw sound');
+      scene.kitten({ name: 'yawn', frame: 0 }, engine);
+    }
     for (let at = 0; at < duration; at += cycle) {
       for (const phase of timing.phases) {
         scene.phase(engine, practice, phase, at + phase.start / 1000, 0, true);
@@ -125,7 +135,11 @@ async function run() {
       check(max > .02 && max < .65, practice.shape + ' out of peak range');
       largestPeak = Math.max(largestPeak, max);
       const seam = Math.round((track.end - track.begin) * sampleRate);
-      check(peak(samples, seam - 160, seam + 160) > .001, practice.shape + ' has a silent seam');
+      // Musical rests may span the loop. Water alone should be continuous.
+      if (practice.shape === 'tide') {
+        check(peak(samples, seam - 160, seam + 160) > .001, 'Water stopped at the seam');
+      }
+      check(max < .22, practice.shape + ' exceeds the quiet mix ceiling');
       check(peak(samples, Math.round((duration + .02) * sampleRate)) < .001, practice.shape + ' did not fade out');
     }
     await new Promise(resolve => setTimeout(resolve, 0));

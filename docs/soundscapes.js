@@ -1,18 +1,18 @@
 'use strict';
 
-// The recordings have similar integrated loudness. Vary their level with
-// the phase, leaving enough space for the shorter cues and the user's voice.
+// Leave space between sparse notes. The lake moves a little throughout
+// each breath, without a new attack at the turn.
 function ambienceLevel(shape, key, x) {
   const rise = .5 - .5 * Math.cos(Math.PI * x);
   const full = key === 'inhale' ? rise : 1 - rise;
   const movement = Math.sin(Math.PI * x) ** 2;
   switch (shape) {
-    case 'circle': return .175 + .11 * full;
-    case 'box': return .15 + (key.startsWith('hold') ? 0 : .19 * movement);
-    case 'bee': return .19 + (key === 'inhale' ? .095 : -.068) * movement;
-    case 'tide': return .135 + .13 * full;
-    case 'nostril': return .17 + .075 * movement;
-    case 'belly': return .33 - .095 * full;
+    case 'circle': return .037 + .008 * full;
+    case 'box': return .033 + (key.startsWith('hold') ? 0 : .012 * movement);
+    case 'bee': return .047 + (key === 'inhale' ? .008 : -.009) * movement;
+    case 'tide': return .031 + .012 * full;
+    case 'nostril': return .037 + .006 * movement;
+    case 'belly': return .043 - .006 * full;
   }
 }
 
@@ -34,39 +34,53 @@ function joinAmbience(buffer) {
   return { buffer, begin: (pad + overlap) / buffer.sampleRate, end: end / buffer.sampleRate };
 }
 
-// Retain just the current decoded track. The service worker keeps compressed
-// copies of previously played scenes for offline use.
+// Keep only the current practice decoded. The two kitten layers share
+// a cache, but either can be selected without downloading the other.
 class Soundscape {
   async prepare(engine, practice, settings) {
-    await engine.unlock(Object.values(practice.sounds)[0]);
-    try {
-      return await this.load(engine.context, practice.shape);
-    } catch (error) {
-      // On a first offline visit the recording may not be cached yet. The
-      // synthesized cues and waves still work without it.
-      if (practice.shape === 'tide' || (practice.cueLabel && settings.cues)) return null;
-      throw error;
+    await engine.unlock();
+    const { shape } = practice;
+    const effects = shape === 'belly' && settings.cues;
+    if (!settings.ambient && !effects) return null;
+    if (shape !== this.shape) {
+      this.shape = shape;
+      this.files = new Map();
     }
+    const [bed, kitten] = await Promise.all([
+      settings.ambient ? this.load(engine.context, practice.soundFile) : null,
+      effects ? this.load(engine.context, 'kitten') : null
+    ]);
+    // Local chimes and the bee hum still work if an optional file is offline.
+    if (!bed && !kitten && !(settings.cues && practice.cueLabel && !effects)) {
+      throw new Error('Soundscape unavailable');
+    }
+    return { bed, kitten };
   }
 
-  async load(context, shape) {
-    if (this.shape === shape) return this.pending;
-    this.shape = shape;
-    const pending = this.pending = (async () => {
-      const response = await fetch('./assets/' + shape + '.mp3');
-      if (!response.ok) throw new Error('Soundscape unavailable');
-      return joinAmbience(await context.decodeAudioData(await response.arrayBuffer()));
-    })();
-    try {
-      return await pending;
-    } catch (error) {
-      if (this.pending === pending) this.shape = this.pending = null;
-      throw error;
+  load(context, name) {
+    const files = this.files;
+    if (!files.has(name)) {
+      const pending = fetch('./assets/' + name + '.mp3')
+        .then(response => {
+          if (!response.ok) throw new Error('Soundscape unavailable');
+          return response.arrayBuffer();
+        })
+        .then(bytes => context.decodeAudioData(bytes))
+        .then(buffer => name === 'kitten' ? buffer : joinAmbience(buffer))
+        .catch(() => {
+          files.delete(name);
+          return null;
+        });
+      files.set(name, pending);
     }
+    return files.get(name);
   }
 
-  start(engine, track, shape, elapsed, duration = Infinity) {
-    this.level = this.purr = undefined;
+  start(engine, layers, shape, elapsed, duration = Infinity) {
+    this.level = undefined;
+    this.stopKitten();
+    this.effects = layers?.kitten;
+    const track = layers?.bed;
     if (!track) return;
     const { context, now } = engine;
     const source = context.createBufferSource();
@@ -80,19 +94,11 @@ class Soundscape {
     gate.gain.setValueAtTime(0, now);
     gate.gain.linearRampToValueAtTime(1, now + Math.min(1.1, duration / 3));
     source.connect(level);
-    // Let a yawn interrupt the purr independently of the quilt rhythm.
-    const motion = shape === 'belly' ? context.createGain() : null;
-    this.purr = motion?.gain;
-    this.action = undefined;
-    if (motion) {
-      level.connect(motion);
-      motion.connect(gate);
-    } else level.connect(gate);
+    level.connect(gate);
     gate.connect(engine.master);
     const end = now + duration;
     const voice = { start: now, end, gate, release: .22,
       sources: new Set([source]), nodes: [level, gate] };
-    if (motion) voice.nodes.push(motion);
     engine.voices.add(voice);
     source.addEventListener('ended', () => engine.disconnectVoice(voice), { once: true });
     source.start(now, track.begin + elapsed % (track.end - track.begin));
@@ -104,11 +110,45 @@ class Soundscape {
     this.level = level.gain;
   }
 
-  kitten(action, now) {
-    if (!this.purr || this.action === action) return;
-    this.action = action;
-    const target = action === 'yawn' ? .24 : action === 'turn' ? .4 : action === 'stretch' ? .72 : 1;
-    this.purr.setTargetAtTime(target, now, target === 1 ? .55 : .21);
+  stopKitten() {
+    this.effects = this.action = undefined;
+    this.nextPurr = 0;
+  }
+
+  // The one-shot effects use the same offsets as the animation. Start at
+  // the displayed frame so restoring a pause never repeats a yawn or paw.
+  kitten(action, engine, still = false) {
+    if (!this.effects || !engine.running) return;
+    if (still) {
+      // No visible paw or mouth movement. Play just the curled-up purr
+      // at the end of the first clip, at most once every 30 seconds.
+      if (engine.now < this.nextPurr) return;
+      this.nextPurr = engine.now + 30;
+      action = { name: 'yawn', frame: 82 };
+    } else {
+      if (this.action === action?.name) return;
+      this.action = action?.name;
+      if (!action) return;
+    }
+    const clip = kittenClips.find(item => item.name === action.name);
+    const remaining = (clip.start + clip.frames - action.frame) / 24;
+    const { context, now } = engine;
+    const source = context.createBufferSource();
+    source.buffer = this.effects;
+    const gate = context.createGain();
+    const end = now + remaining;
+    const edge = Math.min(.06, remaining / 3);
+    gate.gain.setValueAtTime(0, now);
+    gate.gain.linearRampToValueAtTime(.087, now + edge);
+    gate.gain.setValueAtTime(.087, end - edge);
+    gate.gain.linearRampToValueAtTime(0, end);
+    source.connect(gate);
+    gate.connect(engine.master);
+    const voice = { start: now, end, gate, sources: new Set([source]), nodes: [gate] };
+    engine.voices.add(voice);
+    source.addEventListener('ended', () => engine.disconnectVoice(voice), { once: true });
+    source.start(now, action.frame / 24);
+    source.stop(end);
   }
 
   phase(engine, practice, phase, startAt, offset, cues) {
@@ -126,9 +166,9 @@ class Soundscape {
       else this.level.linearRampToValueAtTime(value, start + (t - from));
     }
     const sound = practice.sounds[phase.key];
-    if (sound && (cues || !practice.cueLabel)) {
+    if (sound && cues) {
       engine.playPhase({ sound, duration, startAt, offset, side: phase.side,
-        preset: practice.soundPreset ?? shape });
+        preset: shape });
     }
   }
 }

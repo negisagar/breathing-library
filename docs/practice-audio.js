@@ -6,9 +6,9 @@ const phaseChimes = { 'chime-in': [523.25, 783.99], 'chime-out': [392, 587.33], 
 
 // Pitch, decay and partials distinguish the three guides, even in mono.
 const chimeVoices = {
-  circle: { pitch: .75, length: 1.65, attack: .10, level: .115, partials: [[1,.82], [2.01,.13], [2.99,.05]] },
-  box: { pitch: .75, length: .79, attack: .048, level: .12, partials: [[1,.84], [2.67,.13], [4.1,.03]] },
-  nostril: { pitch: .84, length: 1.12, attack: .13, level: .105, partials: [[1,.83], [2,.14], [3,.03]] }
+  circle: { pitch: .75, length: 1.65, attack: .10, level: .075, partials: [[1,.82], [2.01,.13], [2.99,.05]] },
+  box: { pitch: .75, length: .79, attack: .062, level: .058, partials: [[1,.84], [2.67,.13], [4.1,.03]] },
+  nostril: { pitch: .84, length: 1.12, attack: .13, level: .086, partials: [[1,.83], [2,.14], [3,.03]] }
 };
 
 function buildBreathEnvelope(sound, duration, offset = 0, preset = 'baseline') {
@@ -29,8 +29,13 @@ function buildBreathEnvelope(sound, duration, offset = 0, preset = 'baseline') {
     } else if (sound === 'rise') amplitude = (.15 + .85 * Math.sin(x * Math.PI / 2) ** 1.4) * .85;
     else if (sound === 'fall') amplitude = (.12 + .88 * Math.cos(x * Math.PI / 2) ** 1.4) * .85;
     else amplitude = (.85 + .15 * Math.sin(Math.PI * x)) * .22;
-    // Once the bee lands, leave progressively more room for the person's hum.
-    if (preset === 'bee') amplitude *= 1 - .32 * (.5 - .5 * Math.cos(Math.PI * x));
+    // A faint flutter only during descent. The pitch stays steady for
+    // humming, and the guide recedes after the bee lands on the flower.
+    if (preset === 'bee') {
+      const flight = Math.max(0, 1 - x * duration / Math.min(2, duration * .58));
+      const flutter = Math.sin(2 * Math.PI * 7 * x * duration);
+      amplitude *= (1 + .08 * flight * flutter) * (1 - .32 * (.5 - .5 * Math.cos(Math.PI * x)));
+    }
     curve[i] = edge * amplitude;
   }
   return curve;
@@ -140,7 +145,7 @@ class BreathingAudioEngine {
     envelope.connect(gate);
     gate.connect(this.master);
     // Keep the lake wash and the guide hum behind the listener's own breath.
-    const level = preset === 'lake' ? .42 : preset === 'bee' ? .27 : 1;
+    const level = preset === 'lake' ? .42 : preset === 'bee' ? .145 : 1;
     gate.gain.value = level;
     if (elapsed > .002 && !chime) {
       gate.gain.setValueAtTime(0, start);

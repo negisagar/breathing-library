@@ -4,27 +4,52 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const src = ['catalog', 'practice-settings', 'timeline', 'soundscapes']
+const src = ['catalog', 'practice-settings', 'timeline', 'scenes/kitten', 'soundscapes']
   .map(name => fs.readFileSync(path.join(__dirname, '../docs', name + '.js'), 'utf8')).join('\n');
 const { practices, normalizedSettings, createTimeline, ambienceLevel, joinAmbience, Soundscape } =
   vm.runInNewContext(src + '\n({ practices, normalizedSettings, createTimeline, ambienceLevel, joinAmbience, Soundscape })');
 
-test('sound is opt-in and guide cues can be turned off without losing the soundscape', () => {
+test('only Circle and Alternate start with chimes, and all backgrounds start off', () => {
   for (const practice of Object.values(practices)) {
-    assert.ok(fs.statSync(path.join(__dirname, '../docs/assets', practice.shape + '.mp3')).size < 300000);
-    assert.equal(normalizedSettings(practice).sound, false);
-    assert.equal(normalizedSettings(practice, { sound: true }).cues, true);
-    const settings = normalizedSettings(practice, { sound: true, cues: false });
-    assert.equal(settings.sound, true);
-    assert.equal(settings.cues, false);
-    const track = new Soundscape();
+    assert.ok(fs.statSync(path.join(__dirname, '../docs/assets', practice.soundFile + '.mp3')).size < 300000);
+    const settings = normalizedSettings(practice);
+    assert.equal(settings.ambient, false);
+    assert.equal(settings.cues, ['circle', 'nostril'].includes(practice.shape));
+    assert.equal(settings.sound, settings.cues);
+    assert.equal(normalizedSettings(practice, { ...settings, cues: false }).sound, false);
+    assert.deepEqual(normalizedSettings(practice, settings), settings);
+  }
+});
+
+test('a saved combined mix upgrades once and independent choices persist', () => {
+  for (const practice of [practices.circle, practices.alternate]) {
+    const saved = normalizedSettings(practice, { sound: true, cues: true, volume: .17 });
+    assert.ok(saved.cues && !saved.ambient && saved.volume === .17);
+    const both = normalizedSettings(practice, { ...saved, ambient: true });
+    assert.ok(both.cues && both.ambient);
+    assert.deepEqual(normalizedSettings(practice, both), both);
+  }
+  assert.equal(normalizedSettings(practices.humming, { sound: false, cues: true }).sound, false);
+});
+
+test('a guide alone never downloads ambience and ambience alone never adds a guide', async () => {
+  for (const practice of Object.values(practices)) {
+    const scene = new Soundscape();
     const calls = [];
-    const engine = { now: 0, playPhase: info => calls.push(info) };
-    track.level = { setValueAtTime() {}, linearRampToValueAtTime() {} };
-    for (const phase of createTimeline(practice, settings).phases) {
-      track.phase(engine, practice, phase, phase.start / 1000, 0, false);
+    const engine = { now: 0, unlock: async () => {}, playPhase: info => calls.push(info) };
+    scene.load = async (_, name) => { calls.push(name); return {}; };
+    if (practice.cueLabel) {
+      await scene.prepare(engine, practice, { ambient: false, cues: true });
+      assert.deepEqual(calls, practice.shape === 'belly' ? ['kitten'] : []);
     }
-    assert.equal(calls.length, practice.shape === 'tide' ? 2 : 0);
+    calls.length = 0;
+    const settings = normalizedSettings(practice, { ambient: true, cues: false });
+    assert.ok(settings.sound && settings.ambient && !settings.cues);
+    await scene.prepare(engine, practice, settings);
+    for (const phase of createTimeline(practice, settings).phases) {
+      scene.phase(engine, practice, phase, phase.start / 1000, 0, false);
+    }
+    assert.deepEqual(calls, [practice.soundFile]);
   }
 });
 
@@ -65,20 +90,41 @@ test('resuming midway through a phase restores the right level and remaining dur
   assert.deepEqual(end, [ambienceLevel('belly', 'exhale', 1), 17]);
 });
 
-test('purr fades for a yawn, comes back on settling and stays present for kneading', () => {
+test('kitten sounds start at the displayed frame and never loop or replay every tick', () => {
   const scene = new Soundscape();
-  const targets = [];
-  scene.purr = { setTargetAtTime: v => targets.push(v) };
-  for (const action of ['yawn', 'yawn', undefined, 'knead', 'turn', undefined]) scene.kitten(action, 0);
-  assert.deepEqual(targets, [.24, 1, 1, .4, 1]);
+  const starts = [], stops = [];
+  const engine = {
+    running: true, now: 4, voices: new Set(),
+    context: {
+      createGain: () => ({ connect() {}, gain: { setValueAtTime() {}, linearRampToValueAtTime() {} } }),
+      createBufferSource: () => ({
+        connect() {}, addEventListener() {},
+        start: (_, offset) => starts.push(offset), stop: end => stops.push(end)
+      })
+    }
+  };
+  scene.effects = {};
+  scene.kitten(undefined, engine);
+  scene.kitten({ name: 'yawn', frame: 12 }, engine);
+  scene.kitten({ name: 'yawn', frame: 13 }, engine);
+  scene.kitten(undefined, engine);
+  scene.kitten({ name: 'knead', frame: 160 }, engine);
+  scene.kitten(undefined, engine, true);
+  scene.kitten(undefined, engine, true);
+  scene.stopKitten();
+  scene.kitten({ name: 'turn', frame: 372 }, engine);
+  assert.deepEqual(starts, [.5, 160/24, 82/24]);
+  assert.deepEqual(stops, [4 + 112/24, 4 + 88/24, 4 + 42/24]);
 });
 
-test('a missing track permits live cues but never enables a guide the user turned off', async () => {
+test('a missing file permits live cues but never enables a guide the user turned off', async () => {
   const scene = new Soundscape();
   const engine = { unlock: async () => {} };
-  scene.load = async () => { throw new Error('Offline'); };
-  assert.equal(await scene.prepare(engine, practices.box, { cues: true }), null);
-  assert.equal(await scene.prepare(engine, practices['long-exhale'], { cues: false }), null);
-  await assert.rejects(scene.prepare(engine, practices.humming, { cues: false }), /Offline/);
-  await assert.rejects(scene.prepare(engine, practices.belly, { cues: true }), /Offline/);
+  scene.load = async () => null;
+  const both = { ambient: true, cues: true };
+  const fallback = await scene.prepare(engine, practices.box, both);
+  assert.equal(fallback.bed, null);
+  for (const practice of [practices.humming, practices.belly, practices['long-exhale']]) {
+    await assert.rejects(scene.prepare(engine, practice, { ambient: true, cues: false }), /unavailable/);
+  }
 });

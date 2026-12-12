@@ -47,11 +47,21 @@ function normalizedSettings(practice, value = {}) {
       ? number
       : Math.max(min, settings[key]);
   }
+  // Earlier saves linked both layers to a single sound switch. Start the
+  // two chime-led practices with just the chimes on their first upgrade.
+  const legacy = typeof source.ambient !== 'boolean';
+  const ambient = Boolean(practice.soundLabel && (legacy
+    ? !practice.defaultCues && source.sound === true
+    : source.ambient));
+  const cues = Boolean(practice.cueLabel && (legacy
+    ? source.cues !== false && (practice.defaultCues || source.sound === true)
+    : source.cues === true));
   return {
     ...settings,
     minutes: sessionLengths.includes(source.minutes) ? source.minutes : 0,
-    sound: Boolean(practice.soundLabel && source.sound === true),
-    cues: source.cues !== false,
+    sound: ambient || cues,
+    ambient,
+    cues,
     spoken: source.spoken === true,
     keepAwake: source.keepAwake === true,
     linked: canLink(practice.shape) && source.linked !== false &&

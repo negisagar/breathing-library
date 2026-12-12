@@ -155,6 +155,6 @@ function createKittenPlayer(canvas) {
     if (!wanted) return;
     blend();
     seek();
-    return painted?.name;
+    return painted;
   };
 }

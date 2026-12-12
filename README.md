@@ -28,24 +28,31 @@ Copy a timing link from settings to share the pattern, for example `#box?in=4&ex
 
 ## Breathing audio
 
-All six soundscapes start off. Checking the practice's sound option plays a single cycle at 20% volume by default. Replaying the preview includes sound when enabled. Opening settings and editing timing stay silent. With reduced motion, sound begins when the session starts. Volume and mute remain available during practice. Leaving the tab pauses sound-enabled sessions.
+**Circle and Alternate Nostril start with chimes only.** Other practices start silent. Each background has its own switch beside the cue, so you can choose either layer or both. Your browser remembers these choices per practice. The volume starts at 20%.
 
-**More settings** lets you turn off the chimes or guide hum and keep the ambience. Spoken cues work independently. The browser uses a local English voice when available. The background dips briefly under each spoken cue and recovers even if the speech service stalls.
+Opening settings and adjusting timing stay silent. Switch on a sound or replay the preview to hear a cycle. With reduced motion, sound begins in the session. Volume and mute remain available during practice. Leaving the tab pauses sound-enabled sessions.
+
+**More settings** includes independent spoken cues. The browser prefers a local English voice when available. The mix dips briefly under spoken instructions.
 
 | Practice | What to listen for |
 | --- | --- |
-| Circle | A soft bowl tone swells with the orb. Rounded chimes mark each turn. |
-| Box | Wind in the pines settles during both holds. A shorter wood tone marks each corner. |
-| Humming Bee | Meadow air and distant birds recede under the exhale. The optional 130 Hz hum softens as you continue. |
-| Long Exhale | A continuous shoreline fills the space between waves. The filtered wash rises with the water, then recedes over the full exhale. |
-| Alternate Nostril | A low sustained tone sits under two gently panned chimes. Different pitches keep the sides distinguishable in mono. |
-| Belly | The purr grows as the quilt settles, softens during a yawn, stretch or turn and continues during kneading. |
+| Circle | A soft chime at each turn. Optional slow string harmonies leave space between notes. |
+| Box | Choose distant evening cicadas, wooden chimes or both. The calls recede during holds. |
+| Humming Bee | The hum flutters during descent and settles into a quiet reference pitch. Separate plucked notes and birds leave room for your own voice. |
+| Long Exhale | Lake water laps gently. The recording continues across breaths with a small change in level as the lake rises and settles. |
+| Alternate Nostril | Left and right chimes differ in pitch and stereo position. A quiet harmony is optional. |
+| Belly | Kitten sounds follow the visible yawn, kneading, stretch and turn. A short purr accompanies settling and kneading. Reduced motion plays only occasional sleeping purrs. Morning notes and birds can play independently. |
 
-The [soundscape player](docs/soundscapes.js) crossfades the ends of each decoded stereo track over 1.2 seconds. One loop spans many breaths. Gain follows the actual phase so adjusting the timing does not shift pitch or restart a recording at every breath. [The Web Audio engine](docs/practice-audio.js) mixes the live cues and water with the track, fades interruptions and releases unused nodes.
+The [soundscape player](docs/soundscapes.js) crossfades the ends of the background tracks over 1.2 seconds. Timing changes affect gain without shifting pitch or restarting the recording. The separate kitten effects use the same frame offsets as [the animation](docs/scenes/kitten.js) and never loop. [The Web Audio engine](docs/practice-audio.js) mixes the cues with the chosen background, fades interruptions and releases unused nodes.
 
-The purr comes from [Purring cat.oga by Mysid](https://commons.wikimedia.org/wiki/File:Purring_cat.oga), released into the public domain. It was trimmed, filtered, levelled and crossfaded. The air, leaves, distant birds, water and sustained tones are original synthesis. The old [CC0 meow by tuberatanka](https://freesound.org/people/tuberatanka/sounds/110010/) remains in the artwork archive only.
+### Recording credits
 
-The MP3 files are ready for GitHub Pages. To regenerate them locally with NumPy, SciPy and FFmpeg installed, run `python3 scripts/soundscapes.py /path/to/Purring_cat.oga` using the [original recording](https://upload.wikimedia.org/wikipedia/commons/d/db/Purring_cat.oga), then run `node scripts/version.cjs`.
+- [Higurashi 06c5856](https://commons.wikimedia.org/wiki/File:Higurashi_06c5856.ogg) by ISAKA Yoji (Cory), [CC BY 2.1 Japan](https://creativecommons.org/licenses/by/2.1/jp/). The evening cicada recording was excerpted, filtered to isolate the calls, levelled and mixed in stereo with a diffuse tail. [Original Ogg](https://upload.wikimedia.org/wikipedia/commons/b/b5/Higurashi_06c5856.ogg)
+- [Waves](https://commons.wikimedia.org/wiki/File:Waves.ogg) by Dsw4, public domain. Excerpted from the Lake Ontario shoreline recording, filtered to remove rumble and softened for playback. [Original Ogg](https://upload.wikimedia.org/wikipedia/commons/1/1f/Waves.ogg)
+- [Purring cat](https://commons.wikimedia.org/wiki/File:Purring_cat.oga) by Mysid, public domain. Short excerpts were raised in pitch, filtered and faded to match the kitten. [Original Ogg](https://upload.wikimedia.org/wikipedia/commons/d/db/Purring_cat.oga)
+- The notes, birds, yawn and quilt sounds are original synthesis. The old [CC0 meow by tuberatanka](https://freesound.org/people/tuberatanka/sounds/110010/) remains in the artwork archive only.
+
+The MP3 files are ready for GitHub Pages. To rebuild with NumPy, SciPy and FFmpeg, place the three originals in one directory as `Higurashi_06c5856.ogg`, `Waves.ogg` and `Purring_cat.oga`. Run `python3 scripts/soundscapes.py /path/to/recordings` and then `node scripts/version.cjs`.
 
 [practice.js](docs/practice.js) schedules sound 125 ms ahead with a 25 ms polling interval and uses the audio clock to render opted-in sessions. Silent sessions use the browser's performance clock. Timing edits during a session take effect at the start of the next cycle. [audio-lab.js](docs/audio-lab.js) powers the internal [Audio Lab](http://localhost:4173/#audio-lab), where you can audition all three presets from 2 to 30 seconds and A/B the baseline against softer fade edges.
 
@@ -84,4 +91,4 @@ Add a card to `docs/index.html` and a matching entry in the `practices` catalog 
 
 Pages serves the `docs/` folder on `main`. GitHub publishes new commits to that branch. To deploy a separate copy, go to **Settings → Pages**, select **Deploy from a branch**, and choose the branch and `/docs` folder.
 
-On HTTPS or localhost, the service worker downloads the site, illustrations and fonts after a successful visit. Each optional soundscape and the kitten video are cached on first use. Without a cached recording, enabled synthesized cues and waves can still play offline. Spoken cues depend on the browser's installed voice. After editing the site, run `node scripts/version.cjs` to regenerate script and stylesheet URLs, the offline file list and the cache revision. Commit the generated changes to `docs/index.html` and `docs/sw.js`. The test suite checks that these are current. The GitHub Actions test workflow runs independently of the existing Pages deployment.
+On HTTPS or localhost, the service worker downloads the site, illustrations and fonts after a successful visit. Each optional soundscape and the kitten video are cached on first use. Chimes and the bee hum work offline even before the first background recording is cached. Spoken cues depend on the browser's installed voice. After editing the site, run `node scripts/version.cjs` to regenerate script and stylesheet URLs, the offline file list and the cache revision. Commit the generated changes to `docs/index.html` and `docs/sw.js`. The test suite checks that these are current. The GitHub Actions test workflow runs independently of the existing Pages deployment.

@@ -63,6 +63,7 @@ function stopSessionAudio(immediate = false) {
   clearInterval(audioTimer);
   audioTimer = undefined;
   if (session?.settings.spoken) speech?.cancel();
+  ambience.stopKitten();
   practiceAudio.stop(immediate);
   if (session) session.audioOrigin = undefined;
 }
@@ -223,7 +224,9 @@ function renderScene(shape, phase, part, cycle, elapsed, status, previewDuration
   }
   const fullness = breathFullness(phase.key, part);
   const action = renderers[shape]({ phase, part, fullness, cycle, elapsed, status, previewDuration });
-  if (shape === 'belly' && status === 'running') ambience.kitten(action, practiceAudio.now);
+  if (shape === 'belly' && status === 'running' && elapsed >= 0) {
+    ambience.kitten(action, practiceAudio, reducedMotion.matches);
+  }
 }
 
 function updateScreen() {

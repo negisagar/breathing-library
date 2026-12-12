@@ -1,9 +1,4 @@
-"""Rebuild the optional stereo soundscapes with NumPy, SciPy and FFmpeg.
-
-Pass the original public-domain Purring cat.oga by Mysid as the only argument.
-https://commons.wikimedia.org/wiki/File:Purring_cat.oga
-The checked-in MP3s are ready for Pages. No Python runs on the website.
-"""
+"""Rebuild the optional audio with NumPy, SciPy, FFmpeg and the sources in README."""
 from pathlib import Path
 import subprocess
 import sys
@@ -17,146 +12,164 @@ rng = np.random.default_rng(42)
 tau = 2 * np.pi
 
 
+def read(directory, name, start, seconds):
+    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-ss', str(start),
+                                   '-i', str(directory / name), '-t', str(seconds),
+                                   '-ar', str(RATE), '-ac', '1', '-f', 'f32le', '-'])
+    return np.frombuffer(pcm, '<f4').astype(float)
+
+
+def time(seconds):
+    return np.arange(round(seconds * RATE)) / RATE
+
+
 def unit(x):
-    return x / np.sqrt(np.mean(x * x))
+    return x / np.sqrt(np.mean(x*x))
 
 
-def band(x, low, high):
-    sos = signal.butter(3, (low, high), 'bandpass', fs=RATE, output='sos')
-    return unit(signal.sosfilt(sos, x))
+def band(x, low, high, order=4):
+    sos = signal.butter(order, (low, high), 'bandpass', fs=RATE, output='sos')
+    return signal.sosfiltfilt(sos, x)
 
 
-def drift(t, speed):
-    # Independent, slow eddies, with no metronomic pulse.
-    return sum(np.sin(tau * (t * speed * f + rng.random()))
-               for f in (.58, 1, 1.43)) / 3
+def even(x):
+    # Soften close splashes and changes in mic distance without pumping.
+    level = signal.fftconvolve(x*x, signal.windows.hann(RATE), mode='same') * 2 / RATE
+    return unit(x / (level + np.mean(x*x)*.26)**.35)
 
 
-def air(t, low, high, speed, width=.38):
-    def layer():
-        return band(rng.standard_normal(len(t)), low, high) * (1 + .65 * drift(t, speed))
-    mid = layer()
-    return np.array([mid + width * layer(), mid + width * layer()])
-
-
-def place(mix, mono, at, pan):
+def place(mix, mono, at, pan=0):
     a = round(at * RATE)
     n = min(mix.shape[1] - a, len(mono))
     if n > 0:
         mix[:, a:a+n] += mono[:n] * np.sqrt([[1-pan], [1+pan]])
 
 
-def leaves(t, count):
-    # Overlapping small groups of leaves, with a soft asymmetric attack.
-    mix = np.zeros((2, len(t)))
-    for _ in range(count):
-        u = np.arange(round(rng.uniform(.16, 1.1) * RATE)) / RATE
-        rustle = band(rng.standard_normal(len(u)), rng.uniform(610, 1200), 3800)
-        place(mix, rustle * np.sin(np.pi * (u/u[-1])**.72)**2 * rng.uniform(.1, .42),
-              rng.uniform(0, t[-1]), rng.uniform(-.8, .8))
-    return mix
-
-
-def birds(mix, times, level):
-    # Distant pairs of short descending calls, with diffuse tails.
-    for at in times:
-        pitch = rng.uniform(1240, 1680)
-        pan = rng.uniform(-.7, .7)
-        for _ in range(rng.integers(2, 4)):
-            u = np.arange(round(rng.uniform(.14, .32) * RATE)) / RATE
-            x = u / u[-1]
-            hz = pitch * (1 + .1*np.sin(x*np.pi) - .18*x + .016*np.sin(33*x))
-            call = np.sin(tau * np.cumsum(hz) / RATE) * np.sin(np.pi*x)**2
-            tail = rng.standard_normal(RATE) * np.exp(-np.arange(RATE) / (RATE * .14))
-            echo = unit(signal.fftconvolve(call, tail))
-            place(mix, level * call, at, pan)
-            place(mix, level * .1 * echo, at + .04, -pan)
-            at += u[-1] + rng.uniform(.045, .13)
-            pitch *= rng.uniform(.82, 1.06)
-
-
-def resonance(t, root, partials):
-    mix = np.zeros((2, len(t)))
-    for ratio, level in partials:
-        freq = root * ratio
-        motion = drift(t, .071)
-        phase = tau * (freq*t + .14*motion)
-        wave = np.sin(phase) + .25*np.sin(phase + tau*.092*t)
-        place(mix, level * wave * (.78 + .45*drift(t, .11)), 0, rng.uniform(-.26, .26))
-    return mix
-
-
-def purring(t, recording):
-    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', recording,
-                                   '-ar', str(RATE), '-ac', '1', '-f', 'f32le', '-'])
-    raw = np.frombuffer(pcm, '<f4')
-    # Retain the irregular throat pulses and audible upper harmonics. Tame
-    # close-mic hiss, sub-bass and sudden changes in recording distance.
-    purr = band(raw, 46, 405) + .46*band(raw, 220, 780) + .13*band(raw, 770, 1600)
-    rms = np.sqrt(signal.fftconvolve(purr**2, np.ones(6000)/6000, mode='same') + .07)
-    purr /= rms**.68
-    out = np.zeros_like(t)
-    at = 0
-    # Vary the joins so the cat's own breathing never locks to the timer.
-    while at < len(t):
-        a = round(RATE * rng.uniform(1, 2))
-        b = round(RATE * rng.uniform(7.6, 8.7))
-        part = signal.resample_poly(purr[a:b], rng.integers(98, 103), 100)
-        n = round(.63 * RATE)
-        fade = np.sin(np.linspace(0, np.pi/2, n))
-        part[:n] *= fade
-        part[-n:] *= fade[::-1]
-        k = min(len(t) - at, len(part))
-        out[at:at+k] += part[:k]
-        at += len(part) - n
-    return unit(np.tanh(out * .38))
-
-
-def render(scene, seconds, recording):
-    t = np.arange(seconds * RATE) / RATE
-    if scene == 'circle':
-        # Open fifths and a very slowly beating upper rim.
-        y = .37 * air(t, 145, 790, .13)
-        y += resonance(t, 196, [(1, 1), (1.5, .59), (2, .19), (3, .09), (4.01, .035)])
-    elif scene == 'box':
-        y = air(t, 105, 590, .08) + .33 * air(t, 560, 2100, .21, .63)
-        y += leaves(t, 174)
-    elif scene == 'bee':
-        y = air(t, 145, 710, .09) + .21 * air(t, 720, 1990, .32)
-        y += .53 * leaves(t, 92)
-        birds(y, [3.7, 15.3, 18.1, 31.2], .38)
-    elif scene == 'tide':
-        y = air(t, 105, 530, .11) * .65
-        for _ in range(90):
-            u = np.arange(round(rng.uniform(.4, 1.8) * RATE)) / RATE
-            x = u / u[-1]
-            surf = band(rng.standard_normal(len(u)), 270, rng.uniform(700, 2100))
-            place(y, surf * 6.75*x*(1-x)**2 * rng.uniform(.13, .79),
-                  rng.uniform(0, seconds), rng.uniform(-.86, .86))
-        # Resonances of tiny bubbles in the retreating water.
-        for _ in range(420):
-            u = np.arange(2600) / RATE
-            hz = rng.uniform(430, 1900)
-            drop = np.sin(tau * hz*u*(1+.95*u)) * u*160 * np.exp(-u*65)
-            place(y, drop*rng.uniform(.04, .4), rng.uniform(0, seconds), rng.uniform(-.75,.75))
-    elif scene == 'nostril':
-        y = .7 * air(t, 170, 840, .085, .25)
-        y += .12 * air(t, 770, 1550, .18)
-        y += resonance(t, 146.83, [(1, 1), (2, .38), (3, .21), (4, .06)])
-    elif scene == 'belly':
-        y = .23 * air(t, 150, 920, .12)
-        y += purring(t, recording) * (.82 + .23 * drift(t, .09))
-        birds(y, [6.3, 23.5], .16)
-
-    # Leave the overlap at both ends. The browser crossfades after decoding,
-    # so encoder padding or sample-rate conversion cannot leave a silent seam.
-    y = .78 * np.tanh(unit(y) * .23)
+def write(scene, mix):
+    # Limit peaks per file, never normalize away the pauses between notes.
+    mix = .74 * np.tanh(mix / np.max(np.abs(mix)) * 1.3)
+    metadata = []
+    if scene == 'evening-cicadas':
+        metadata = [
+            '-metadata', 'artist=ISAKA Yoji (Cory)',
+            '-metadata', 'title=Higurashi 06c5856 (excerpt, filtered and mixed)',
+            '-metadata', 'copyright=CC BY 2.1 Japan https://creativecommons.org/licenses/by/2.1/jp/',
+            '-metadata', 'comment=https://commons.wikimedia.org/wiki/File:Higurashi_06c5856.ogg'
+        ]
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE),
-                    '-ac', '2', '-i', '-', '-b:a', '56k', str(OUT / (scene + '.mp3'))],
-                   input=y.T.astype('<f4').tobytes(), check=True)
+                    '-ac', '2', '-i', '-', '-b:a', '56k', *metadata, str(OUT / (scene + '.mp3'))],
+                   input=mix.T.astype('<f4').tobytes(), check=True)
+
+
+def room(mix, width):
+    # A diffuse tail made from the instrument itself. No constant noise bed.
+    t = time(3)
+    for channel in mix:
+        impulse = band(rng.standard_normal(len(t)), 240, 2400)
+        impulse *= np.exp(-t/.47) * (1 - np.exp(-t/.04))
+        impulse /= np.linalg.norm(impulse)
+        channel += width * signal.fftconvolve(channel, impulse)[:len(channel)]
+
+
+def melody(scene, notes, attack, decay, overtone):
+    mix = np.zeros((2, 39 * RATE))
+    for at, midi, level in notes:
+        t = time(8)
+        hz = 440 * 2**((midi-69)/12)
+        phase = tau * (hz*t + .023*np.sin(tau*.51*t))
+        env = (1-np.exp(-t/attack))**2 * np.exp(-t/decay)
+        tone = np.sin(phase) + .27*np.sin(phase*1.0016)
+        tone += overtone * np.sin(2.003*phase) * np.exp(-t/.57)
+        tone += .045 * np.sin(2.997*phase) * np.exp(-t/.32)
+        place(mix, tone*env*level, at, rng.uniform(-.32, .32))
+    if scene in ('morning-notes', 'meadow-notes'):
+        for at, hz in [(4.6, 1530), (18, 1370), (32, 1590)]:
+            for i in range(2):
+                t = time(.27-i*.06)
+                x = t/t[-1]
+                f = hz*(1 - i*.14 + .075*np.sin(tau*.6*x) - .13*x)
+                call = np.sin(tau*np.cumsum(f)/RATE) * np.sin(np.pi*x)**2
+                place(mix, .115*call, at+i*.38, .36 if at == 18 else -.38)
+    room(mix, .22)
+    write(scene, mix)
+
+
+def field_recordings(directory):
+    # Dsw4, Lake Ontario. Use the water on the shore without the sub-bass.
+    lake = read(directory, 'Waves.ogg', 182, 39)
+    water = even(band(lake, 370, 3600))
+    detail = even(band(lake, 950, 4650))
+    stereo = np.array([water + .34*detail, water + .34*np.roll(detail, 197)])
+    write('lake-ontario', np.tanh(stereo*.32))
+
+    # ISAKA Yoji (Cory), CC BY 2.1 Japan. Skip the voices at the start.
+    # Keep the evening cicada's narrow call, then soften it with distance.
+    raw = read(directory, 'Higurashi_06c5856.ogg', 10, 36)
+    song = even(band(raw, 1930, 2480, 8))
+    t = np.arange(len(song))/RATE
+    distance = .13 + .87 * np.cos(tau*(t-3)/17.6)**4
+    far = np.tanh(.29*song) * distance
+    mix = np.array([far, .82*far])
+    room(mix, .35)
+    write('evening-cicadas', mix)
+
+
+def kitten(directory):
+    # A cue sheet using the same 24 fps offsets as docs/scenes/kitten.js.
+    mix = np.zeros((2, 24 * RATE))
+    yawn, knead, stretch, turn = np.array([0, 124, 248, 372])/24
+
+    def cloth(at, length, level, pan):
+        t = time(length)
+        texture = unit(band(rng.standard_normal(len(t)), 450, 1650))
+        touch = np.sin(tau*(410*t - 145*t*t/length)) * np.exp(-t/.052)
+        env = np.sin(np.pi*(t/length)**.64)**2
+        place(mix, level*env*(.39*texture + touch), at, pan)
+
+    # A tiny voiced sigh follows the jaw opening, then closes with the mouth.
+    t = time(1.79)
+    x = t/t[-1]
+    f = np.interp(x, [0, .27, .5, .71, 1], [510, 627, 650, 570, 415])
+    phase = tau*np.cumsum(f + 3*np.sin(31*t))/RATE
+    voice = np.sin(phase) + .23*np.sin(2*phase) + .055*np.sin(3*phase)
+    breath = unit(band(rng.standard_normal(len(t)), 660, 1900))
+    env = np.sin(np.pi*x)**2
+    # Only the end of the sigh is voiced, like a small sleepy squeak.
+    voiced = np.exp(-((x-.68)/.14)**2)
+    place(mix, env*(.225*voice*voiced + .073*breath), yawn+.83, .12)
+    cloth(yawn+2.85, .44, .28, .08)
+
+    for j, at in enumerate([.49, .98, 1.55, 2.18, 2.79, 3.4]):
+        cloth(knead+at, .24, .43, (-1)**j * .14)
+    cloth(stretch+.69, 1.14, .28, .12)
+    cloth(stretch+2.66, .72, .25, -.05)
+    for j, at in enumerate([1.68, 2.25, 2.85, 3.33, 3.91, 4.45, 5.18]):
+        cloth(turn+at, .28 if j < 6 else .62, .32, .2*np.cos(j))
+
+    # Mysid's public-domain purr, raised in pitch and stripped of chest rumble.
+    raw = read(directory, 'Purring_cat.oga', 1.15, 6)
+    light = signal.resample_poly(raw, 4, 5)
+    purr = np.tanh(.49*even(band(light, 195, 1320)))
+    for at, length, offset in [(yawn+3.44, 1.26, .3), (knead+.8, 2.52, 1.05),
+                               (turn+5.96, 1.51, 2.9)]:
+        t = time(length)
+        i = round(offset * RATE)
+        env = np.sin(np.pi*t/length)**1.4
+        place(mix, .47*env*purr[i:i+len(t)], at)
+    write('kitten', mix)
 
 
 if __name__ == '__main__':
-    for name, duration in [('circle', 31), ('box', 37), ('bee', 39), ('tide', 35),
-                           ('nostril', 33), ('belly', 36)]:
-        render(name, duration, sys.argv[1])
+    original = Path(sys.argv[1])
+    field_recordings(original)
+    kitten(original)
+    # Short original phrases with space for the breathing cues.
+    melody('soft-strings', [(1.7,62,1),(2.5,69,.46),(9,67,.78),(10.2,74,.26),
+                      (17,62,.9),(23,67,.76),(24,69,.36),(31,62,.77)], .62, 1.9, .12)
+    melody('harmonies', [(1.6,69,.82),(3.1,76,.35),(11,66,.72),(12,73,.37),
+                       (19,64,.8),(26,69,.8),(28,76,.28),(33,66,.6)], .49, 1.57, .07)
+    melody('meadow-notes', [(2.05,67,.85),(2.64,71,.54),(3.56,74,.35),(10,76,.72),
+                   (11.4,74,.53),(17,67,.72),(18.89,69,.6),(23,71,.84),
+                   (23.88,74,.46),(25,79,.28),(32.68,69,.73),(34,67,.55)], .067, .87, .31)
+    melody('morning-notes', [(1.73,64,.55),(2.26,69,.45),(9.62,73,.56),(11.1,71,.33),
+                     (16,69,.57),(21,64,.5),(23,66,.36),(28,69,.6),(33,64,.53)], .124, 1, .21)

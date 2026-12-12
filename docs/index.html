@@ -18,13 +18,13 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=167a367f8568">
+  <link rel="stylesheet" href="./styles.css?v=98d0b6b80391">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
   <link rel="stylesheet" href="./practice-scenes.css?v=fdb0d5b9f4b1">
-  <script src="./catalog.js?v=62910f3f2b8a" defer></script>
+  <script src="./catalog.js?v=ddcbdb508c32" defer></script>
   <script src="./timeline.js?v=67aa5b6120cf" defer></script>
-  <script src="./soundscapes.js?v=ba8a147f4a34" defer></script>
-  <script src="./practice-audio.js?v=4f843a1180e3" defer></script>
+  <script src="./soundscapes.js?v=d55ae543c8bc" defer></script>
+  <script src="./practice-audio.js?v=cd228abb1dfb" defer></script>
   <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
   <script src="./scenes/circle.js?v=5721ac875e33" defer></script>
   <script src="./scenes/box-path.js?v=ec59cc2f9919" defer></script>
@@ -36,11 +36,11 @@
   <script src="./scenes/lake.js?v=dc7aa39eff7c" defer></script>
   <script src="./scenes/tide.js?v=66dec7fa94b8" defer></script>
   <script src="./scenes/nostril.js?v=23e145a29a7b" defer></script>
-  <script src="./scenes/kitten.js?v=c30269f881b5" defer></script>
+  <script src="./scenes/kitten.js?v=a58de89b6506" defer></script>
   <script src="./scenes/belly.js?v=c56b0d47916b" defer></script>
-  <script src="./practice-settings.js?v=3f9ac97cd8ef" defer></script>
-  <script src="./setup.js?v=c67df34d05a2" defer></script>
-  <script src="./practice.js?v=df7f9f1138c2" defer></script>
+  <script src="./practice-settings.js?v=482f41b21d05" defer></script>
+  <script src="./setup.js?v=b79b81ba3b5d" defer></script>
+  <script src="./practice.js?v=3262d7a9b1d2" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -426,15 +426,15 @@
           <label><input type="radio" name="minutes" value="10"><span>10 min</span></label>
         </div>
       </fieldset>
-      <label class="check sound-option" id="sound-option" hidden>
-        <input name="sound" type="checkbox"> <span id="sound-label"></span>
-      </label>
+      <div class="sound-options" role="group" aria-label="Practice sounds">
+        <label class="check" id="cue-option" hidden><input name="cues" type="checkbox"> <span id="cue-label"></span></label>
+        <label class="check" id="sound-option" hidden><input name="sound" type="checkbox"> <span id="sound-label"></span></label>
+      </div>
       <label class="setup-volume" id="setup-volume" hidden>Volume
         <input name="volume" type="range" min="0" max="100" value="20">
       </label>
       <details class="more-settings" id="more-settings">
         <summary>More settings</summary>
-        <label class="check" id="cue-option" hidden><input name="cues" type="checkbox"> <span id="cue-label"></span></label>
         <label class="check" id="spoken-option"><input name="spoken" type="checkbox"> Spoken breathing cues</label>
         <label class="check" id="wake-option"><input name="keepAwake" type="checkbox"> Keep screen awake</label>
         <div class="settings-tools">

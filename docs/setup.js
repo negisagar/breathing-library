@@ -9,6 +9,7 @@ let audition;
 function stopPreviewSound(immediate = false) {
   if (!audition) return;
   audition = undefined;
+  ambience.stopKitten();
   practiceAudio.stop(immediate);
 }
 
@@ -97,8 +98,8 @@ function readSettings() {
     exhale: formControls.exhale.valueAsNumber,
     holdOut: formControls.holdOut.valueAsNumber,
     linked: formControls.linked.checked,
-    sound: !formControls.sound.disabled && formControls.sound.checked,
-    cues: formControls.cues.checked,
+    ambient: !formControls.sound.disabled && formControls.sound.checked,
+    cues: !formControls.cues.disabled && formControls.cues.checked,
     spoken: formControls.spoken.checked,
     minutes: Number(formControls.minutes.value),
     keepAwake: formControls.keepAwake.checked,
@@ -111,10 +112,10 @@ function updateSetupControls(event) {
   const practice = practices[selected];
   const { shape, defaults } = practice;
   const { linked, rhythm, inhale, exhale } = formControls;
-  get('cue-option').hidden = !practice.cueLabel || !formControls.sound.checked;
-  get('setup-volume').hidden = !formControls.sound.checked && !formControls.spoken.checked;
+  const listen = formControls.sound.checked || formControls.cues.checked;
+  get('setup-volume').hidden = !listen && !formControls.spoken.checked;
   if (event?.target === formControls.sound || event?.target === formControls.cues) {
-    if (!formControls.sound.checked) stopPreviewSound();
+    if (!listen) stopPreviewSound();
     else previewRhythm(practice, readSettings(), true);
     return;
   }
@@ -153,8 +154,10 @@ function fillSetup(practice, settings) {
   setupMuted = settings.muted;
   const { sound, spoken, keepAwake, minutes, volume, inhale, exhale, linked } = formControls;
   sound.disabled = !practice.soundLabel || !practiceAudio.supported;
-  sound.checked = !sound.disabled && settings.sound;
-  formControls.cues.checked = settings.cues;
+  sound.checked = !sound.disabled && settings.ambient;
+  formControls.cues.disabled = !practice.cueLabel || !practiceAudio.supported;
+  formControls.cues.checked = !formControls.cues.disabled && settings.cues;
+  get('cue-option').hidden = formControls.cues.disabled;
   writeText(get('cue-label'), practice.cueLabel ?? '');
   spoken.checked = Boolean(speech && settings.spoken);
   keepAwake.checked = settings.keepAwake;
