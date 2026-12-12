@@ -199,7 +199,7 @@ button { cursor: pointer; }
 }
 .art-circle { --vignette: url("./assets/card-circle.webp"); }
 .art-box { --vignette: url("./assets/card-box.webp"); }
-.art-hum { --vignette: url("./assets/bee-twilight-preview.webp"); }
+.art-hum { --vignette: url("./assets/bee-meadow-preview.webp"); }
 .art-exhale { --vignette: url("./assets/card-tide.webp"); }
 .art-alternate { --vignette: url("./assets/card-nostril.webp"); }
 .card-art:not(.art-belly) {
@@ -491,7 +491,6 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
   from { clip-path: inset(4% 4% round 26px); opacity: .45; }
   to { clip-path: inset(0% 0% round 0); opacity: 1; }
 }
-.session .stage[data-shape=bee] .bee-scene { height: min(100%, 96vw); margin-block: auto; }
 .session .stage::after {
   content: "";
   position: absolute;
@@ -596,7 +595,6 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
 #setup-art #stage-message { font-size: 1.1rem; }
 #setup-art .stage:is([data-shape=bee],[data-shape=belly],[data-shape=tide]) .phase-display { top: 16%; }
 #setup-art .stage[data-shape=belly] #stage-message { font-size: .78rem; }
-#setup-art .bee-position { width: 37px; }
 #setup-art .nostril-scene { padding: 0 .5rem 1.2rem; grid-template-columns: 1fr 70px 1fr; }
 #setup-art .nose-portrait { width: min(9dvh, 70px); }
 #setup-art .nose-side { font-size: .78rem; gap: .1rem; }
@@ -607,7 +605,6 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
   .session .stage:is([data-shape=bee],[data-shape=tide],[data-shape=belly]) .phase-display { top: 25%; }
   .session .stage[data-shape=nostril] .phase-display { top: 75%; }
   .session .nose-portrait { width: 30dvh; }
-  .session .bee-position { width: 13dvh; }
 }
 .session-audio { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; color: var(--muted); font-size: .88rem; }
 .session-audio input { width: min(9rem, 40%); }

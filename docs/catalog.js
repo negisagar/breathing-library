@@ -22,7 +22,7 @@ const practices = {
   humming: {
     title: 'Humming Bee',
     shape: 'bee',
-    guide: 'Breathe in through your nose. With lips gently closed, hum softly as you breathe out.',
+    guide: 'Breathe in through your nose as the bee rises. Close your lips and hum softly as the bee descends. Keep humming as it rests.',
     defaults: { inhale: 3, exhale: 5 },
     soundLabel: 'Play a gentle hum',
     sounds: { exhale: 'bee' },

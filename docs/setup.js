@@ -27,11 +27,13 @@ function previewRhythm(practice, settings) {
   setPreviewPlaying(!reducedMotion.matches);
   function paint(now) {
     const done = now - origin >= timing.cycleMs;
-    const elapsed = done ? 0 : Math.max(0, now - origin);
-    const { phase, start } = phaseAt({ timing }, elapsed);
+    // Keep the bee on its destination flower when the one-cycle preview ends.
+    const end = practice.shape === 'bee' ? timing.cycleMs : 0;
+    const elapsed = done ? end : Math.max(0, now - origin);
+    const { phase, start, cycle } = phaseAt({ timing }, elapsed);
     const part = (elapsed - start) / phase.duration;
-    renderScene(practice.shape, phase, part, 1, elapsed, 'running');
-    writeText(message, phase.label);
+    renderScene(practice.shape, phase, part, cycle, elapsed, 'running');
+    writeText(message, done ? 'Preview complete' : phase.label);
     if (!reducedMotion.matches && !done) {
       previewFrame = requestAnimationFrame(paint);
     } else setPreviewPlaying(false);
@@ -135,7 +137,7 @@ function openSetup(id, query = new URLSearchParams()) {
   writeText(get('setup-title'), practice.title);
   writeText(get('setup-guide'), practice.guide);
   writeText(get('submit-setup'), session && session.status !== 'finished' ? 'Apply settings' : 'Start session');
-  writeText(get('exhale-label'), practice.shape === 'bee' ? 'Exhale with hum' : 'Exhale');
+  writeText(get('exhale-label'), practice.shape === 'bee' ? 'Exhale + hum' : 'Exhale');
   moreSettings.open = false;
   shareLink.hidden = true;
   writeText(get('copy-status'), '');
