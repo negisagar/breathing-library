@@ -1,9 +1,10 @@
 'use strict';
 
-const drawBoxGrass = (() => {
+const drawBoxWind = (() => {
   const banks = document.querySelectorAll('.box-grass svg');
   const layers = [];
-  let lastBend;
+  let pines;
+  let lastStillPose;
 
   // Paint the two banks once, with a repeatable arrangement of reeds and oat heads.
   function plant(bank, side) {
@@ -56,17 +57,23 @@ const drawBoxGrass = (() => {
   }
 
   return (phase, part, fullness, still) => {
-    if (!layers.length) banks.forEach(plant);
-    // A small ripple rides the breath and dies away at both ends. During
-    // either hold, fullness is constant so no grass transforms need updating.
+    if (!pines) {
+      banks.forEach(plant);
+      pines = plantPines(document.querySelector('.box-pines'));
+    }
+    // Use one wind field for the whole glade. Both holds keep the final
+    // pose of the preceding breath, with no animation or extra timer.
     const bend = still ? .5 : fullness;
-    if (bend === lastBend && (still || bend === 0 || bend === 1)) return;
-    lastBend = bend;
+    const resting = still || bend === 0 || bend === 1;
+    if (resting && bend === lastStillPose) return;
+    lastStillPose = resting ? bend : undefined;
     const envelope = still ? 0 : 4 * bend * (1 - bend);
+    const time = part * phase.duration / 790;
     for (const { group, depth, side } of layers) {
-      const ripple = Math.sin(part * phase.duration / 790 + depth * .95 + side);
+      const ripple = Math.sin(time + depth * .95 + side);
       const angle = (bend - .5) * (12 - depth * 1.65) + envelope * ripple * 1.8;
       group.style.transform = 'skewX(' + (side ? angle : -angle) + 'deg)';
     }
+    pines(bend, envelope, time);
   };
 })();

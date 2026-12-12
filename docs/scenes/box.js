@@ -35,7 +35,7 @@ const drawBox = (() => {
   });
 
   return ({ phase, part, cycle, elapsed, fullness }) => {
-    drawBoxGrass(phase, part, fullness, reducedMotion.matches);
+    drawBoxWind(phase, part, fullness, reducedMotion.matches);
     if (reducedMotion.matches) return;
     const edge = boxPath.progress(phase.key, 0);
     lightCorner(edge, edge === 0 && cycle === 1 ? 0 : part * phase.duration, phase.duration);

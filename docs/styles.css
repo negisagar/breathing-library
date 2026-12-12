@@ -557,7 +557,17 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
     radial-gradient(ellipse at 50% 46%, #22180cb3, #23170866 58%, #0f160c55 90%),
     url("./assets/box-glade.webp") center / cover;
 }
-.box-grass { display: none; }
+.box-pines, .box-grass { display: none; }
+/* Keep the pine joints registered to the painted forks at every crop. */
+.stage[data-shape="box"] .box-pines {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 50%;
+  display: block;
+  pointer-events: none;
+  z-index: -1;
+}
 .stage[data-shape="box"] .box-grass {
   position: absolute;
   inset: auto 0 0;

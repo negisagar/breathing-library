@@ -78,3 +78,46 @@ test('each corner glimmers once and fades before the next star', () => {
     }
   }
 });
+
+test('Box wind moves the grass and pines on each breath and rests throughout both holds', () => {
+  const grass = [];
+  const frames = [];
+  const document = {
+    querySelector: () => ({}),
+    querySelectorAll: () => [{ append() {} }, { append() {} }],
+    createElementNS(_, tag) {
+      const element = { style: {}, append() {}, setAttribute() {} };
+      if (tag === 'g') grass.push(element);
+      return element;
+    }
+  };
+  const draw = vm.runInNewContext(
+    readFileSync(path.join(__dirname, '../docs/scenes/box-wind.js'), 'utf8') + '\ndrawBoxWind',
+    { document, plantPines: () => (...pose) => frames.push(pose) });
+  const timing = createTimeline(practices.box, { inhale: 3, holdIn: 1, exhale: 6, holdOut: 15 });
+  function at(ms, still = false) {
+    const { phase, start } = phaseAt({ timing }, ms);
+    const part = (ms - start) / phase.duration;
+    draw(phase, part, breathFullness(phase.key, part), still);
+    return grass.map(group => group.style.transform);
+  }
+  for (const [start, hold, end] of [[0, 3000, 4000], [4000, 10000, 25000]]) {
+    const initial = at(start);
+    const [firstBend] = frames.at(-1);
+    const middle = at((start + hold) / 2);
+    assert.notDeepEqual(initial, middle);
+    assert.notEqual(firstBend, frames.at(-1)[0]);
+    const settled = at(hold);
+    assert.notDeepEqual(middle, settled);
+    assert.equal(frames.at(-1)[1], 0);
+    const count = frames.length;
+    for (let t = hold + 100; t <= end; t += 100) assert.deepEqual(at(t), settled);
+    assert.equal(frames.length, count);
+  }
+  at(1500);
+  const fixed = at(1500, true);
+  assert.equal(frames.at(-1)[1], 0);
+  const count = frames.length;
+  for (const ms of [3000, 7900, 14500]) assert.deepEqual(at(ms, true), fixed);
+  assert.equal(frames.length, count);
+});
