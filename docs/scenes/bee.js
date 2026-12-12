@@ -1,6 +1,6 @@
 'use strict';
 
-const beeFlight = (() => {
+const drawBee = (() => {
   const scene = document.getElementById('bee-scene');
   const track = document.getElementById('bee-wave-track');
   const shape = document.getElementById('bee-wave-shape');
@@ -83,5 +83,5 @@ const beeFlight = (() => {
     });
   }
 
-  return { draw };
+  return ({ phase, part, cycle, elapsed, status }) => draw(phase.key, part, cycle, elapsed, status);
 })();

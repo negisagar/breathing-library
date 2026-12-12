@@ -1,8 +1,5 @@
 .bee-scene { display: none; }
 .stage[data-shape="bee"] {
-  height: clamp(240px, 55svh, 520px);
-  min-height: 0;
-  padding: 0;
   border-color: #786775;
   background: #463b50;
 }
@@ -50,7 +47,4 @@
 .bee-wing-far {
   opacity: .68;
   transform: rotate(calc(var(--wing-angle, 6deg) + 20deg)) scale(.83, var(--wing-open, 1));
-}
-@media (max-width: 600px) {
-  .stage[data-shape="bee"] { height: auto; aspect-ratio: 5 / 4; }
 }

@@ -18,14 +18,22 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=valley-backdrops-2">
-  <link rel="stylesheet" href="./bee.css?v=twilight-flight">
-  <link rel="stylesheet" href="./practice-scenes.css?v=valley-backdrops-2">
-  <script src="./practice-audio.js?v=daily-practice" defer></script>
-  <script src="./audio-lab.js?v=procedural-audio" defer></script>
-  <script src="./bee.js?v=twilight-flight" defer></script>
-  <script src="./practice-settings.js?v=daily-practice" defer></script>
-  <script src="./practice.js?v=kitten-shadow" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=4d39b3a36d50">
+  <link rel="stylesheet" href="./bee.css?v=ebd94a574dd8">
+  <link rel="stylesheet" href="./practice-scenes.css?v=8de0e68f1628">
+  <script src="./catalog.js?v=d2c5ff23e190" defer></script>
+  <script src="./timeline.js?v=4057571a1810" defer></script>
+  <script src="./practice-audio.js?v=832baa4763b2" defer></script>
+  <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
+  <script src="./scenes/circle.js?v=e2eed173f4b8" defer></script>
+  <script src="./scenes/box.js?v=09c2e60438a9" defer></script>
+  <script src="./scenes/bee.js?v=75ff56f8b623" defer></script>
+  <script src="./scenes/tide.js?v=f43cbec1a421" defer></script>
+  <script src="./scenes/nostril.js?v=547e1fe1f5c2" defer></script>
+  <script src="./scenes/belly.js?v=56bf2957b215" defer></script>
+  <script src="./practice-settings.js?v=321752e6ca2c" defer></script>
+  <script src="./setup.js?v=fb7975b6488c" defer></script>
+  <script src="./practice.js?v=8eedb811c5ac" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -105,21 +113,19 @@
           </div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
-            <p>Raise the hill on the inhale. Watch the kitten jump on the exhale.</p>
+            <p>Let your belly rise and fall with the hill.</p>
           </div>
         </a>
       </div>
     </section>
   </main>
 
-  <main class="session shell" id="session" hidden aria-labelledby="session-title">
+  <main class="session" id="session" hidden aria-labelledby="session-title">
     <div class="session-top">
       <a class="button secondary" href="#practice-library"><span aria-hidden="true">←</span> All practices</a>
       <button class="button secondary" type="button" id="session-settings">Settings</button>
     </div>
-    <div class="session-heading">
-      <h1 id="session-title"></h1>
-    </div>
+    <h1 id="session-title"></h1>
     <div class="stage" id="stage" data-shape="circle">
       <div class="stage-art" aria-hidden="true">
         <div class="stage-circle"><span></span></div>
@@ -145,9 +151,9 @@
         </svg>
         <div class="bee-position">
           <div class="bee-model">
-            <img class="bee-wing bee-wing-far" src="./assets/bee-wing.webp" alt="" width="260" height="136">
-            <img class="bee-body" src="./assets/bee-body.webp" alt="" width="260" height="140">
-            <img class="bee-wing bee-wing-near" src="./assets/bee-wing.webp" alt="" width="260" height="136">
+            <img class="bee-wing bee-wing-far" data-src="./assets/bee-wing.webp" alt="" width="260" height="136">
+            <img class="bee-body" data-src="./assets/bee-body.webp" alt="" width="260" height="140">
+            <img class="bee-wing bee-wing-near" data-src="./assets/bee-wing.webp" alt="" width="260" height="136">
           </div>
         </div>
       </div>
@@ -201,7 +207,7 @@
           <defs>
             <path id="meadow-seed" d="M0 0q1 6-1 11M0 1q-5-1-7-5m7 5q-3-3-3-7m3 7q3-3 3-7M0 1q5-1 7-5"></path>
             <filter id="mound-breath" x="88" y="266" width="480" height="224" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-              <feImage href="./assets/belly-mound-relief.png" x="88" y="266" width="480" height="224" preserveAspectRatio="none" result="relief"></feImage>
+              <feImage data-href="./assets/belly-mound-relief.png" x="88" y="266" width="480" height="224" preserveAspectRatio="none" result="relief"></feImage>
               <feDisplacementMap id="mound-lift" in="SourceGraphic" in2="relief" xChannelSelector="R" yChannelSelector="G" scale="0"></feDisplacementMap>
             </filter>
             <clipPath id="kitten-frame-clip">
@@ -228,13 +234,13 @@
                 M755 487 Q765 473 785 471 Q809 468 830 465 Q851 464 873 474 L960 483 V540 H673 Q683 518 707 512 Q729 499 751 499 Q775 497 793 500Z"></path>
             </mask>
           </defs>
-          <image href="./assets/belly-backdrop.webp" width="960" height="540"></image>
+          <image data-href="./assets/belly-backdrop.webp" width="960" height="540"></image>
           <ellipse class="mound-shadow" cx="332" cy="465" rx="184" ry="13"></ellipse>
           <g id="belly-ripples" class="landing-ripples" opacity="0">
             <ellipse rx="29" ry="7"></ellipse>
             <ellipse rx="42" ry="11"></ellipse>
           </g>
-          <image id="belly-launch-hill" filter="url(#mound-breath)" href="./assets/belly-mound.webp" x="92" y="321" width="466" height="159" preserveAspectRatio="none"></image>
+          <image id="belly-launch-hill" filter="url(#mound-breath)" data-href="./assets/belly-mound.webp" x="92" y="321" width="466" height="159" preserveAspectRatio="none"></image>
           <g mask="url(#meadow-shadow-surfaces)">
             <g id="kitten-shadow" transform="translate(327 341)">
               <g id="kitten-cast" filter="url(#kitten-shadow-ink)" opacity=".38">
@@ -251,7 +257,7 @@
             <g id="kitten-paint">
               <svg x="-61" y="-104.31" width="122" height="122" viewBox="0 0 200 200">
                 <g clip-path="url(#kitten-frame-clip)">
-                  <image id="kitten-frames" href="./assets/belly-kitten-motion.webp" x="0" y="0" width="2200" height="2000"></image>
+                  <image id="kitten-frames" data-href="./assets/belly-kitten-motion.webp" x="0" y="0" width="2200" height="2000"></image>
                 </g>
               </svg>
             </g>
@@ -302,17 +308,45 @@
     </form>
   </main>
 
-  <dialog id="setup" aria-labelledby="setup-title">
+  <dialog id="setup" aria-labelledby="setup-title" aria-describedby="setup-guide">
     <form id="setup-form">
-      <div class="setup-art" id="setup-art" aria-hidden="true"></div>
+      <div class="preview">
+        <div id="setup-art" aria-hidden="true"></div>
+        <button type="button" id="preview-toggle" aria-label="Stop preview">Preview</button>
+      </div>
       <h2 id="setup-title"></h2>
+      <p id="setup-guide"></p>
       <fieldset class="timings">
-        <legend>Timing (seconds)</legend>
+        <legend>Breathing rhythm</legend>
         <div class="timing-grid">
-          <label for="inhale"><span id="inhale-label">Inhale</span><input id="inhale" name="inhale" type="number" min="1" max="30" step="1" required></label>
-          <label for="hold-in" data-hold>Hold after inhale <input id="hold-in" name="holdIn" type="number" min="0" max="15" step="1" required></label>
-          <label for="exhale"><span id="exhale-label">Exhale</span><input id="exhale" name="exhale" type="number" min="1" max="30" step="1" required></label>
-          <label for="hold-out" data-hold>Hold after exhale <input id="hold-out" name="holdOut" type="number" min="0" max="15" step="1" required></label>
+          <div>
+            <label for="inhale">Inhale</label><span id="inhale-value"></span>
+            <input id="inhale" name="inhale" type="range" min="1" max="30">
+          </div>
+          <div data-hold>
+            <label for="hold-in">Hold<span class="sr-only"> after inhale</span></label><span id="holdIn-value"></span>
+            <input id="hold-in" name="holdIn" type="range" min="1" max="15">
+          </div>
+          <div>
+            <label for="exhale" id="exhale-label">Exhale</label><span id="exhale-value"></span>
+            <input id="exhale" name="exhale" type="range" min="1" max="30">
+          </div>
+          <div data-hold>
+            <label for="hold-out">Hold<span class="sr-only"> after exhale</span></label><span id="holdOut-value"></span>
+            <input id="hold-out" name="holdOut" type="range" min="1" max="15">
+          </div>
+        </div>
+        <input name="rhythm" type="range" aria-label="Seconds per phase" min="1" max="30">
+        <label class="check" id="link-option"><input type="checkbox" name="linked"> Keep all timings equal</label>
+        <p id="timing-hint" hidden></p>
+      </fieldset>
+      <fieldset class="lengths">
+        <legend>Session length</legend>
+        <div>
+          <label><input type="radio" name="minutes" value="0" checked><span>Open</span></label>
+          <label><input type="radio" name="minutes" value="3"><span>3 min</span></label>
+          <label><input type="radio" name="minutes" value="5"><span>5 min</span></label>
+          <label><input type="radio" name="minutes" value="10"><span>10 min</span></label>
         </div>
       </fieldset>
       <label class="check sound-option" id="sound-option" hidden>
@@ -323,17 +357,8 @@
       </label>
       <details class="more-settings" id="more-settings">
         <summary>More settings</summary>
-        <label class="session-length">Session length
-          <select name="minutes">
-            <option value="0">Open</option>
-            <option value="3">3 minutes</option>
-            <option value="5">5 minutes</option>
-            <option value="10">10 minutes</option>
-          </select>
-        </label>
         <label class="check" id="spoken-option"><input name="spoken" type="checkbox"> Spoken breathing cues</label>
         <label class="check" id="wake-option"><input name="keepAwake" type="checkbox"> Keep screen awake</label>
-        <label class="check"><input name="focusMode" type="checkbox"> Dim secondary controls during practice</label>
         <div class="settings-tools">
           <button type="button" id="copy-timing">Copy timing link</button>
           <button type="button" id="reset-settings">Reset defaults</button>

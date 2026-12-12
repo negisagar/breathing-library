@@ -14,18 +14,20 @@ The Belly Breathing scene layers an ImageGen [backdrop](docs/assets/belly-backdr
 
 ## Practice settings
 
-Timings, audio preferences, and the Dawn or Dusk view are saved in the current browser. **More settings** contains the optional 3-, 5-, and 10-minute timers, spoken cues, screen wake lock, focus mode, timing links, and reset. A timed session finishes the current breathing pattern before showing **Practice complete**.
+The setup dialog previews one silent cycle whenever you change the rhythm. Use a single slider for equal timings, or uncheck **Keep all timings equal** to adjust each phase. Box holds are 1 to 15 seconds. Older zero holds become one second. Long Exhale keeps the exhale at least one second longer than the inhale.
 
-Copy a timing link from settings to share the pattern, for example `#box?in=4&ex=6&hi=2&ho=0`. Links open the setup dialog. During playback, **Space** pauses or resumes, **M** mutes, and **Esc** returns to the library. Focus mode dims secondary controls and brings them back on interaction.
+Choose an open session or a 3-, 5-, or 10-minute timer in setup. Timings, audio preferences, and the Dawn or Dusk view are saved in the current browser. **More settings** contains spoken cues, screen wake lock, timing links, and reset. A timed session finishes the current breathing pattern before showing **Practice complete**.
+
+Copy a timing link from settings to share the pattern, for example `#box?in=4&ex=6&hi=2&ho=2`. Links open the setup dialog. During playback, **Space** pauses or resumes, **M** mutes, and **Esc** returns to the library. Secondary controls fade after three seconds. Tap, move the pointer, or use the keyboard to bring them back. Pause and Stop stay visible.
 
 ## Breathing audio
 
-Each practice offers its own optional sound. Volume starts at 20 percent, with a volume slider and mute button during playback. Leaving the tab pauses sound-enabled sessions so playback resumes when you select **Resume**. Spoken cues use the browser's speech voice and prefer a local English voice when available.
+Five practices offer optional sounds. Belly Breathing supports spoken cues only. Volume starts at 20 percent, with a volume slider and mute button during playback. Leaving the tab pauses sound-enabled sessions so playback resumes when you select **Resume**. Spoken cues use the browser's speech voice and prefer a local English voice when available.
 
 - **Circle and Box chimes** use distinct pitches for inhale, hold, and exhale. **Alternate Nostril** adds stereo panning and changes pitch for left and right so the sides also sound distinct in mono.
 - **Bee hum** uses sine waves at 130, 260, 390, and 520 Hz, with relative gains of 0.80, 0.22, 0.06, and 0.015. The phase envelope has a peak multiplier of 0.22.
 - **Rising and falling tide** use one cached mono brown-noise buffer at normal playback speed. The low-pass filter moves from 320 to 900 Hz on inhale and from 900 to 260 Hz on exhale, with Q 0.2 and an envelope peak multiplier of 0.85.
-- **Kitten meow** is the existing optional cue at takeoff, from [cat meow II by tuberatanka](https://freesound.org/people/tuberatanka/sounds/110010/), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- The retired kitten cue in the artwork archive comes from [cat meow II by tuberatanka](https://freesound.org/people/tuberatanka/sounds/110010/), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 [practice-audio.js](docs/practice-audio.js) exposes `unlock`, `playPhase`, `setVolume`, `setMuted`, `stop`, and `dispose`. Set the options in `humHarmonics`, `tideCutoffs`, and `buildBreathEnvelope` to tune character independently of duration. `playPhase` accepts a sound, duration, audio-clock start time, optional phase offset, and envelope preset. A per-voice gate fades stops separately from the 256-point phase envelope. [Web Audio scheduling and automation](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Advanced_techniques)
 
@@ -60,10 +62,10 @@ Open [http://localhost:4173](http://localhost:4173). The site uses plain HTML, C
 
 ## Add a practice
 
-Add a card to `docs/index.html` and a matching entry in the `practices` catalog in `docs/practice.js`. Guided practices define their timed phases, defaults, and visual shape. Visual patterns share the session clock and playback controls.
+Add a card to `docs/index.html` and a matching entry in the `practices` catalog in `docs/catalog.js`. Add the renderer in `docs/scenes/` and register it in `docs/practice.js`. Guided practices define their timed phases, defaults, and visual shape. Visual patterns share the session clock and playback controls.
 
 ## GitHub Pages
 
 Pages serves the `docs/` folder on `main`. GitHub publishes new commits to that branch. To deploy a separate copy, go to **Settings → Pages**, select **Deploy from a branch**, and choose the branch and `/docs` folder.
 
-On HTTPS or localhost, the service worker downloads the site, illustrations, fonts, and practice sounds for offline playback after a successful visit. Spoken cues depend on the browser's installed voice. When updating bundled resources, update their URLs in `docs/sw.js` and the page together and increment the worker's cache version. The GitHub Actions test workflow runs independently of the existing Pages deployment.
+On HTTPS or localhost, the service worker downloads the site, illustrations, fonts, and practice sounds for offline playback after a successful visit. Spoken cues depend on the browser's installed voice. After editing the site, run `node scripts/version.cjs` to regenerate script and stylesheet URLs, the offline file list and the cache revision. Commit the generated changes to `docs/index.html` and `docs/sw.js`. The test suite checks that these are current. The GitHub Actions test workflow runs independently of the existing Pages deployment.

@@ -1,0 +1,62 @@
+'use strict';
+
+const practices = {
+  circle: {
+    title: 'Circle Breathing',
+    shape: 'circle',
+    guide: 'Breathe in as the circle grows. Let your breath out as it shrinks.',
+    defaults: { inhale: 5, exhale: 5 },
+    soundLabel: 'Soft phase chimes',
+    sounds: { inhale: 'chime-in', exhale: 'chime-out' },
+    phases: [['inhale', 'Inhale'], ['exhale', 'Exhale']]
+  },
+  box: {
+    title: 'Box Breathing',
+    shape: 'box',
+    guide: 'Breathe in, hold gently, breathe out and hold again. Follow the light around the square.',
+    defaults: { inhale: 4, holdIn: 4, exhale: 4, holdOut: 4 },
+    soundLabel: 'Soft phase chimes',
+    sounds: { inhale: 'chime-in', holdIn: 'chime-hold', exhale: 'chime-out', holdOut: 'chime-hold' },
+    phases: [['inhale', 'Inhale'], ['holdIn', 'Hold'], ['exhale', 'Exhale'], ['holdOut', 'Hold']]
+  },
+  humming: {
+    title: 'Humming Bee',
+    shape: 'bee',
+    guide: 'Breathe in through your nose. With lips gently closed, hum softly as you breathe out.',
+    defaults: { inhale: 3, exhale: 5 },
+    soundLabel: 'Play a gentle hum',
+    sounds: { exhale: 'bee' },
+    phases: [['inhale', 'Inhale'], ['exhale', 'Hum as you exhale']]
+  },
+  'long-exhale': {
+    title: 'Long Exhale',
+    shape: 'tide',
+    guide: 'Breathe in as the water rises. Let your breath out slowly as it recedes.',
+    defaults: { inhale: 3, exhale: 5 },
+    soundLabel: 'Tide sound',
+    sounds: { inhale: 'rise', exhale: 'fall' },
+    phases: [['inhale', 'Inhale'], ['exhale', 'Exhale slowly']]
+  },
+  alternate: {
+    title: 'Alternate Nostril',
+    shape: 'nostril',
+    guide: 'Close your right nostril to start. Breathe in on the left, switch to breathe out on the right, then reverse.',
+    defaults: { inhale: 4, exhale: 4 },
+    soundLabel: 'Left and right chimes',
+    sounds: { inhale: 'chime-in', exhale: 'chime-out' },
+    phases: [
+      ['inhale', 'Inhale left', 'left'],
+      ['exhale', 'Exhale right', 'right'],
+      ['inhale', 'Inhale right', 'right'],
+      ['exhale', 'Exhale left', 'left']
+    ]
+  },
+  belly: {
+    title: 'Belly Breathing',
+    shape: 'belly',
+    guide: 'Rest a hand on your belly. Let it rise as you breathe in and soften as you breathe out.',
+    defaults: { inhale: 4, exhale: 4 },
+    sounds: {},
+    phases: [['inhale', 'Inhale'], ['exhale', 'Exhale']]
+  }
+};

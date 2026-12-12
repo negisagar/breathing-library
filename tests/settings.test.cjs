@@ -35,7 +35,7 @@ test('share links preserve timing values and omit personal playback settings', (
   const { shareHash } = loadSettings();
   const box = { shape: 'box', defaults: { inhale: 4, exhale: 4, holdIn: 4, holdOut: 4 } };
   assert.equal(shareHash('box', box, { inhale: 7, exhale: 8, holdIn: 0, holdOut: 2, muted: true, minutes: 3 }),
-    '#box?in=7&ex=8&hi=0&ho=2');
+    '#box?in=7&ex=8&hi=1&ho=2');
 });
 
 test('preferences survive storage round trips and tolerate denied storage', () => {
@@ -52,4 +52,17 @@ test('preferences survive storage round trips and tolerate denied storage', () =
   const denied = loadSettings(undefined);
   assert.doesNotThrow(() => denied.writePreference('box', {}));
   assert.equal(denied.readPreference('box'), null);
+});
+
+test('linked defaults, independent timings and legacy box holds', () => {
+  const { normalizedSettings, linkedTimings } = loadSettings();
+  const box = { shape: 'box', defaults: { inhale: 4, exhale: 4, holdIn: 4, holdOut: 4 } };
+  const defaults = normalizedSettings(box);
+  assert.equal(defaults.linked, true);
+  assert.equal(normalizedSettings(box, { linked: false }).linked, false);
+  assert.equal(normalizedSettings(box, { holdOut: 0 }).holdOut, 1);
+  const legacy = linkedTimings(box, defaults, new URLSearchParams('in=7&ex=5&hi=0&ho=0'));
+  assert.equal(legacy.linked, false);
+  assert.deepEqual([legacy.inhale, legacy.holdIn, legacy.exhale, legacy.holdOut], [7, 1, 5, 1]);
+  assert.equal(normalizedSettings({ shape: 'bee', defaults: { inhale: 4, exhale: 4 } }).linked, false);
 });

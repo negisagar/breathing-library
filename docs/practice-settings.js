@@ -22,9 +22,18 @@ function writePreference(key, value) {
 }
 
 function timingBounds(shape, key, inhale) {
-  if (key === 'holdIn' || key === 'holdOut') return [0, 15];
+  if (key === 'holdIn' || key === 'holdOut') return [1, 15];
   if (shape === 'tide') return key === 'inhale' ? [1, 29] : [inhale + 1, 30];
   return [1, 30];
+}
+
+function canLink(shape) {
+  return shape !== 'bee' && shape !== 'tide';
+}
+
+// A legacy zero hold becomes the shortest supported hold.
+function migrateTiming(key, value) {
+  return value === 0 && (key === 'holdIn' || key === 'holdOut') ? 1 : value;
 }
 
 function normalizedSettings(practice, value = {}) {
@@ -33,7 +42,7 @@ function normalizedSettings(practice, value = {}) {
   for (const key of Object.keys(timingKeys)) {
     if (!Object.hasOwn(settings, key)) continue;
     const [min, max] = timingBounds(practice.shape, key, settings.inhale);
-    const number = source[key];
+    const number = migrateTiming(key, source[key]);
     settings[key] = Number.isInteger(number) && number >= min && number <= max
       ? number
       : Math.max(min, settings[key]);
@@ -44,7 +53,8 @@ function normalizedSettings(practice, value = {}) {
     sound: Boolean(practice.soundLabel && source.sound === true),
     spoken: source.spoken === true,
     keepAwake: source.keepAwake === true,
-    focusMode: source.focusMode === true,
+    linked: canLink(practice.shape) && source.linked !== false &&
+      Object.values(settings).every(seconds => seconds === settings.inhale),
     muted: source.muted === true,
     volume: Number.isFinite(source.volume) && source.volume >= 0 && source.volume <= 1 ? source.volume : .2
   };
@@ -60,7 +70,7 @@ function linkedTimings(practice, settings, query) {
   for (const [key, name] of Object.entries(timingKeys)) {
     const raw = query.get(name);
     if (!Object.hasOwn(practice.defaults, key) || !/^\d{1,2}$/.test(raw ?? '')) continue;
-    const value = Number(raw);
+    const value = migrateTiming(key, Number(raw));
     const [min, max] = timingBounds(practice.shape, key, timings.inhale ?? settings.inhale);
     if (value >= min && value <= max) timings[key] = value;
   }
@@ -68,6 +78,7 @@ function linkedTimings(practice, settings, query) {
 }
 
 function shareHash(id, practice, settings) {
+  settings = normalizedSettings(practice, settings);
   const query = new URLSearchParams();
   for (const [key, name] of Object.entries(timingKeys)) {
     if (Object.hasOwn(practice.defaults, key)) query.set(name, settings[key]);
