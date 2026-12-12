@@ -156,34 +156,73 @@
   .mudra-reference span:last-of-type { align-self: start; }
 }
 
-.stage[data-shape="belly"] {
-  border-color: #8b9c7c;
-  background: #465e53;
+.belly-scene {
+  container-type: size;
+  isolation: isolate;
+  overflow: hidden;
+  background: #584432;
 }
-.belly-landscape {
-  display: block;
-  width: 100%;
-  height: 100%;
+.cottage-window {
   position: absolute;
   inset: 0;
+  background: url("./assets/cottage-dawn.webp") 50% 40% / max(100%, 133cqh) max(100%, 44cqw);
 }
-.mound-shadow { fill: #17372b; opacity: .23; filter: blur(7px); }
-.meadow-seeds { fill: none; stroke: #fff4cf; stroke-width: 1.3; stroke-linecap: round; }
-.landing-ripples { fill: none; stroke: #fff1c7; stroke-width: 1.05; }
-
-/* Keep the hill and the landing visible on portrait displays. */
-@media (max-aspect-ratio: 5/4) {
-  .session .belly-scene::before {
-    content: "";
+.cottage-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at var(--sun-x, 66%) 40%, #fff5baad, #ffdb823d 19%, transparent 52%);
+  opacity: var(--sunlight);
+}
+.quilt-crest {
+  position: absolute;
+  inset: 0;
+  will-change: translate;
+}
+.quilt-fabric, .quilt-fold {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+}
+.quilt-fabric {
+  width: max(112%, 96cqh);
+  height: 110%;
+  top: 17.6%;
+}
+.quilt-fold {
+  bottom: -1%;
+  width: max(102%, 124cqh);
+  height: 70%;
+  filter: drop-shadow(0 -6px 9px #2f271e42);
+}
+.sleeping-kitten {
+  position: absolute;
+  bottom: 26%;
+  left: 50%;
+  translate: -50%;
+  width: min(57cqw, 44cqh);
+  aspect-ratio: 2;
+}
+.sleeping-kitten::before, .sleeping-kitten::after {
+  content: "";
+  position: absolute;
+  inset: 80% 1% -4% -10%;
+  background: radial-gradient(closest-side, #29180ba6 28%, #3b260d54 66%, transparent);
+}
+.sleeping-kitten::after {
+  inset: 88% 9% 1% 5%;
+  background: radial-gradient(closest-side, #2d1a0dba 46%, transparent);
+}
+.sleeping-kitten svg { position: relative; z-index: 1; overflow: visible; }
+@container (aspect-ratio < 4/5) {
+  .cottage-window { background: url("./assets/cottage-portrait.webp") center / 100% 100%; }
+  .cottage-window::after { --sun-x: 74%; }
+  .quilt-fabric { display: none; }
+  .quilt-portrait {
     position: absolute;
-    inset: -8%;
-    background: url("./assets/belly-backdrop.webp") center / cover;
-    filter: blur(24px) brightness(.64);
+    inset: 56.4% -3% auto;
+    height: 60%;
+    background: url("./assets/quilt-portrait.webp") center / 100% 100%;
   }
-  .session .belly-landscape {
-    top: 50%;
-    translate: 0 -50%;
-    height: 80vw;
-    mask-image: linear-gradient(transparent, black 24%, black 80%, transparent);
-  }
+  .quilt-fold { width: 173%; height: 55%; }
 }

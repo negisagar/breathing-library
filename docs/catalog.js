@@ -55,7 +55,7 @@ const practices = {
   belly: {
     title: 'Belly Breathing',
     shape: 'belly',
-    guide: 'Rest a hand on your belly. Let it rise as you breathe in and soften as you breathe out.',
+    guide: 'Rest a hand on your belly. Let it rise gently with the quilt as you breathe in, then soften as the kitten settles.',
     defaults: { inhale: 4, exhale: 4 },
     sounds: {},
     phases: [['inhale', 'Inhale'], ['exhale', 'Exhale']]

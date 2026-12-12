@@ -18,10 +18,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=fdc27727a24b">
+  <link rel="stylesheet" href="./styles.css?v=167a367f8568">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
-  <link rel="stylesheet" href="./practice-scenes.css?v=ec458716ec84">
-  <script src="./catalog.js?v=6adec76bb047" defer></script>
+  <link rel="stylesheet" href="./practice-scenes.css?v=a11efa737249">
+  <script src="./catalog.js?v=782c2bf3ac7e" defer></script>
   <script src="./timeline.js?v=67aa5b6120cf" defer></script>
   <script src="./practice-audio.js?v=3a886769297f" defer></script>
   <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
@@ -35,10 +35,10 @@
   <script src="./scenes/lake.js?v=dc7aa39eff7c" defer></script>
   <script src="./scenes/tide.js?v=66dec7fa94b8" defer></script>
   <script src="./scenes/nostril.js?v=23e145a29a7b" defer></script>
-  <script src="./scenes/belly.js?v=56bf2957b215" defer></script>
+  <script src="./scenes/belly.js?v=530b3a5a4f07" defer></script>
   <script src="./practice-settings.js?v=321752e6ca2c" defer></script>
   <script src="./setup.js?v=24aea2f69c21" defer></script>
-  <script src="./practice.js?v=f5ad814fef8d" defer></script>
+  <script src="./practice.js?v=1fb0c9d60cfe" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -109,12 +109,10 @@
           </div>
         </a>
         <a class="practice-card lime" href="#belly">
-          <div class="card-art art-belly" aria-hidden="true">
-            <img class="card-meadow" src="./assets/belly-preview.webp" alt="" width="540" height="250" loading="lazy">
-          </div>
+          <div class="card-art art-belly" aria-hidden="true"></div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
-            <p>Let your belly rise and fall with the hill.</p>
+            <p>Breathe with a kitten asleep on a quilt.</p>
           </div>
         </a>
       </div>
@@ -293,65 +291,49 @@
         </div>
       </div>
       <div class="practice-scene belly-scene" aria-hidden="true">
-        <svg class="belly-landscape" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <div class="cottage-window"></div>
+        <div class="quilt-crest">
+          <svg class="quilt-fabric" viewBox="0 0 2172 724" preserveAspectRatio="none" focusable="false">
+            <image id="quilt-paint" data-href="./assets/embroidered-quilt.webp" width="2172" height="724"/>
+          </svg>
+          <div class="quilt-portrait"></div>
+          <div class="sleeping-kitten">
+            <svg viewBox="0 0 1774 887" focusable="false">
+              <defs>
+                <!-- Each joint uses a little overlapping fur from the same painting. -->
+                <image id="tabby" data-href="./assets/sleeping-kitten.webp" width="1774" height="887"/>
+                <clipPath id="kitten-rest">
+                  <path d="M0 500L112 468Q330 580 671 572L870 317L885 0H905V153L1090 222L1174 136V0H1470V226L1655 427H1774V887H1440V812L1270 762L1210 824V887H0Z"/>
+                </clipPath>
+                <clipPath id="kitten-back">
+                  <path d="M0 0H903L900 320L751 644L0 622Z"/>
+                </clipPath>
+                <clipPath id="ear-near">
+                  <path d="M897 0H1185V180L1100 290L922 330L897 137Z"/>
+                </clipPath>
+                <clipPath id="ear-far">
+                  <path d="M1460 0H1774V470L1600 451L1380 314L1460 207Z"/>
+                </clipPath>
+                <clipPath id="paw-tip">
+                  <path d="M1202 887L1208 762Q1233 707 1321 702Q1417 697 1466 773L1472 887Z"/>
+                </clipPath>
+              </defs>
+              <use id="kitten-flank" href="#tabby" clip-path="url(#kitten-back)"/>
+              <use href="#tabby" clip-path="url(#kitten-rest)"/>
+              <use id="kitten-paw" href="#tabby" clip-path="url(#paw-tip)"/>
+              <use id="kitten-near" href="#tabby" clip-path="url(#ear-near)"/>
+              <use id="kitten-far" href="#tabby" clip-path="url(#ear-far)"/>
+            </svg>
+          </div>
+        </div>
+        <!-- The loose fold nearest the viewer stays in place as the crest rises behind it. -->
+        <svg class="quilt-fold" viewBox="0 0 2172 724" preserveAspectRatio="none" focusable="false">
           <defs>
-            <path id="meadow-seed" d="M0 0q1 6-1 11M0 1q-5-1-7-5m7 5q-3-3-3-7m3 7q3-3 3-7M0 1q5-1 7-5"></path>
-            <filter id="mound-breath" x="88" y="266" width="480" height="224" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-              <feImage data-href="./assets/belly-mound-relief.png" x="88" y="266" width="480" height="224" preserveAspectRatio="none" result="relief"></feImage>
-              <feDisplacementMap id="mound-lift" in="SourceGraphic" in2="relief" xChannelSelector="R" yChannelSelector="G" scale="0"></feDisplacementMap>
-            </filter>
-            <clipPath id="kitten-frame-clip">
-              <rect width="200" height="200"></rect>
+            <clipPath id="near-fold">
+              <path d="M0 497Q110 490 209 503C370 492 460 570 577 591Q690 600 820 635C908 600 1047 497 1185 520C1295 539 1321 586 1440 573L1590 599Q1699 559 1778 541Q1893 536 2031 488L2172 490V724H0Z"/>
             </clipPath>
-            <radialGradient id="kitten-contact-ink">
-              <stop stop-color="#342c20" stop-opacity=".74"></stop>
-              <stop offset=".52" stop-color="#393225" stop-opacity=".42"></stop>
-              <stop offset="1" stop-color="#393225" stop-opacity="0"></stop>
-            </radialGradient>
-            <filter id="kitten-shadow-ink" filterUnits="userSpaceOnUse" x="-116" y="-20" width="202" height="62">
-              <feGaussianBlur id="kitten-penumbra" in="SourceAlpha" stdDeviation="1.6" result="soft-shadow"></feGaussianBlur>
-              <feFlood flood-color="#38352c"></feFlood>
-              <feComposite in2="soft-shadow" operator="in"></feComposite>
-            </filter>
-            <mask id="meadow-shadow-surfaces" maskUnits="userSpaceOnUse" x="85" y="270" width="875" height="270" style="mask-type: alpha">
-              <use href="#belly-launch-hill"></use>
-              <!-- Upper faces of the stepping stones and the near bank, in painting coordinates. -->
-              <path fill="white" d="M573 397 Q575 387 593 386 Q610 380 627 387 Q644 387 649 398 Q629 404 607 402 Q586 403 573 397Z
-                M646 390 Q650 382 660 385 Q666 385 668 390 Q659 394 646 390Z
-                M652 408 Q656 400 674 397 Q689 390 704 395 Q724 395 733 406 Q713 414 689 413 Q667 413 652 408Z
-                M701 429 Q706 419 723 417 Q739 409 759 415 Q779 415 790 428 Q768 435 742 433 Q714 435 701 429Z
-                M675 462 Q686 446 704 444 Q725 440 746 439 Q770 437 784 443 Q809 445 818 461 Q791 472 755 470 Q704 472 675 462Z
-                M755 487 Q765 473 785 471 Q809 468 830 465 Q851 464 873 474 L960 483 V540 H673 Q683 518 707 512 Q729 499 751 499 Q775 497 793 500Z"></path>
-            </mask>
           </defs>
-          <image data-href="./assets/belly-backdrop.webp" width="960" height="540"></image>
-          <ellipse class="mound-shadow" cx="332" cy="465" rx="184" ry="13"></ellipse>
-          <g id="belly-ripples" class="landing-ripples" opacity="0">
-            <ellipse rx="29" ry="7"></ellipse>
-            <ellipse rx="42" ry="11"></ellipse>
-          </g>
-          <image id="belly-launch-hill" filter="url(#mound-breath)" data-href="./assets/belly-mound.webp" x="92" y="321" width="466" height="159" preserveAspectRatio="none"></image>
-          <g mask="url(#meadow-shadow-surfaces)">
-            <g id="kitten-shadow" transform="translate(327 341)">
-              <g id="kitten-cast" filter="url(#kitten-shadow-ink)" opacity=".38">
-                <use href="#kitten-paint" transform="matrix(1 0 .46 -.16 0 0)"></use>
-              </g>
-              <ellipse id="kitten-contact" cx="-7" cy="1" rx="23" ry="4" fill="url(#kitten-contact-ink)"></ellipse>
-            </g>
-          </g>
-          <g id="belly-seeds" class="meadow-seeds" opacity="0">
-            <use href="#meadow-seed" transform="translate(267 303) rotate(-28) scale(.67)"></use>
-            <use href="#meadow-seed" transform="translate(425 308) rotate(25)"></use>
-          </g>
-          <g id="kitten-position" transform="translate(327 341)">
-            <g id="kitten-paint">
-              <svg x="-61" y="-104.31" width="122" height="122" viewBox="0 0 200 200">
-                <g clip-path="url(#kitten-frame-clip)">
-                  <image id="kitten-frames" data-href="./assets/belly-kitten-motion.webp" x="0" y="0" width="2200" height="2000"></image>
-                </g>
-              </svg>
-            </g>
-          </g>
+          <use href="#quilt-paint" clip-path="url(#near-fold)"/>
         </svg>
       </div>
       <div class="phase-display">

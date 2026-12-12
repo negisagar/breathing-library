@@ -220,7 +220,7 @@ function renderScene(shape, phase, part, cycle, elapsed, status) {
   if (stage.dataset.status !== status) stage.dataset.status = status;
   if (stage.dataset.phase !== phaseKey) {
     stage.dataset.phase = phaseKey;
-    if ((shape === 'box' || shape === 'circle' || shape === 'tide' || shape === 'nostril') && !reducedMotion.matches &&
+    if (shape !== 'bee' && !reducedMotion.matches &&
         status === 'running' && elapsed >= 0) {
       // Keep the new cue legible from the first frame, even at one second per edge.
       message.animate([{ opacity: .68 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
