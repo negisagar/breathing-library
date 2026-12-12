@@ -201,7 +201,7 @@ button { cursor: pointer; }
 .art-box { --vignette: url("./assets/card-box.webp"); }
 .art-hum { --vignette: url("./assets/bee-meadow-preview.webp"); }
 .art-exhale { --vignette: url("./assets/lake-preview.webp"); }
-.art-alternate { --vignette: url("./assets/card-nostril.webp"); }
+.art-alternate { --vignette: url("./assets/nostril-preview.webp"); }
 .card-art:not(.art-belly) {
   background: linear-gradient(var(--art-veil), var(--art-veil)), var(--vignette) center / cover, var(--tile);
 }
@@ -284,22 +284,6 @@ button { cursor: pointer; }
   100% { rotate: 360deg; }
 }
 .card-art.art-exhale { background-position: 50% 27%; }
-.art-alternate { grid-template-columns: repeat(2, auto); justify-content: center; gap: .85rem; }
-.card-nostril {
-  display: grid;
-  place-items: center;
-  width: 47px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #ffd3af9c;
-  background: #ffd3af1a;
-  font-size: 1.45rem;
-}
-.card-nostril + .card-nostril { opacity: .59; }
-.practice-card:is(:hover, :focus-visible) .card-nostril { animation: preview-side 2.2s ease-in-out 1; }
-.practice-card:is(:hover, :focus-visible) .card-nostril + .card-nostril { animation-direction: reverse; }
-@keyframes preview-side { 50% { opacity: .59; transform: translateY(-4px); } }
-
 .card-meadow {
   position: absolute;
   inset: 0;
@@ -633,6 +617,9 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
 }
 .stage:is([data-shape=bee], [data-shape=tide], [data-shape=belly]) .phase-display { top: 23%; }
 .stage[data-shape=nostril] .phase-display { top: 72%; }
+.session .stage[data-shape=nostril][data-status=running]:not([data-phase=countdown]) #stage-message {
+  font-size: clamp(1.7rem, min(4.1vw, 6dvh), 3.25rem);
+}
 .stage[data-shape=belly] #stage-message,
 .stage:not([data-status=running]) #stage-message,
 .stage[data-phase=countdown] #stage-message {
@@ -647,15 +634,13 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
 #setup-art .stage:is([data-shape=bee],[data-shape=belly],[data-shape=tide]) .phase-display { top: 16%; }
 #setup-art .stage[data-shape=belly] #stage-message { font-size: .78rem; }
 #setup-art .nostril-scene { padding: 0 .5rem 1.2rem; grid-template-columns: 1fr 70px 1fr; }
-#setup-art .nose-portrait { width: min(9dvh, 70px); }
+#setup-art .nose-portrait { width: clamp(51px, 9dvh, 70px); }
 #setup-art .nose-side { font-size: .78rem; gap: .1rem; }
 #setup-art .nostril-indicator { width: 29px; }
-#setup-art .nostril-flow { width: 26px; }
 #setup-art .stage[data-shape=nostril] .phase-display { top: 88%; }
 @media (max-height: 510px) {
   .session .stage:is([data-shape=bee],[data-shape=tide],[data-shape=belly]) .phase-display { top: 25%; }
   .session .stage[data-shape=nostril] .phase-display { top: 75%; }
-  .session .nose-portrait { width: 30dvh; }
 }
 .session-audio { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; color: var(--muted); font-size: .88rem; }
 .session-audio input { width: min(9rem, 40%); }
@@ -716,12 +701,11 @@ input[type="range"], progress { accent-color: var(--sage); }
   .card-copy h3 { font-size: .92rem; }
   .card-copy h3 small { font-size: .72rem; }
   .card-copy p { font-size: .79rem; }
-  .card-nostril { width: 35px; font-size: 1.1rem; }
-  .art-alternate { gap: .52rem; }
 }
 @media (max-width: 350px) {
   .card-copy p { font-size: .75rem; }
   .brand { font-size: .9rem; }
+  #setup-art .stage[data-shape=nostril] .phase-display { left: 55%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }

@@ -41,7 +41,7 @@ const practices = {
   alternate: {
     title: 'Alternate Nostril',
     shape: 'nostril',
-    guide: 'Close your right nostril to start. Breathe in on the left, switch to breathe out on the right, then reverse.',
+    guide: 'Fold your right index and middle fingers. Close your right nostril with your thumb to start. Breathe through the lit side. Use your ring finger to close the left.',
     defaults: { inhale: 4, exhale: 4 },
     soundLabel: 'Left and right chimes',
     sounds: { inhale: 'chime-in', exhale: 'chime-out' },

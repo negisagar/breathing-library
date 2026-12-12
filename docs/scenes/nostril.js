@@ -1,7 +1,13 @@
 'use strict';
 
-function drawNostril({ phase, fullness, part }) {
+const nostrilBreath = document.getElementById('nostril-breath');
+
+function drawNostril({ phase, fullness, elapsed, status }) {
   if (stage.dataset.nostrilSide !== phase.side) stage.dataset.nostrilSide = phase.side;
-  stage.style.setProperty('--nostril-fullness', fullness.toFixed(4));
-  stage.style.setProperty('--flow-opacity', (.55 + .35 * Math.sin(Math.PI * part)).toFixed(3));
+  if (elapsed < 0 || status !== 'running' || reducedMotion.matches) return;
+
+  // One path, measured from the nostril outwards. The light travels its full
+  // length once per breath phase, with the leading point at the moving end.
+  const offset = (fullness - 1) * 100;
+  nostrilBreath.style.setProperty('--air-offset', offset.toFixed(2));
 }
