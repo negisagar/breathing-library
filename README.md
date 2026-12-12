@@ -4,6 +4,8 @@
 
 Manali Yogashala's breathing library includes six configurable sessions: Circle, Box, Humming Bee, Long Exhale, Alternate Nostril, and Belly Breathing. By default, sessions continue until you select **Stop**.
 
+The library offers all six practices in any order. Choose Dawn or Dusk in the header. Hover over a card or focus it with the keyboard for a silent preview. The mountain scene pauses while setup is open or the landscape is out of view. The library respects the device’s reduced motion preference.
+
 **Circle Breathing** uses a jade orb that grows to the fixed rim on the inhale and recedes on the exhale. The central cue stays in place.
 
 **Box Breathing** follows a firefly clockwise from the lower left. Breathe in going up, hold across the top, breathe out going down and hold across the bottom. Two soft waves of amber light rise and fall with the firefly, flattening on the holds. The grass, pine branches and needles move together as you breathe in and out. All three settle during both holds while the firefly keeps moving. The lit edge follows the rounded path from star to star. Each arrival leaves a brief glimmer. The active edge stays lit and the meadow stays still with reduced motion enabled. The firefly, trail and changing fill are hidden in that mode.

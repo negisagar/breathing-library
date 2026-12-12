@@ -12,7 +12,6 @@ const form = get('setup-form');
 const formControls = form.elements;
 const moreSettings = get('more-settings');
 const shareLink = get('share-link');
-const themeToggle = get('theme-toggle');
 const speech = typeof SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null;
 const practiceAudio = new BreathingAudioEngine();
 const ambience = new Soundscape();
@@ -169,14 +168,6 @@ function showControls() {
   if (session?.status === 'running' && !dialog.open) {
     focusTimer = setTimeout(() => sessionView.classList.add('controls-dimmed'), 3000);
   }
-}
-
-function applyTheme(dusk) {
-  document.documentElement.dataset.theme = dusk ? 'dusk' : 'dawn';
-  get('theme-color').content = dusk ? '#111a24' : '#101c18';
-  get('hero-mobile').srcset = dusk ? './assets/manali-dusk-mobile.webp' : './assets/manali-dawn-mobile.webp';
-  get('hero-image').src = dusk ? './assets/manali-dusk.webp' : './assets/manali-dawn.webp';
-  themeToggle.setAttribute('aria-pressed', dusk);
 }
 
 function leaveSession() {
@@ -484,13 +475,6 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     playPause.click();
   }
-});
-
-applyTheme(readPreference('theme') === 'dusk');
-themeToggle.addEventListener('click', () => {
-  const dusk = themeToggle.getAttribute('aria-pressed') !== 'true';
-  applyTheme(dusk);
-  writePreference('theme', dusk ? 'dusk' : 'dawn');
 });
 
 window.addEventListener('hashchange', handleRoute);

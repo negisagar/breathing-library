@@ -18,7 +18,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=75e09a4fdb29">
+  <link rel="stylesheet" href="./styles.css?v=5e18c6f9720e">
+  <link rel="stylesheet" href="./library.css?v=46623ba200dc">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
   <link rel="stylesheet" href="./practice-scenes.css?v=1d3d2a9d1f0b">
   <script src="./catalog.js?v=4dff7eecf31c" defer></script>
@@ -40,37 +41,56 @@
   <script src="./scenes/belly.js?v=600ad17f063a" defer></script>
   <script src="./practice-settings.js?v=482f41b21d05" defer></script>
   <script src="./setup.js?v=b79b81ba3b5d" defer></script>
-  <script src="./practice.js?v=df8c159e581c" defer></script>
+  <script src="./library.js?v=a24af9652b69" defer></script>
+  <script src="./practice.js?v=170f8c388da0" defer></script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="shell header-inner">
       <a class="brand" href="#" aria-label="Breathing Room library">
         <span class="brand-mark" aria-hidden="true"></span>
         <span>Breathing Room <small>Manali Yogashala</small></span>
       </a>
-      <a class="header-link" href="#practice-library"><span class="grid-mark" aria-hidden="true"></span> Practice library</a>
+      <nav class="library-nav" aria-label="Main">
+        <a class="header-link" href="#practice-library">
+          <span class="grid-mark" aria-hidden="true"></span> <span>Practices</span>
+        </a>
+        <button type="button" id="theme-toggle" aria-label="Switch to dusk">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path class="moon" d="M20.9 14.2A9 9 0 0 1 9.8 3.1a9 9 0 1 0 11.1 11.1Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+          </svg>
+          <span>Dusk</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main id="library">
     <section class="hero" id="landscape" aria-labelledby="page-title">
-      <picture class="hero-landscape" aria-hidden="true">
-        <source id="hero-mobile" media="(max-width: 600px)" srcset="./assets/manali-dawn-mobile.webp">
-        <img id="hero-image" src="./assets/manali-dawn.webp" alt="" width="1296" height="864" fetchpriority="high">
-      </picture>
+      <div class="hero-landscape" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 600px)" srcset="./assets/manali-dawn-mobile.webp">
+          <img src="./assets/manali-dawn.webp" alt="" width="1296" height="864" fetchpriority="high">
+        </picture>
+        <div class="sunlight"></div>
+        <div class="flock">
+          <i></i><i></i><i></i>
+        </div>
+        <picture class="dusk-sky">
+          <source media="(max-width: 600px)" srcset="./assets/manali-dusk-mobile.webp">
+          <img src="./assets/manali-dusk.webp" alt="" width="1296" height="864" fetchpriority="low">
+        </picture>
+        <div class="valley-mist"></div>
+      </div>
       <div class="shell hero-copy">
         <h1 id="page-title">Find your<br>breathing <em>rhythm.</em></h1>
-        <p>Choose a practice, set your pace, and follow the animation one breath at a time.</p>
+        <p>Choose any practice. Follow the animation at your own pace.</p>
         <a class="button primary hero-action" href="#practice-library">Explore practices <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
     <section class="shell library-section" id="practice-library" aria-labelledby="library-title">
-      <div class="library-tools">
-        <a href="#landscape">Manali Yogashala <span aria-hidden="true">↑</span></a>
-        <button type="button" id="theme-toggle" aria-pressed="false">Dusk view</button>
-      </div>
       <div class="section-heading">
         <h2 id="library-title">Choose a practice</h2>
       </div>
@@ -79,45 +99,46 @@
           <div class="card-art art-circle" aria-hidden="true"><span class="card-orb"></span></div>
           <div class="card-copy">
             <h3>Circle Breathing</h3>
-            <p>Follow a circle as it grows and shrinks.</p>
+            <p>Follow the circle as it grows and shrinks.</p>
           </div>
         </a>
         <a class="practice-card amber" href="#box">
           <div class="card-art art-box" aria-hidden="true"><span class="card-square"><i></i></span></div>
           <div class="card-copy">
             <h3>Box Breathing</h3>
-            <p>Follow a firefly through four gentle phases.</p>
+            <p>Breathe and pause with the firefly.</p>
           </div>
         </a>
         <a class="practice-card violet" href="#humming">
-          <div class="card-art art-hum" aria-hidden="true"></div>
+          <div class="card-art art-hum" aria-hidden="true"><span class="card-light"></span></div>
           <div class="card-copy">
             <h3>Humming Bee <small>Bhramari</small></h3>
-            <p>Follow the bee and hum as you exhale.</p>
+            <p>Hum softly as the bee lands.</p>
           </div>
         </a>
         <a class="practice-card blue" href="#long-exhale">
-          <div class="card-art art-exhale" aria-hidden="true"></div>
+          <div class="card-art art-exhale" aria-hidden="true"><span class="card-light"></span></div>
           <div class="card-copy">
             <h3>Long Exhale</h3>
-            <p>Let the tide guide a longer out-breath.</p>
+            <p>Breathe out slowly as the lake settles.</p>
           </div>
         </a>
         <a class="practice-card clay" href="#alternate">
-          <div class="card-art art-alternate" aria-hidden="true"></div>
+          <div class="card-art art-alternate" aria-hidden="true"><span class="card-light"></span></div>
           <div class="card-copy">
             <h3>Alternate Nostril <small>Nadi Shodhana</small></h3>
-            <p>Left and right cues for switching sides.</p>
+            <p>Switch nostrils with the moon and sun.</p>
           </div>
         </a>
         <a class="practice-card lime" href="#belly">
-          <div class="card-art art-belly" aria-hidden="true"></div>
+          <div class="card-art art-belly" aria-hidden="true"><span class="card-light"></span></div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
             <p>Breathe with a kitten asleep on a quilt.</p>
           </div>
         </a>
       </div>
+      <a class="back-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </section>
   </main>
 
