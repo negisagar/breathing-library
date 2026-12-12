@@ -18,14 +18,29 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=valley-backdrops-2">
-  <link rel="stylesheet" href="./bee.css?v=twilight-flight">
-  <link rel="stylesheet" href="./practice-scenes.css?v=valley-backdrops-2">
-  <script src="./practice-audio.js?v=daily-practice" defer></script>
-  <script src="./audio-lab.js?v=procedural-audio" defer></script>
-  <script src="./bee.js?v=twilight-flight" defer></script>
-  <script src="./practice-settings.js?v=daily-practice" defer></script>
-  <script src="./practice.js?v=kitten-shadow" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=167a367f8568">
+  <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
+  <link rel="stylesheet" href="./practice-scenes.css?v=fdb0d5b9f4b1">
+  <script src="./catalog.js?v=62910f3f2b8a" defer></script>
+  <script src="./timeline.js?v=67aa5b6120cf" defer></script>
+  <script src="./soundscapes.js?v=ba8a147f4a34" defer></script>
+  <script src="./practice-audio.js?v=4f843a1180e3" defer></script>
+  <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
+  <script src="./scenes/circle.js?v=5721ac875e33" defer></script>
+  <script src="./scenes/box-path.js?v=ec59cc2f9919" defer></script>
+  <script src="./scenes/box-pines.js?v=cd28b4f7bcd3" defer></script>
+  <script src="./scenes/box-wind.js?v=52952eb2f4e1" defer></script>
+  <script src="./scenes/box.js?v=a5421a67bcce" defer></script>
+  <script src="./scenes/bee-flight.js?v=f33eab8a6100" defer></script>
+  <script src="./scenes/bee.js?v=e4763774c7e0" defer></script>
+  <script src="./scenes/lake.js?v=dc7aa39eff7c" defer></script>
+  <script src="./scenes/tide.js?v=66dec7fa94b8" defer></script>
+  <script src="./scenes/nostril.js?v=23e145a29a7b" defer></script>
+  <script src="./scenes/kitten.js?v=c30269f881b5" defer></script>
+  <script src="./scenes/belly.js?v=c56b0d47916b" defer></script>
+  <script src="./practice-settings.js?v=3f9ac97cd8ef" defer></script>
+  <script src="./setup.js?v=c67df34d05a2" defer></script>
+  <script src="./practice.js?v=df7f9f1138c2" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -71,7 +86,7 @@
           <div class="card-art art-box" aria-hidden="true"><span class="card-square"><i></i></span></div>
           <div class="card-copy">
             <h3>Box Breathing</h3>
-            <p>Trace a square, with two gentle holds.</p>
+            <p>Follow a firefly through four gentle phases.</p>
           </div>
         </a>
         <a class="practice-card violet" href="#humming">
@@ -82,113 +97,194 @@
           </div>
         </a>
         <a class="practice-card blue" href="#long-exhale">
-          <div class="card-art art-exhale" aria-hidden="true">
-            <span class="card-moon"></span><span class="card-water"></span>
-          </div>
+          <div class="card-art art-exhale" aria-hidden="true"></div>
           <div class="card-copy">
             <h3>Long Exhale</h3>
             <p>Let the tide guide a longer out-breath.</p>
           </div>
         </a>
         <a class="practice-card clay" href="#alternate">
-          <div class="card-art art-alternate" aria-hidden="true">
-            <span class="card-nostril">↑</span><span class="card-nostril">↓</span>
-          </div>
+          <div class="card-art art-alternate" aria-hidden="true"></div>
           <div class="card-copy">
             <h3>Alternate Nostril <small>Nadi Shodhana</small></h3>
             <p>Left and right cues for switching sides.</p>
           </div>
         </a>
         <a class="practice-card lime" href="#belly">
-          <div class="card-art art-belly" aria-hidden="true">
-            <img class="card-meadow" src="./assets/belly-preview.webp" alt="" width="540" height="250" loading="lazy">
-          </div>
+          <div class="card-art art-belly" aria-hidden="true"></div>
           <div class="card-copy">
             <h3>Belly Breathing</h3>
-            <p>Raise the hill on the inhale. Watch the kitten jump on the exhale.</p>
+            <p>Breathe with a kitten asleep on a quilt.</p>
           </div>
         </a>
       </div>
     </section>
   </main>
 
-  <main class="session shell" id="session" hidden aria-labelledby="session-title">
+  <main class="session" id="session" hidden aria-labelledby="session-title">
     <div class="session-top">
       <a class="button secondary" href="#practice-library"><span aria-hidden="true">←</span> All practices</a>
       <button class="button secondary" type="button" id="session-settings">Settings</button>
     </div>
-    <div class="session-heading">
-      <h1 id="session-title"></h1>
-    </div>
+    <h1 id="session-title"></h1>
     <div class="stage" id="stage" data-shape="circle">
-      <div class="stage-art" aria-hidden="true">
-        <div class="stage-circle"><span></span></div>
-        <div class="stage-box"><span class="box-fill"></span><span class="box-dot"></span></div>
+      <canvas class="box-pines" aria-hidden="true"></canvas>
+      <div class="box-grass" aria-hidden="true">
+        <svg viewBox="0 0 320 240" preserveAspectRatio="none" focusable="false"></svg>
+        <svg viewBox="0 0 320 240" preserveAspectRatio="none" focusable="false"></svg>
       </div>
-      <div class="bee-scene" id="bee-scene" aria-hidden="true" data-phase="inhale">
-        <svg class="bee-wave" viewBox="0 0 800 300" preserveAspectRatio="none" focusable="false">
-          <defs>
-            <path id="bee-wave-shape"></path>
-            <linearGradient id="bee-wake" gradientUnits="userSpaceOnUse" x1="0" x2="170">
-              <stop stop-color="#ffda94" stop-opacity="0"></stop>
-              <stop offset=".43" stop-color="#ffc97a" stop-opacity=".48"></stop>
-              <stop offset=".81" stop-color="#fff0c7"></stop>
-              <stop offset="1" stop-color="#ffe0b5" stop-opacity="0"></stop>
-            </linearGradient>
-          </defs>
-          <g id="bee-wave-track">
-            <use class="bee-wave-base" href="#bee-wave-shape"></use>
-            <use class="bee-wave-light" href="#bee-wave-shape"></use>
-            <use class="bee-wave-thread" href="#bee-wave-shape"></use>
-            <g id="bee-pollen" fill="#ffe3a6"></g>
-          </g>
-        </svg>
-        <div class="bee-position">
-          <div class="bee-model">
-            <img class="bee-wing bee-wing-far" src="./assets/bee-wing.webp" alt="" width="260" height="136">
-            <img class="bee-body" src="./assets/bee-body.webp" alt="" width="260" height="140">
-            <img class="bee-wing bee-wing-near" src="./assets/bee-wing.webp" alt="" width="260" height="136">
-          </div>
+      <div class="stage-art" aria-hidden="true">
+        <div class="stage-circle">
+          <div class="circle-aura"></div>
+          <svg class="breath-orb" viewBox="0 0 400 400" focusable="false">
+            <defs>
+              <radialGradient id="jade" cx=".48" cy=".48" r=".54">
+                <stop stop-color="#0c302d" stop-opacity=".96"/>
+                <stop offset=".53" stop-color="#165049" stop-opacity=".91"/>
+                <stop offset=".8" stop-color="#398477" stop-opacity=".88"/>
+                <stop offset=".93" stop-color="#8bccab" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#e2ffc9"/>
+              </radialGradient>
+              <linearGradient id="orb-rim" x2=".38" y2="1">
+                <stop stop-color="#fffde2"/>
+                <stop offset=".46" stop-color="#c1ffdb" stop-opacity=".3"/>
+                <stop offset=".83" stop-color="#e1ffad" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#fff7cf"/>
+              </linearGradient>
+              <radialGradient id="orb-light">
+                <stop stop-color="#fffcd0" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#c9ffe0" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="200" r="198" fill="url(#jade)" stroke="url(#orb-rim)" stroke-width="3"/>
+            <g fill="none" stroke="url(#orb-rim)" stroke-linecap="round">
+              <path d="M24 243 A181 181 0 0 1 292 44" opacity=".52"/>
+              <path d="M55 81 A188 188 0 0 1 196 12" stroke-width="4" opacity=".55"/>
+              <path d="M82 339 A183 183 0 0 0 374 144" opacity=".52"/>
+            </g>
+            <ellipse cx="201" cy="382" rx="103" ry="15" fill="url(#orb-light)"/>
+            <ellipse cx="117" cy="38" rx="55" ry="12" transform="rotate(-28 117 38)" fill="url(#orb-light)"/>
+          </svg>
+          <svg class="circle-rim" viewBox="0 0 400 400" focusable="false">
+            <circle cx="200" cy="200" r="200" fill="none" stroke="#edffd8" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>
+            <circle cx="200" cy="200" r="212" fill="none" stroke="#efffd7" stroke-opacity=".53" stroke-width="1.8" stroke-linecap="round" stroke-dasharray=".1 10.997"/>
+            <path d="M200 -23 Q201 -13 207 -12 Q201 -11 200 -1 Q199 -11 193 -12 Q199 -13 200 -23 M200 401 Q201 411 207 412 Q201 413 200 423 Q199 413 193 412 Q199 411 200 401" fill="#f8ffd8"/>
+          </svg>
+        </div>
+        <div class="stage-box">
+          <div class="box-fill"></div>
+          <svg class="firefly-path" viewBox="0 0 400 400" fill="none" focusable="false">
+            <defs>
+              <radialGradient id="lantern">
+                <stop stop-color="#ffffdf"/>
+                <stop offset=".2" stop-color="#fff17e" stop-opacity=".88"/>
+                <stop offset=".5" stop-color="#ffc542" stop-opacity=".37"/>
+                <stop offset="1" stop-color="#ffac24" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="wing-gold" x2=".8" y2="1">
+                <stop stop-color="#ffffd8" stop-opacity=".95"/>
+                <stop offset="1" stop-color="#ffcf79" stop-opacity=".36"/>
+              </linearGradient>
+              <g id="firefly-wing" stroke="#fff4bb" stroke-linecap="round">
+                <path d="M0 0 C-11 -6 -37 -3 -32 9 C-29 16 -9 9 0 0Z" fill="url(#wing-gold)" stroke-width="1.2"/>
+                <path d="M0 0 Q-16 2 -30 9 M-14 3 L-22 0 M-18 5 L-22 10" stroke-width=".8"/>
+              </g>
+              <path id="box-edge" stroke-linecap="round"/>
+              <path id="box-star" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10"/>
+            </defs>
+            <rect width="400" height="400" rx="26" stroke="#ffdea3" stroke-opacity=".58" stroke-width="1.3" vector-effect="non-scaling-stroke"/>
+            <g class="lit-edge" stroke="#ffdd87" stroke-width="3">
+              <use href="#box-edge"/><use href="#box-edge" transform="rotate(90 200 200)"/>
+              <use href="#box-edge" transform="rotate(180 200 200)"/><use href="#box-edge" transform="rotate(270 200 200)"/>
+            </g>
+            <g class="box-stars" fill="#ffe5a3">
+              <use href="#box-star"/><use href="#box-star"/><use href="#box-star"/><use href="#box-star"/>
+            </g>
+            <g class="box-glimmer" opacity="0">
+              <circle r="38" fill="url(#lantern)"/>
+              <use href="#box-star" fill="#fff9c5" transform="rotate(45) scale(.85)"/>
+              <use href="#box-star" fill="#fffff1" transform="scale(1.55)"/>
+            </g>
+            <g class="firefly-trail" fill="#fff4b2"></g>
+            <g class="firefly">
+              <circle class="firefly-light" r="65" fill="url(#lantern)"/>
+              <g stroke="#583921" stroke-width="1.5" stroke-linecap="round">
+                <path d="M-1 -15 Q-2 -23 -8 -24 M1 -15 Q2 -23 8 -24"/>
+                <ellipse cy="-15" rx="5.3" ry="5.8" fill="#392a21"/>
+                <ellipse cy="-8" rx="7" ry="8" fill="#9e5824" stroke="#ffe096"/>
+                <ellipse rx="7" ry="11" fill="#fffcb2" stroke="#fff7ac"/>
+              </g>
+              <use class="left-wing" href="#firefly-wing" y="-9"/>
+              <g transform="scale(-1 1)"><use class="right-wing" href="#firefly-wing" y="-9"/></g>
+              <ellipse cy="3" rx="5" ry="7" fill="#fffef0"/>
+            </g>
+          </svg>
         </div>
       </div>
+      <div class="bee-scene" aria-hidden="true">
+        <canvas id="bee-meadow">
+          <img id="bee-flowers" data-src="./assets/alpine-blooms.webp" alt="">
+          <img id="bee-body" data-src="./assets/bee-body.webp" alt="">
+          <img id="bee-wing" data-src="./assets/bee-wing.webp" alt="">
+        </canvas>
+      </div>
       <div class="practice-scene tide-scene" aria-hidden="true">
-        <div class="tide-moon"></div>
-        <div class="tide-horizon"></div>
-        <div class="tide-water"></div>
+        <canvas id="moonlit-lake"></canvas>
       </div>
       <div class="practice-scene nostril-scene" aria-hidden="true">
+        <div class="mudra-reference">
+          <img data-src="./assets/pranayama-mudra.svg" alt="">
+          <span>Pranayama mudra</span>
+          <span>Close your right nostril</span>
+        </div>
         <div class="nose-side nose-left">
           <span class="nostril-indicator">
-            <svg class="nostril-emblem" viewBox="0 0 24 24" focusable="false"><path d="M14.8 5.2a7 7 0 1 0 4 12.6 5.6 5.6 0 0 1-4-12.6Z"></path></svg>
+            <svg class="nostril-emblem" viewBox="0 0 24 24" focusable="false"><path d="M14.8 4a8.2 8.2 0 1 0 5.1 13.1A7.2 7.2 0 0 1 14.8 4Z"></path></svg>
           </span>
           <span>Your left</span>
         </div>
-        <div class="nose-portrait">
-          <div class="nose-eyes"></div>
-          <div class="nose-bridge"></div>
-          <div class="nose-tip">
-            <span class="nostril nostril-left">
-              <svg class="nostril-flow" viewBox="0 0 60 58" focusable="false">
-                <defs>
-                  <g id="nostril-air-paths">
-                    <path pathLength="100" d="M57 6C54 19 46 26 34 31S12 42 5 50"></path>
-                    <path pathLength="100" d="M55 7C51 18 41 23 31 27S14 35 8 42"></path>
-                    <path pathLength="100" d="M59 8C57 21 49 30 39 35S24 45 18 53"></path>
-                  </g>
-                </defs>
-                <use class="nostril-air-haze" href="#nostril-air-paths"></use>
-                <use class="nostril-air-current" href="#nostril-air-paths"></use>
-              </svg>
-            </span>
-            <span class="nostril nostril-right">
-              <svg class="nostril-flow" viewBox="0 0 60 58" focusable="false">
-                <use class="nostril-air-haze" href="#nostril-air-paths"></use>
-                <use class="nostril-air-current" href="#nostril-air-paths"></use>
-              </svg>
-            </span>
-          </div>
-          <div class="nose-mouth"></div>
-        </div>
+        <svg class="nose-portrait" viewBox="0 0 160 200" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <defs>
+            <radialGradient id="face-wash">
+              <stop stop-color="#192938" stop-opacity=".7"/>
+              <stop offset="1" stop-color="currentColor" stop-opacity=".21"/>
+            </radialGradient>
+            <linearGradient id="air-fade" gradientUnits="userSpaceOnUse" x1="68" y1="118" x2="-8" y2="175">
+              <stop stop-color="white" stop-opacity="0"/>
+              <stop offset=".22" stop-color="white"/>
+              <stop offset=".52" stop-color="white" stop-opacity=".88"/>
+              <stop offset="1" stop-color="white" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="air-edges" maskUnits="userSpaceOnUse" x="-30" y="110" width="110" height="90">
+              <rect x="-30" y="110" width="110" height="90" fill="url(#air-fade)"/>
+            </mask>
+            <linearGradient id="air-waves" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="68" y1="118" x2="36" y2="142">
+              <stop stop-color="currentColor" stop-opacity=".07"/>
+              <stop offset=".24" stop-color="currentColor" stop-opacity=".31"/>
+              <stop offset=".5" stop-color="currentColor" stop-opacity=".95"/>
+              <stop offset=".76" stop-color="currentColor" stop-opacity=".31"/>
+              <stop offset="1" stop-color="currentColor" stop-opacity=".07"/>
+            </linearGradient>
+            <linearGradient id="air-waves-offset" href="#air-waves" x1="58" y1="125" x2="31" y2="145"/>
+            <g id="air-currents">
+              <path stroke="url(#air-waves)" d="M64 119C53 142 24 134 -1 151Q-13 159-20 168M70 119C68 147 35 145 17 164Q6 176 3 187"/>
+              <path stroke="url(#air-waves-offset)" d="M67 119C58 147 26 137 5 161Q-6 172-11 183"/>
+            </g>
+          </defs>
+          <g stroke="currentColor" stroke-width="1.55">
+            <path fill="url(#face-wash)" d="M80 3C28 3 2 36 4 88s40 109 76 109 74-57 76-109S132 3 80 3Z"/>
+            <path opacity=".5" d="M25 69Q42 60 60 69M100 69Q118 60 135 69"/>
+            <path stroke-width="2" d="M26 82Q41 95 60 83M100 83Q119 95 134 82"/>
+            <path d="M73 84Q72 99 64 108Q55 118 70 120M87 84Q88 99 96 108Q105 118 90 120M75 121Q80 125 85 121"/>
+            <path d="M63 149Q80 160 97 149"/>
+          </g>
+          <ellipse class="nostril-left" cx="68" cy="117" rx="4.4" ry="2.8"/>
+          <ellipse class="nostril-right" cx="92" cy="117" rx="4.4" ry="2.8"/>
+          <g id="nostril-breath" mask="url(#air-edges)">
+            <use href="#air-currents" stroke-width="8" opacity=".48" filter="blur(3px)"/>
+            <use href="#air-currents" stroke-width="2.4" filter="blur(.65px)"/>
+          </g>
+        </svg>
         <div class="nose-side nose-right">
           <span class="nostril-indicator">
             <svg class="nostril-emblem" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"></path></svg>
@@ -197,65 +293,52 @@
         </div>
       </div>
       <div class="practice-scene belly-scene" aria-hidden="true">
-        <svg class="belly-landscape" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" focusable="false">
-          <defs>
-            <path id="meadow-seed" d="M0 0q1 6-1 11M0 1q-5-1-7-5m7 5q-3-3-3-7m3 7q3-3 3-7M0 1q5-1 7-5"></path>
-            <filter id="mound-breath" x="88" y="266" width="480" height="224" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-              <feImage href="./assets/belly-mound-relief.png" x="88" y="266" width="480" height="224" preserveAspectRatio="none" result="relief"></feImage>
-              <feDisplacementMap id="mound-lift" in="SourceGraphic" in2="relief" xChannelSelector="R" yChannelSelector="G" scale="0"></feDisplacementMap>
-            </filter>
-            <clipPath id="kitten-frame-clip">
-              <rect width="200" height="200"></rect>
-            </clipPath>
-            <radialGradient id="kitten-contact-ink">
-              <stop stop-color="#342c20" stop-opacity=".74"></stop>
-              <stop offset=".52" stop-color="#393225" stop-opacity=".42"></stop>
-              <stop offset="1" stop-color="#393225" stop-opacity="0"></stop>
-            </radialGradient>
-            <filter id="kitten-shadow-ink" filterUnits="userSpaceOnUse" x="-116" y="-20" width="202" height="62">
-              <feGaussianBlur id="kitten-penumbra" in="SourceAlpha" stdDeviation="1.6" result="soft-shadow"></feGaussianBlur>
-              <feFlood flood-color="#38352c"></feFlood>
-              <feComposite in2="soft-shadow" operator="in"></feComposite>
-            </filter>
-            <mask id="meadow-shadow-surfaces" maskUnits="userSpaceOnUse" x="85" y="270" width="875" height="270" style="mask-type: alpha">
-              <use href="#belly-launch-hill"></use>
-              <!-- Upper faces of the stepping stones and the near bank, in painting coordinates. -->
-              <path fill="white" d="M573 397 Q575 387 593 386 Q610 380 627 387 Q644 387 649 398 Q629 404 607 402 Q586 403 573 397Z
-                M646 390 Q650 382 660 385 Q666 385 668 390 Q659 394 646 390Z
-                M652 408 Q656 400 674 397 Q689 390 704 395 Q724 395 733 406 Q713 414 689 413 Q667 413 652 408Z
-                M701 429 Q706 419 723 417 Q739 409 759 415 Q779 415 790 428 Q768 435 742 433 Q714 435 701 429Z
-                M675 462 Q686 446 704 444 Q725 440 746 439 Q770 437 784 443 Q809 445 818 461 Q791 472 755 470 Q704 472 675 462Z
-                M755 487 Q765 473 785 471 Q809 468 830 465 Q851 464 873 474 L960 483 V540 H673 Q683 518 707 512 Q729 499 751 499 Q775 497 793 500Z"></path>
-            </mask>
-          </defs>
-          <image href="./assets/belly-backdrop.webp" width="960" height="540"></image>
-          <ellipse class="mound-shadow" cx="332" cy="465" rx="184" ry="13"></ellipse>
-          <g id="belly-ripples" class="landing-ripples" opacity="0">
-            <ellipse rx="29" ry="7"></ellipse>
-            <ellipse rx="42" ry="11"></ellipse>
-          </g>
-          <image id="belly-launch-hill" filter="url(#mound-breath)" href="./assets/belly-mound.webp" x="92" y="321" width="466" height="159" preserveAspectRatio="none"></image>
-          <g mask="url(#meadow-shadow-surfaces)">
-            <g id="kitten-shadow" transform="translate(327 341)">
-              <g id="kitten-cast" filter="url(#kitten-shadow-ink)" opacity=".38">
-                <use href="#kitten-paint" transform="matrix(1 0 .46 -.16 0 0)"></use>
-              </g>
-              <ellipse id="kitten-contact" cx="-7" cy="1" rx="23" ry="4" fill="url(#kitten-contact-ink)"></ellipse>
-            </g>
-          </g>
-          <g id="belly-seeds" class="meadow-seeds" opacity="0">
-            <use href="#meadow-seed" transform="translate(267 303) rotate(-28) scale(.67)"></use>
-            <use href="#meadow-seed" transform="translate(425 308) rotate(25)"></use>
-          </g>
-          <g id="kitten-position" transform="translate(327 341)">
-            <g id="kitten-paint">
-              <svg x="-61" y="-104.31" width="122" height="122" viewBox="0 0 200 200">
-                <g clip-path="url(#kitten-frame-clip)">
-                  <image id="kitten-frames" href="./assets/belly-kitten-motion.webp" x="0" y="0" width="2200" height="2000"></image>
-                </g>
+        <div class="cottage-window"></div>
+        <div class="quilt-crest">
+          <svg class="quilt-fabric" viewBox="0 0 2172 724" preserveAspectRatio="none" focusable="false">
+            <image id="quilt-paint" data-href="./assets/embroidered-quilt.webp" width="2172" height="724"/>
+          </svg>
+          <div class="quilt-portrait"></div>
+          <div class="sleeping-kitten">
+            <div class="kitten-pose">
+              <canvas width="608" height="320" data-clips="./assets/kitten-motions.mp4"></canvas>
+              <svg viewBox="0 0 1774 887" focusable="false">
+                <defs>
+                  <!-- Each joint uses a little overlapping fur from the same painting. -->
+                  <image id="tabby" data-href="./assets/sleeping-kitten.webp" width="1774" height="887"/>
+                  <clipPath id="kitten-rest">
+                    <path d="M0 500L112 468Q330 580 671 572L870 317L885 0H905V153L1090 222L1174 136V0H1470V226L1655 427H1774V887H1440V812L1270 762L1210 824V887H0Z"/>
+                  </clipPath>
+                  <clipPath id="kitten-back">
+                    <path d="M0 0H903L900 320L751 644L0 622Z"/>
+                  </clipPath>
+                  <clipPath id="ear-near">
+                    <path d="M897 0H1185V180L1100 290L922 330L897 137Z"/>
+                  </clipPath>
+                  <clipPath id="ear-far">
+                    <path d="M1460 0H1774V470L1600 451L1380 314L1460 207Z"/>
+                  </clipPath>
+                  <clipPath id="paw-tip">
+                    <path d="M1202 887L1208 762Q1233 707 1321 702Q1417 697 1466 773L1472 887Z"/>
+                  </clipPath>
+                </defs>
+                <use id="kitten-flank" href="#tabby" clip-path="url(#kitten-back)"/>
+                <use href="#tabby" clip-path="url(#kitten-rest)"/>
+                <use id="kitten-paw" href="#tabby" clip-path="url(#paw-tip)"/>
+                <use id="kitten-near" href="#tabby" clip-path="url(#ear-near)"/>
+                <use id="kitten-far" href="#tabby" clip-path="url(#ear-far)"/>
               </svg>
-            </g>
-          </g>
+            </div>
+          </div>
+        </div>
+        <!-- The near fold moves only a fraction as far as the crest. -->
+        <svg class="quilt-fold" viewBox="0 0 2172 724" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <clipPath id="near-fold">
+              <path d="M0 497Q110 490 209 503C370 492 460 570 577 591Q690 600 820 635C908 600 1047 497 1185 520C1295 539 1321 586 1440 573L1590 599Q1699 559 1778 541Q1893 536 2031 488L2172 490V724H0Z"/>
+            </clipPath>
+          </defs>
+          <use href="#quilt-paint" clip-path="url(#near-fold)"/>
         </svg>
       </div>
       <div class="phase-display">
@@ -302,17 +385,45 @@
     </form>
   </main>
 
-  <dialog id="setup" aria-labelledby="setup-title">
+  <dialog id="setup" aria-labelledby="setup-title" aria-describedby="setup-guide">
     <form id="setup-form">
-      <div class="setup-art" id="setup-art" aria-hidden="true"></div>
+      <div class="preview">
+        <div id="setup-art" aria-hidden="true"></div>
+        <button type="button" id="preview-toggle" aria-label="Stop preview">Preview</button>
+      </div>
       <h2 id="setup-title"></h2>
+      <p id="setup-guide"></p>
       <fieldset class="timings">
-        <legend>Timing (seconds)</legend>
+        <legend>Breathing rhythm</legend>
         <div class="timing-grid">
-          <label for="inhale"><span id="inhale-label">Inhale</span><input id="inhale" name="inhale" type="number" min="1" max="30" step="1" required></label>
-          <label for="hold-in" data-hold>Hold after inhale <input id="hold-in" name="holdIn" type="number" min="0" max="15" step="1" required></label>
-          <label for="exhale"><span id="exhale-label">Exhale</span><input id="exhale" name="exhale" type="number" min="1" max="30" step="1" required></label>
-          <label for="hold-out" data-hold>Hold after exhale <input id="hold-out" name="holdOut" type="number" min="0" max="15" step="1" required></label>
+          <div>
+            <label for="inhale">Inhale</label><span id="inhale-value"></span>
+            <input id="inhale" name="inhale" type="range" min="1" max="30">
+          </div>
+          <div data-hold>
+            <label for="hold-in">Hold<span class="sr-only"> after inhale</span></label><span id="holdIn-value"></span>
+            <input id="hold-in" name="holdIn" type="range" min="1" max="15">
+          </div>
+          <div>
+            <label for="exhale" id="exhale-label">Exhale</label><span id="exhale-value"></span>
+            <input id="exhale" name="exhale" type="range" min="1" max="30">
+          </div>
+          <div data-hold>
+            <label for="hold-out">Hold<span class="sr-only"> after exhale</span></label><span id="holdOut-value"></span>
+            <input id="hold-out" name="holdOut" type="range" min="1" max="15">
+          </div>
+        </div>
+        <input name="rhythm" type="range" aria-label="Seconds per phase" min="1" max="30">
+        <label class="check" id="link-option"><input type="checkbox" name="linked"> Keep all timings equal</label>
+        <p id="timing-hint" hidden></p>
+      </fieldset>
+      <fieldset class="lengths">
+        <legend>Session length</legend>
+        <div>
+          <label><input type="radio" name="minutes" value="0" checked><span>Open</span></label>
+          <label><input type="radio" name="minutes" value="3"><span>3 min</span></label>
+          <label><input type="radio" name="minutes" value="5"><span>5 min</span></label>
+          <label><input type="radio" name="minutes" value="10"><span>10 min</span></label>
         </div>
       </fieldset>
       <label class="check sound-option" id="sound-option" hidden>
@@ -323,17 +434,9 @@
       </label>
       <details class="more-settings" id="more-settings">
         <summary>More settings</summary>
-        <label class="session-length">Session length
-          <select name="minutes">
-            <option value="0">Open</option>
-            <option value="3">3 minutes</option>
-            <option value="5">5 minutes</option>
-            <option value="10">10 minutes</option>
-          </select>
-        </label>
+        <label class="check" id="cue-option" hidden><input name="cues" type="checkbox"> <span id="cue-label"></span></label>
         <label class="check" id="spoken-option"><input name="spoken" type="checkbox"> Spoken breathing cues</label>
         <label class="check" id="wake-option"><input name="keepAwake" type="checkbox"> Keep screen awake</label>
-        <label class="check"><input name="focusMode" type="checkbox"> Dim secondary controls during practice</label>
         <div class="settings-tools">
           <button type="button" id="copy-timing">Copy timing link</button>
           <button type="button" id="reset-settings">Reset defaults</button>

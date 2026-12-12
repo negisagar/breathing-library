@@ -4,16 +4,33 @@ const humHarmonics = [[130, .8], [260, .22], [390, .06], [520, .015]];
 const tideCutoffs = { rise: [320, 900], fall: [900, 260] };
 const phaseChimes = { 'chime-in': [523.25, 783.99], 'chime-out': [392, 587.33], 'chime-hold': [440, 659.25] };
 
+// Pitch, decay and partials distinguish the three guides, even in mono.
+const chimeVoices = {
+  circle: { pitch: .75, length: 1.65, attack: .10, level: .115, partials: [[1,.82], [2.01,.13], [2.99,.05]] },
+  box: { pitch: .75, length: .79, attack: .048, level: .12, partials: [[1,.84], [2.67,.13], [4.1,.03]] },
+  nostril: { pitch: .84, length: 1.12, attack: .13, level: .105, partials: [[1,.83], [2,.14], [3,.03]] }
+};
+
 function buildBreathEnvelope(sound, duration, offset = 0, preset = 'baseline') {
   const curve = new Float32Array(256);
   for (let i = 0; i < curve.length; i++) {
     const x = Math.min(1, (offset + (duration - offset) * i / (curve.length - 1)) / duration);
     let edge = Math.max(0, Math.min(1, x * 14, (1 - x) * 14));
-    if (preset === 'softened') edge *= edge * (3 - 2 * edge);
+    // Keep the transition at high water short, even on very long breaths.
+    if (preset === 'lake') {
+      const ramp = Math.min(1, x * duration / .14, (1 - x) * duration / .14);
+      edge = ramp * ramp * (3 - 2 * ramp);
+    } else if (preset === 'bee' || preset === 'softened') edge *= edge * (3 - 2 * edge);
     let amplitude;
-    if (sound === 'rise') amplitude = (.15 + .85 * Math.sin(x * Math.PI / 2) ** 1.4) * .85;
+    if (preset === 'lake') {
+      const fullness = .5 - .5 * Math.cos(x * Math.PI);
+      const water = sound === 'rise' ? fullness : 1 - fullness;
+      amplitude = .045 + .575 * water;
+    } else if (sound === 'rise') amplitude = (.15 + .85 * Math.sin(x * Math.PI / 2) ** 1.4) * .85;
     else if (sound === 'fall') amplitude = (.12 + .88 * Math.cos(x * Math.PI / 2) ** 1.4) * .85;
     else amplitude = (.85 + .15 * Math.sin(Math.PI * x)) * .22;
+    // Once the bee lands, leave progressively more room for the person's hum.
+    if (preset === 'bee') amplitude *= 1 - .32 * (.5 - .5 * Math.cos(Math.PI * x));
     curve[i] = edge * amplitude;
   }
   return curve;
@@ -41,7 +58,9 @@ class BreathingAudioEngine {
       this.master = context.createGain();
       this.master.gain.value = this.muted ? 0 : this.volume;
       this.compressor = context.createDynamicsCompressor();
-      this.master.connect(this.compressor);
+      this.focus = context.createGain();
+      this.master.connect(this.focus);
+      this.focus.connect(this.compressor);
       this.compressor.connect(context.destination);
       context.addEventListener('statechange', () => {
         if (this.context === context && context.state !== 'running') this.onInterrupted?.();
@@ -52,7 +71,6 @@ class BreathingAudioEngine {
     // Call resume during the input event even when a buffer still needs preparing.
     const ready = this.running ? Promise.resolve() : context.resume();
     if (Object.hasOwn(tideCutoffs, sound)) this.noise ??= this.makeNoise();
-    if (sound === 'kitten') this.prepareKitten(context);
     await ready;
     if (this.context !== context || !this.running) throw new Error('Audio could not start');
   }
@@ -62,33 +80,38 @@ class BreathingAudioEngine {
     const length = Math.ceil(sampleRate * 30);
     const buffer = this.context.createBuffer(1, length, sampleRate);
     const samples = buffer.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < length; i++) {
-      last = (last + .026 * (this.random() * 2 - 1)) / 1.026;
-      samples[i] = last * 5;
+    // A low wash with irregular, overlapping little laps. Synthesize once,
+    // leaving the audio thread free of per-ripple oscillators and timers.
+    const swells = new Float32Array(3000); // 100 control points per second
+    for (let i = 0; i < 98; i++) {
+      const start = Math.floor(this.random() * swells.length);
+      const span = Math.ceil(25 + 94 * this.random());
+      const gain = .12 + this.random() * .49;
+      for (let j = 0; j < span; j++) {
+        const t = j / span;
+        swells[(start + j) % swells.length] += gain * 6.75 * t * (1 - t) ** 2;
+      }
     }
-    const blend = Math.min(length - 1, Math.ceil(sampleRate * .1));
-    const delta = samples[0] - samples[length - 1];
+    let last = 0, rumble = 0;
+    const low = 1 - Math.exp(-2 * Math.PI * 230 / sampleRate);
+    const high = 1 - Math.exp(-2 * Math.PI * 85 / sampleRate);
+    const normalise = 1 / Math.sqrt(low);
+    for (let i = 0; i < length; i++) {
+      last += low * (this.random() * 2 - 1 - last);
+      rumble += high * (last - rumble);
+      const pos = i * swells.length / length;
+      const k = Math.floor(pos);
+      const swell = swells[k] + (pos - k) * (swells[(k + 1) % swells.length] - swells[k]);
+      const gain = .27 + .48 * swell / (1 + swell);
+      samples[i] = gain * Math.tanh((last - rumble) * normalise);
+    }
+    const blend = Math.min(length - 1, Math.ceil(sampleRate * .005));
     for (let i = 0; i < blend; i++) {
       const u = (i + 1) / blend;
-      samples[length - blend + i] += delta * u * u * (3 - 2 * u);
+      const k = length - blend + i;
+      samples[k] += (samples[0] - samples[k]) * u * u * (3 - 2 * u);
     }
     return buffer;
-  }
-
-  prepareKitten(context) {
-    if (this.kitten || this.kittenLoading) return;
-    const url = './assets/kitten-meow.mp3';
-    const pending = fetch(url)
-      .then(response => {
-        if (!response.ok) throw new Error('Kitten sound is unavailable');
-        return response.arrayBuffer();
-      })
-      .then(bytes => context.decodeAudioData(bytes))
-      .then(buffer => { if (this.context === context) this.kitten = buffer; })
-      .catch(() => {})
-      .finally(() => { if (this.kittenLoading === pending) this.kittenLoading = null; });
-    this.kittenLoading = pending;
   }
 
   playPhase({ sound, duration, startAt = this.now, offset = 0, preset = 'baseline', side }) {
@@ -96,20 +119,18 @@ class BreathingAudioEngine {
     if (!Number.isFinite(startAt) || !Number.isFinite(offset) || offset < 0 || offset >= duration) {
       throw new RangeError('Invalid audio start or phase offset');
     }
+    const timbre = chimeVoices[preset];
     const chime = Object.hasOwn(phaseChimes, sound) ? phaseChimes[sound] : null;
-    if (!chime && !['bee', 'rise', 'fall', 'kitten', 'silence'].includes(sound)) throw new RangeError('Unknown sound');
+    if (!chime && !['bee', 'rise', 'fall', 'silence'].includes(sound)) throw new RangeError('Unknown sound');
     if (sound === 'silence' || !this.running) return;
 
     const context = this.context;
     const start = Math.max(this.now, startAt);
     const elapsed = offset + start - startAt;
     let remaining = duration - elapsed;
-    if (sound === 'kitten') {
-      if (!this.kitten || elapsed > .06) return;
-      remaining = Math.min(remaining, this.kitten.duration, .65);
-    } else if (chime) {
+    if (chime) {
       if (elapsed > .08) return;
-      remaining = Math.min(remaining, .52);
+      remaining = Math.min(remaining, timbre?.length ?? .52);
     }
     if (remaining < .012) return;
 
@@ -118,17 +139,17 @@ class BreathingAudioEngine {
     const gate = context.createGain();
     envelope.connect(gate);
     gate.connect(this.master);
-    if (elapsed > .002 && sound !== 'kitten' && !chime) {
+    // Keep the lake wash and the guide hum behind the listener's own breath.
+    const level = preset === 'lake' ? .42 : preset === 'bee' ? .27 : 1;
+    gate.gain.value = level;
+    if (elapsed > .002 && !chime) {
       gate.gain.setValueAtTime(0, start);
-      gate.gain.linearRampToValueAtTime(1, start + Math.min(.065, remaining * .45));
+      gate.gain.linearRampToValueAtTime(level, start + Math.min(.065, remaining * .45));
     }
-    if (sound === 'kitten') {
-      envelope.gain.setValueAtTime(1.35, start);
-      envelope.gain.setValueAtTime(1.35, end - Math.min(.075, remaining * .5));
-      envelope.gain.linearRampToValueAtTime(0, end);
-    } else if (chime) {
+    if (chime) {
       envelope.gain.setValueAtTime(0, start);
-      envelope.gain.linearRampToValueAtTime(.24, start + remaining * .16);
+      const strike = (timbre?.level ?? .24) * (sound === 'chime-hold' ? .73 : 1);
+      envelope.gain.linearRampToValueAtTime(strike, start + (timbre?.attack ?? remaining * .16));
       envelope.gain.exponentialRampToValueAtTime(.001, end - remaining * .08);
       envelope.gain.linearRampToValueAtTime(0, end);
     } else {
@@ -151,7 +172,7 @@ class BreathingAudioEngine {
 
     if (chime && side && typeof context.createStereoPanner === 'function') {
       const pan = context.createStereoPanner();
-      pan.pan.value = side === 'left' ? -.65 : .65;
+      pan.pan.value = (side === 'left' ? -1 : 1) * (timbre ? .45 : .65);
       gate.disconnect();
       gate.connect(pan);
       pan.connect(this.master);
@@ -160,13 +181,22 @@ class BreathingAudioEngine {
 
     if (sound === 'bee' || chime) {
       const pitch = side === 'left' ? .91 : side === 'right' ? 1.08 : 1;
-      const tones = chime ? [[chime[0] * pitch, .88], [chime[1] * pitch, .12]] : humHarmonics;
+      let tones = humHarmonics;
+      if (chime) {
+        tones = timbre
+          ? timbre.partials.map(([ratio, gain]) => [chime[0] * timbre.pitch * pitch * ratio, gain])
+          : [[chime[0] * pitch, .88], [chime[1] * pitch, .12]];
+      }
       for (const [frequency, level] of tones) {
         const oscillator = context.createOscillator();
         const harmonic = context.createGain();
         oscillator.type = 'sine';
         oscillator.frequency.value = frequency;
         harmonic.gain.value = level;
+        if (chime && timbre && level < .5) {
+          harmonic.gain.setValueAtTime(level, start);
+          harmonic.gain.exponentialRampToValueAtTime(.0001, end);
+        }
         oscillator.connect(harmonic);
         harmonic.connect(envelope);
         voice.nodes.push(harmonic);
@@ -174,27 +204,32 @@ class BreathingAudioEngine {
       }
     } else {
       const source = context.createBufferSource();
-      if (sound === 'kitten') {
-        source.buffer = this.kitten;
-        source.connect(envelope);
-        schedule(source);
-      } else {
-        this.noise ??= this.makeNoise();
-        source.buffer = this.noise;
-        source.loop = true;
-        const filter = context.createBiquadFilter();
-        const [from, to] = tideCutoffs[sound];
-        filter.type = 'lowpass';
-        filter.Q.value = .2;
-        filter.frequency.setValueAtTime(from * (to / from) ** (elapsed / duration), start);
-        filter.frequency.exponentialRampToValueAtTime(to, end);
-        source.connect(filter);
-        filter.connect(envelope);
-        voice.nodes.push(filter);
-        schedule(source, this.random() * this.noise.duration);
-      }
+      this.noise ??= this.makeNoise();
+      source.buffer = this.noise;
+      source.loop = true;
+      const filter = context.createBiquadFilter();
+      const [from, to] = tideCutoffs[sound];
+      filter.type = 'lowpass';
+      filter.Q.value = .2;
+      filter.frequency.setValueAtTime(from * (to / from) ** (elapsed / duration), start);
+      filter.frequency.exponentialRampToValueAtTime(to, end);
+      source.connect(filter);
+      filter.connect(envelope);
+      voice.nodes.push(filter);
+      schedule(source, this.random() * this.noise.duration);
     }
     return { start, end };
+  }
+
+  // Browser speech bypasses Web Audio. Dip only the mix underneath a cue,
+  // with a bounded release even if the speech service never fires 'end'.
+  duckSpeech() {
+    if (!this.running) return;
+    const gain = this.focus.gain;
+    const now = this.now;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(.36, now, .025);
+    gain.setTargetAtTime(1, now + .84, .23);
   }
 
   setVolume(value) {
@@ -223,13 +258,17 @@ class BreathingAudioEngine {
 
   stop(immediate = false) {
     const now = this.now;
+    if (this.focus) {
+      this.focus.gain.cancelScheduledValues(now);
+      this.focus.gain.setTargetAtTime(1, now, .12);
+    }
     for (const voice of this.voices) {
       if (immediate || !this.running || voice.start > now || voice.end <= now) {
         for (const source of voice.sources) source.stop();
         this.disconnectVoice(voice);
       } else if (!voice.stopping) {
         voice.stopping = true;
-        const cutoff = Math.min(voice.end, now + .08);
+        const cutoff = Math.min(voice.end, now + (voice.release ?? .08));
         const gate = voice.gate.gain;
         if (typeof gate.cancelAndHoldAtTime === 'function') gate.cancelAndHoldAtTime(now);
         else {
@@ -247,8 +286,9 @@ class BreathingAudioEngine {
     this.stop(true);
     const context = this.context;
     this.master?.disconnect();
+    this.focus?.disconnect();
     this.compressor?.disconnect();
-    this.context = this.master = this.compressor = this.noise = this.kitten = this.kittenLoading = null;
+    this.context = this.master = this.focus = this.compressor = this.noise = null;
     if (context && context.state !== 'closed') await context.close();
   }
 }
