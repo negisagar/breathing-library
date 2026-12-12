@@ -217,9 +217,15 @@ function renderScene(shape, phase, part, cycle, elapsed, status) {
   const phaseKey = elapsed < 0 ? 'countdown' : phase.key;
   if (stage.dataset.shape !== shape) stage.dataset.shape = shape;
   if (stage.dataset.status !== status) stage.dataset.status = status;
-  if (stage.dataset.phase !== phaseKey) stage.dataset.phase = phaseKey;
-  const eased = (1 - Math.cos(part * Math.PI)) / 2;
-  const fullness = { inhale: eased, holdIn: 1, exhale: 1 - eased, holdOut: 0 }[phase.key];
+  if (stage.dataset.phase !== phaseKey) {
+    stage.dataset.phase = phaseKey;
+    if ((shape === 'box' || shape === 'circle') && !reducedMotion.matches &&
+        status === 'running' && elapsed >= 0) {
+      // Keep the new cue legible from the first frame, even at one second per edge.
+      message.animate([{ opacity: .68 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+    }
+  }
+  const fullness = breathFullness(phase.key, part);
   renderers[shape]({ phase, part, fullness, cycle, elapsed, status });
 }
 

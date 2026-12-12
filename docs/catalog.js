@@ -4,7 +4,7 @@ const practices = {
   circle: {
     title: 'Circle Breathing',
     shape: 'circle',
-    guide: 'Breathe in as the circle grows. Let your breath out as it shrinks.',
+    guide: 'Breathe in as the circle grows to the outer ring. Breathe out as it softens and shrinks.',
     defaults: { inhale: 5, exhale: 5 },
     soundLabel: 'Soft phase chimes',
     sounds: { inhale: 'chime-in', exhale: 'chime-out' },
@@ -13,7 +13,7 @@ const practices = {
   box: {
     title: 'Box Breathing',
     shape: 'box',
-    guide: 'Breathe in, hold gently, breathe out and hold again. Follow the light around the square.',
+    guide: 'Follow the firefly. Breathe in as it rises and out as it descends. Hold gently as it crosses the top and bottom.',
     defaults: { inhale: 4, holdIn: 4, exhale: 4, holdOut: 4 },
     soundLabel: 'Soft phase chimes',
     sounds: { inhale: 'chime-in', holdIn: 'chime-hold', exhale: 'chime-out', holdOut: 'chime-hold' },

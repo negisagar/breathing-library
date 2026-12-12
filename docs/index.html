@@ -18,23 +18,24 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=aeb3c8b3d8dc">
+  <link rel="stylesheet" href="./styles.css?v=ae9bc79f5055">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
   <link rel="stylesheet" href="./practice-scenes.css?v=8de0e68f1628">
-  <script src="./catalog.js?v=cb8cb8c07157" defer></script>
-  <script src="./timeline.js?v=4057571a1810" defer></script>
+  <script src="./catalog.js?v=b74bba039441" defer></script>
+  <script src="./timeline.js?v=67aa5b6120cf" defer></script>
   <script src="./practice-audio.js?v=832baa4763b2" defer></script>
   <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
-  <script src="./scenes/circle.js?v=e2eed173f4b8" defer></script>
-  <script src="./scenes/box.js?v=09c2e60438a9" defer></script>
+  <script src="./scenes/circle.js?v=5721ac875e33" defer></script>
+  <script src="./scenes/box-path.js?v=7eed3f3dd059" defer></script>
+  <script src="./scenes/box.js?v=28184e3e409e" defer></script>
   <script src="./scenes/bee-flight.js?v=f33eab8a6100" defer></script>
   <script src="./scenes/bee.js?v=e4763774c7e0" defer></script>
   <script src="./scenes/tide.js?v=f43cbec1a421" defer></script>
   <script src="./scenes/nostril.js?v=547e1fe1f5c2" defer></script>
   <script src="./scenes/belly.js?v=56bf2957b215" defer></script>
   <script src="./practice-settings.js?v=321752e6ca2c" defer></script>
-  <script src="./setup.js?v=e52804830c91" defer></script>
-  <script src="./practice.js?v=8eedb811c5ac" defer></script>
+  <script src="./setup.js?v=de2deb9bfd98" defer></script>
+  <script src="./practice.js?v=7c9a3bb61c6e" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -80,7 +81,7 @@
           <div class="card-art art-box" aria-hidden="true"><span class="card-square"><i></i></span></div>
           <div class="card-copy">
             <h3>Box Breathing</h3>
-            <p>Trace a square, with two gentle holds.</p>
+            <p>Follow a firefly through four gentle phases.</p>
           </div>
         </a>
         <a class="practice-card violet" href="#humming">
@@ -129,8 +130,86 @@
     <h1 id="session-title"></h1>
     <div class="stage" id="stage" data-shape="circle">
       <div class="stage-art" aria-hidden="true">
-        <div class="stage-circle"><span></span></div>
-        <div class="stage-box"><span class="box-fill"></span><span class="box-dot"></span></div>
+        <div class="stage-circle">
+          <div class="circle-aura"></div>
+          <svg class="breath-orb" viewBox="0 0 400 400" focusable="false">
+            <defs>
+              <radialGradient id="jade" cx=".48" cy=".48" r=".54">
+                <stop stop-color="#0c302d" stop-opacity=".96"/>
+                <stop offset=".53" stop-color="#165049" stop-opacity=".91"/>
+                <stop offset=".8" stop-color="#398477" stop-opacity=".88"/>
+                <stop offset=".93" stop-color="#8bccab" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#e2ffc9"/>
+              </radialGradient>
+              <linearGradient id="orb-rim" x2=".38" y2="1">
+                <stop stop-color="#fffde2"/>
+                <stop offset=".46" stop-color="#c1ffdb" stop-opacity=".3"/>
+                <stop offset=".83" stop-color="#e1ffad" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#fff7cf"/>
+              </linearGradient>
+              <radialGradient id="orb-light">
+                <stop stop-color="#fffcd0" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#c9ffe0" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="200" r="198" fill="url(#jade)" stroke="url(#orb-rim)" stroke-width="3"/>
+            <g fill="none" stroke="url(#orb-rim)" stroke-linecap="round">
+              <path d="M24 243 A181 181 0 0 1 292 44" opacity=".52"/>
+              <path d="M55 81 A188 188 0 0 1 196 12" stroke-width="4" opacity=".55"/>
+              <path d="M82 339 A183 183 0 0 0 374 144" opacity=".52"/>
+            </g>
+            <ellipse cx="201" cy="382" rx="103" ry="15" fill="url(#orb-light)"/>
+            <ellipse cx="117" cy="38" rx="55" ry="12" transform="rotate(-28 117 38)" fill="url(#orb-light)"/>
+          </svg>
+          <svg class="circle-rim" viewBox="0 0 400 400" focusable="false">
+            <circle cx="200" cy="200" r="200" fill="none" stroke="#edffd8" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>
+            <circle cx="200" cy="200" r="212" fill="none" stroke="#efffd7" stroke-opacity=".53" stroke-width="1.8" stroke-linecap="round" stroke-dasharray=".1 10.997"/>
+            <path d="M200 -23 Q201 -13 207 -12 Q201 -11 200 -1 Q199 -11 193 -12 Q199 -13 200 -23 M200 401 Q201 411 207 412 Q201 413 200 423 Q199 413 193 412 Q199 411 200 401" fill="#f8ffd8"/>
+          </svg>
+        </div>
+        <div class="stage-box">
+          <div class="box-fill"></div>
+          <svg class="firefly-path" viewBox="0 0 400 400" fill="none" focusable="false">
+            <defs>
+              <radialGradient id="lantern">
+                <stop stop-color="#ffffdf"/>
+                <stop offset=".2" stop-color="#fff17e" stop-opacity=".88"/>
+                <stop offset=".5" stop-color="#ffc542" stop-opacity=".37"/>
+                <stop offset="1" stop-color="#ffac24" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="wing-gold" x2=".8" y2="1">
+                <stop stop-color="#ffffd8" stop-opacity=".95"/>
+                <stop offset="1" stop-color="#ffcf79" stop-opacity=".36"/>
+              </linearGradient>
+              <g id="firefly-wing" stroke="#fff4bb" stroke-linecap="round">
+                <path d="M0 0 C-11 -6 -37 -3 -32 9 C-29 16 -9 9 0 0Z" fill="url(#wing-gold)" stroke-width="1.2"/>
+                <path d="M0 0 Q-16 2 -30 9 M-14 3 L-22 0 M-18 5 L-22 10" stroke-width=".8"/>
+              </g>
+              <path id="box-edge" d="M0 374V26" stroke-linecap="round"/>
+              <path id="box-corner" d="M8 -2 Q9 7 18 8 Q9 9 8 18 Q7 9 -2 8 Q7 7 8 -2" fill="#ffe5a3"/>
+            </defs>
+            <rect width="400" height="400" rx="26" stroke="#ffdea3" stroke-opacity=".58" stroke-width="1.3" vector-effect="non-scaling-stroke"/>
+            <g class="lit-edge" stroke="#ffdd87" stroke-width="3">
+              <use href="#box-edge"/><use href="#box-edge" transform="rotate(90 200 200)"/>
+              <use href="#box-edge" transform="rotate(180 200 200)"/><use href="#box-edge" transform="rotate(270 200 200)"/>
+            </g>
+            <use href="#box-corner"/><use href="#box-corner" transform="rotate(90 200 200)"/>
+            <use href="#box-corner" transform="rotate(180 200 200)"/><use href="#box-corner" transform="rotate(270 200 200)"/>
+            <g class="firefly-trail" fill="#fff4b2"></g>
+            <g class="firefly">
+              <circle class="firefly-light" r="65" fill="url(#lantern)"/>
+              <g stroke="#583921" stroke-width="1.5" stroke-linecap="round">
+                <path d="M-1 -15 Q-2 -23 -8 -24 M1 -15 Q2 -23 8 -24"/>
+                <ellipse cy="-15" rx="5.3" ry="5.8" fill="#392a21"/>
+                <ellipse cy="-8" rx="7" ry="8" fill="#9e5824" stroke="#ffe096"/>
+                <ellipse rx="7" ry="11" fill="#fffcb2" stroke="#fff7ac"/>
+              </g>
+              <use class="left-wing" href="#firefly-wing" y="-9"/>
+              <g transform="scale(-1 1)"><use class="right-wing" href="#firefly-wing" y="-9"/></g>
+              <ellipse cy="3" rx="5" ry="7" fill="#fffef0"/>
+            </g>
+          </svg>
+        </div>
       </div>
       <div class="bee-scene" aria-hidden="true">
         <canvas id="bee-meadow">

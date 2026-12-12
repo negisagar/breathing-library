@@ -32,7 +32,8 @@ function previewRhythm(practice, settings) {
     const elapsed = done ? end : Math.max(0, now - origin);
     const { phase, start, cycle } = phaseAt({ timing }, elapsed);
     const part = (elapsed - start) / phase.duration;
-    renderScene(practice.shape, phase, part, cycle, elapsed, 'running');
+    const showBadge = done && (practice.shape === 'circle' || practice.shape === 'box');
+    renderScene(practice.shape, phase, part, cycle, elapsed, showBadge ? 'preview-end' : 'running');
     writeText(message, done ? 'Preview complete' : phase.label);
     if (!reducedMotion.matches && !done) {
       previewFrame = requestAnimationFrame(paint);

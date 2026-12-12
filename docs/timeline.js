@@ -12,6 +12,14 @@ function createTimeline(practice, settings, origin = 0, firstCycle = 1) {
   return { phases, cycleMs, origin, firstCycle };
 }
 
+// Round both ends of the breath without adding a pause at either turn.
+function breathFullness(key, part) {
+  if (key === 'holdIn') return 1;
+  if (key === 'holdOut') return 0;
+  const eased = (1 - Math.cos(part * Math.PI)) / 2;
+  return key === 'inhale' ? eased : 1 - eased;
+}
+
 function phaseAt(current, elapsed) {
   const timing = current.pendingTiming && elapsed >= current.pendingTiming.origin
     ? current.pendingTiming

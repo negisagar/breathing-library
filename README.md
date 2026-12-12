@@ -4,6 +4,10 @@
 
 Manali Yogashala's breathing library includes six configurable sessions: Circle, Box, Humming Bee, Long Exhale, Alternate Nostril, and Belly Breathing. By default, sessions continue until you select **Stop**.
 
+**Circle Breathing** uses a jade orb that grows to the fixed rim on the inhale and recedes on the exhale. The central cue stays in place.
+
+**Box Breathing** follows a firefly clockwise from the lower left. Breathe in going up, hold across the top, breathe out going down and hold across the bottom. The active edge stays lit with reduced motion enabled. The firefly, trail and changing fill are hidden in that mode.
+
 Humming Bee follows the basic Bhramari practice in the [Ministry of Ayush Common Yoga Protocol](https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf#page=60). A watercolor bee rises over a twilight valley on the inhale and descends on the hummed exhale. The bee leaves a fading pollen trail and settles on a flower within two seconds of the exhale. Additional time is spent humming on the flower. The flight, wings and flower movement all follow the session clock. The library card shows a frame from the practice. The timings are adjustable and the sound cue is off by default.
 
 - **Long Exhale** uses a moving tide to cue a shorter inhale and longer exhale. [NHS practice guide](https://www.asph.nhs.uk/relaxation-breathing-and-mindful-movement)
