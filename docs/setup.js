@@ -1,8 +1,40 @@
 'use strict';
 
 // The preview borrows the single stage while playback is stopped or paused.
-// Run one silent cycle per edit, without creating a second audio or session clock.
+// Opening setup and editing sliders stay silent. Only an explicit opt-in or
+// replay can audition sound, and a late download cannot outlive that preview.
 let previewFrame;
+let audition;
+
+function stopPreviewSound(immediate = false) {
+  if (!audition) return;
+  audition = undefined;
+  practiceAudio.stop(immediate);
+}
+
+async function previewSound(practice, settings, timing, origin) {
+  const attempt = audition = {};
+  try {
+    const track = await ambience.prepare(practiceAudio, practice, settings);
+    if (audition !== attempt || document.hidden || !dialog.open) return;
+    const elapsed = (performance.now() - origin) / 1000;
+    const remaining = timing.cycleMs / 1000 - elapsed;
+    if (remaining < .2) return;
+    practiceAudio.setMuted(false);
+    practiceAudio.setVolume(formControls.volume.valueAsNumber / 100);
+    const start = practiceAudio.now;
+    ambience.start(practiceAudio, track, practice.shape, elapsed, remaining);
+    for (const phase of timing.phases) {
+      const delta = phase.start / 1000 - elapsed;
+      if (delta + phase.duration / 1000 <= 0) continue;
+      ambience.phase(practiceAudio, practice, phase, start + Math.max(0, delta),
+        Math.max(0, -delta), settings.cues);
+    }
+  } catch {
+    // The session has its own retry control if audio remains unavailable.
+    if (audition === attempt) stopPreviewSound();
+  }
+}
 const previewToggle = document.getElementById('preview-toggle');
 
 function setPreviewPlaying(playing) {
@@ -14,17 +46,22 @@ function setPreviewPlaying(playing) {
 previewToggle.addEventListener('click', () => {
   if (previewToggle.dataset.playing === 'true') {
     cancelAnimationFrame(previewFrame);
+    stopPreviewSound();
     setPreviewPlaying(false);
   } else {
-    previewRhythm(practices[selected], readSettings());
+    previewRhythm(practices[selected], readSettings(), true);
   }
 });
 
-function previewRhythm(practice, settings) {
+function previewRhythm(practice, settings, listen = false) {
+  stopPreviewSound();
   cancelAnimationFrame(previewFrame);
   const timing = createTimeline(practice, settings);
   const origin = performance.now();
   setPreviewPlaying(!reducedMotion.matches);
+  if (listen && settings.sound && !settings.muted && !reducedMotion.matches) {
+    previewSound(practice, settings, timing, origin);
+  }
   function paint(now) {
     const done = now - origin >= timing.cycleMs;
     // Keep the bee on its flower and the lake at the end of the exhale.
@@ -37,12 +74,16 @@ function previewRhythm(practice, settings) {
     writeText(message, done ? 'Preview complete' : phase.label);
     if (!reducedMotion.matches && !done) {
       previewFrame = requestAnimationFrame(paint);
-    } else setPreviewPlaying(false);
+    } else {
+      stopPreviewSound();
+      setPreviewPlaying(false);
+    }
   }
   paint(origin);
 }
 
 function restoreStage() {
+  stopPreviewSound();
   cancelAnimationFrame(previewFrame);
   if (stage.parentElement === sessionView) return;
   sessionView.insertBefore(stage, stopButton.parentElement);
@@ -57,6 +98,7 @@ function readSettings() {
     holdOut: formControls.holdOut.valueAsNumber,
     linked: formControls.linked.checked,
     sound: !formControls.sound.disabled && formControls.sound.checked,
+    cues: formControls.cues.checked,
     spoken: formControls.spoken.checked,
     minutes: Number(formControls.minutes.value),
     keepAwake: formControls.keepAwake.checked,
@@ -69,7 +111,16 @@ function updateSetupControls(event) {
   const practice = practices[selected];
   const { shape, defaults } = practice;
   const { linked, rhythm, inhale, exhale } = formControls;
+  get('cue-option').hidden = !practice.cueLabel || !formControls.sound.checked;
   get('setup-volume').hidden = !formControls.sound.checked && !formControls.spoken.checked;
+  if (event?.target === formControls.sound || event?.target === formControls.cues) {
+    if (!formControls.sound.checked) stopPreviewSound();
+    else previewRhythm(practice, readSettings(), true);
+    return;
+  }
+  if (audition && event?.target === formControls.volume) {
+    practiceAudio.setVolume(formControls.volume.valueAsNumber / 100);
+  }
   if (event && !event.target.closest('.timings')) return;
 
   rhythm.max = shape === 'box' ? 15 : 30;
@@ -103,6 +154,8 @@ function fillSetup(practice, settings) {
   const { sound, spoken, keepAwake, minutes, volume, inhale, exhale, linked } = formControls;
   sound.disabled = !practice.soundLabel || !practiceAudio.supported;
   sound.checked = !sound.disabled && settings.sound;
+  formControls.cues.checked = settings.cues;
+  writeText(get('cue-label'), practice.cueLabel ?? '');
   spoken.checked = Boolean(speech && settings.spoken);
   keepAwake.checked = settings.keepAwake;
   minutes.value = String(settings.minutes);

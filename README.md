@@ -28,14 +28,24 @@ Copy a timing link from settings to share the pattern, for example `#box?in=4&ex
 
 ## Breathing audio
 
-Five practices offer optional sounds. Belly Breathing supports spoken cues only. Volume starts at 20 percent, with a volume slider and mute button during playback. Leaving the tab pauses sound-enabled sessions so playback resumes when you select **Resume**. Spoken cues use the browser's speech voice and prefer a local English voice when available.
+All six soundscapes start off. Checking the practice's sound option plays a single cycle at 20% volume by default. Replaying the preview includes sound when enabled. Opening settings and editing timing stay silent. With reduced motion, sound begins when the session starts. Volume and mute remain available during practice. Leaving the tab pauses sound-enabled sessions.
 
-- **Circle and Box chimes** use distinct pitches for inhale, hold, and exhale. **Alternate Nostril** adds stereo panning and changes pitch for left and right so the sides also sound distinct in mono.
-- **Bee hum** uses sine waves at 130, 260, 390, and 520 Hz, with relative gains of 0.80, 0.22, 0.06, and 0.015. The phase envelope has a peak multiplier of 0.22.
-- **Long Exhale** offers optional synthesized water sounds, off by default. A single cached buffer combines filtered noise with small overlapping swells. The low-pass filter moves from 320 to 900 Hz on inhale and from 900 to 260 Hz on exhale. The lake preset follows the water level with a peak gain of 0.62.
-- The retired kitten cue in the artwork archive comes from [cat meow II by tuberatanka](https://freesound.org/people/tuberatanka/sounds/110010/), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+**More settings** lets you turn off the chimes or guide hum and keep the ambience. Spoken cues work independently. The browser uses a local English voice when available. The background dips briefly under each spoken cue and recovers even if the speech service stalls.
 
-[practice-audio.js](docs/practice-audio.js) exposes `unlock`, `playPhase`, `setVolume`, `setMuted`, `stop`, and `dispose`. Set the options in `humHarmonics`, `tideCutoffs`, and `buildBreathEnvelope` to tune character independently of duration. `playPhase` accepts a sound, duration, audio-clock start time, optional phase offset, and envelope preset. A per-voice gate fades stops separately from the 256-point phase envelope. [Web Audio scheduling and automation](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Advanced_techniques)
+| Practice | What to listen for |
+| --- | --- |
+| Circle | A soft bowl tone swells with the orb. Rounded chimes mark each turn. |
+| Box | Wind in the pines settles during both holds. A shorter wood tone marks each corner. |
+| Humming Bee | Meadow air and distant birds recede under the exhale. The optional 130 Hz hum softens as you continue. |
+| Long Exhale | A continuous shoreline fills the space between waves. The filtered wash rises with the water, then recedes over the full exhale. |
+| Alternate Nostril | A low sustained tone sits under two gently panned chimes. Different pitches keep the sides distinguishable in mono. |
+| Belly | The purr grows as the quilt settles, softens during a yawn, stretch or turn and continues during kneading. |
+
+The [soundscape player](docs/soundscapes.js) crossfades the ends of each decoded stereo track over 1.2 seconds. One loop spans many breaths. Gain follows the actual phase so adjusting the timing does not shift pitch or restart a recording at every breath. [The Web Audio engine](docs/practice-audio.js) mixes the live cues and water with the track, fades interruptions and releases unused nodes.
+
+The purr comes from [Purring cat.oga by Mysid](https://commons.wikimedia.org/wiki/File:Purring_cat.oga), released into the public domain. It was trimmed, filtered, levelled and crossfaded. The air, leaves, distant birds, water and sustained tones are original synthesis. The old [CC0 meow by tuberatanka](https://freesound.org/people/tuberatanka/sounds/110010/) remains in the artwork archive only.
+
+The MP3 files are ready for GitHub Pages. To regenerate them locally with NumPy, SciPy and FFmpeg installed, run `python3 scripts/soundscapes.py /path/to/Purring_cat.oga` using the [original recording](https://upload.wikimedia.org/wikipedia/commons/d/db/Purring_cat.oga), then run `node scripts/version.cjs`.
 
 [practice.js](docs/practice.js) schedules sound 125 ms ahead with a 25 ms polling interval and uses the audio clock to render opted-in sessions. Silent sessions use the browser's performance clock. Timing edits during a session take effect at the start of the next cycle. [audio-lab.js](docs/audio-lab.js) powers the internal [Audio Lab](http://localhost:4173/#audio-lab), where you can audition all three presets from 2 to 30 seconds and A/B the baseline against softer fade edges.
 
@@ -74,4 +84,4 @@ Add a card to `docs/index.html` and a matching entry in the `practices` catalog 
 
 Pages serves the `docs/` folder on `main`. GitHub publishes new commits to that branch. To deploy a separate copy, go to **Settings → Pages**, select **Deploy from a branch**, and choose the branch and `/docs` folder.
 
-On HTTPS or localhost, the service worker downloads the site, illustrations, fonts, and practice sounds for offline playback after a successful visit. Spoken cues depend on the browser's installed voice. After editing the site, run `node scripts/version.cjs` to regenerate script and stylesheet URLs, the offline file list and the cache revision. Commit the generated changes to `docs/index.html` and `docs/sw.js`. The test suite checks that these are current. The GitHub Actions test workflow runs independently of the existing Pages deployment.
+On HTTPS or localhost, the service worker downloads the site, illustrations and fonts after a successful visit. Each optional soundscape and the kitten video are cached on first use. Without a cached recording, enabled synthesized cues and waves can still play offline. Spoken cues depend on the browser's installed voice. After editing the site, run `node scripts/version.cjs` to regenerate script and stylesheet URLs, the offline file list and the cache revision. Commit the generated changes to `docs/index.html` and `docs/sw.js`. The test suite checks that these are current. The GitHub Actions test workflow runs independently of the existing Pages deployment.

@@ -190,3 +190,29 @@ test('validation, silence, continuation, volume, and stop release the graph', as
   await audio.dispose();
   assert.equal(context.state, 'closed');
 });
+
+test('spoken cues briefly lower the mix without changing the volume preference', async () => {
+  const { BreathingAudioEngine } = loadEngine();
+  const audio = new BreathingAudioEngine();
+  await audio.unlock();
+  audio.setVolume(.42);
+  audio.duckSpeech();
+  assert.equal(audio.volume, .42);
+  assert.deepEqual(audio.focus.gain.events, [['target', .36, 10, .025], ['target', 1, 10.84, .23]]);
+  audio.stop();
+  assert.deepEqual(audio.focus.gain.events.at(-1), ['target', 1, 10, .12]);
+});
+
+test('production chimes have distinct decays and stay inside short phases', async () => {
+  const { BreathingAudioEngine } = loadEngine();
+  const audio = new BreathingAudioEngine();
+  await audio.unlock();
+  for (const [preset, length] of [['circle', 1.65], ['box', .79], ['nostril', 1.12]]) {
+    for (const duration of [1, 5]) {
+      const { end } = audio.playPhase({ sound: 'chime-in', duration, preset });
+      assert.equal(end, 10 + Math.min(duration, length));
+    }
+  }
+  audio.stop(true);
+  assert.equal(audio.voices.size, 0);
+});

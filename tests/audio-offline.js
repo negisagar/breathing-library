@@ -16,9 +16,9 @@ function seeded() {
   };
 }
 
-function makeAudio(seconds) {
+function makeAudio(seconds, channels = 1) {
   class TestContext extends OfflineAudioContext {
-    constructor() { super(1, Math.ceil(seconds * sampleRate), sampleRate); }
+    constructor() { super(channels, Math.ceil(seconds * sampleRate), sampleRate); }
     get state() { return super.state === 'suspended' ? 'running' : super.state; }
   }
   return new BreathingAudioEngine(TestContext, seeded());
@@ -100,6 +100,38 @@ async function run() {
       'Water should soften at the end of the exhale');
   }
 
+  // Render past every loop seam, including both stereo channels, the
+  // source fade-out and a return from a spoken cue.
+  for (const practice of Object.values(practices)) {
+    const timing = createTimeline(practice, practice.defaults);
+    const cycle = timing.cycleMs / 1000;
+    const duration = cycle * Math.ceil(42 / cycle);
+    const engine = makeAudio(duration + .1, 2);
+    engine.setVolume(1);
+    const scene = new Soundscape();
+    const track = await scene.prepare(engine, practice, { cues: true });
+    check(track, practice.shape + ' failed to decode');
+    scene.start(engine, track, practice.shape, 0, duration);
+    for (let at = 0; at < duration; at += cycle) {
+      for (const phase of timing.phases) {
+        scene.phase(engine, practice, phase, at + phase.start / 1000, 0, true);
+      }
+    }
+    engine.duckSpeech();
+    const result = await engine.context.startRendering();
+    for (let channel = 0; channel < 2; channel++) {
+      const samples = result.getChannelData(channel);
+      const max = peak(samples);
+      check(max > .02 && max < .65, practice.shape + ' out of peak range');
+      largestPeak = Math.max(largestPeak, max);
+      const seam = Math.round((track.end - track.begin) * sampleRate);
+      check(peak(samples, seam - 160, seam + 160) > .001, practice.shape + ' has a silent seam');
+      check(peak(samples, Math.round((duration + .02) * sampleRate)) < .001, practice.shape + ' did not fade out');
+    }
+    await new Promise(resolve => setTimeout(resolve, 0));
+    check(engine.voices.size === 0, practice.shape + ' left a voice connected');
+  }
+
   const runLength = 30;
   const audio = makeAudio(runLength + 2 * pad);
   await audio.unlock('rise');
@@ -109,7 +141,7 @@ async function run() {
   await audio.context.startRendering();
   await new Promise(resolve => setTimeout(resolve, 0));
   check(audio.voices.size === 0, 'Voices did not clean themselves up');
-  report.textContent = 'PASS\n18 rendered phases, 4 full-volume lake cycles, hum pitch 130 Hz, maximum peak ' +
+  report.textContent = 'PASS\n18 rendered phases, 4 full-volume lake cycles, 6 stereo soundscapes, hum pitch 130 Hz, maximum peak ' +
     (20 * Math.log10(largestPeak)).toFixed(1) + ' dBFS.\n100 consecutive voices released.';
 }
 

@@ -21,9 +21,10 @@
   <link rel="stylesheet" href="./styles.css?v=167a367f8568">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
   <link rel="stylesheet" href="./practice-scenes.css?v=fdb0d5b9f4b1">
-  <script src="./catalog.js?v=782c2bf3ac7e" defer></script>
+  <script src="./catalog.js?v=62910f3f2b8a" defer></script>
   <script src="./timeline.js?v=67aa5b6120cf" defer></script>
-  <script src="./practice-audio.js?v=3a886769297f" defer></script>
+  <script src="./soundscapes.js?v=ba8a147f4a34" defer></script>
+  <script src="./practice-audio.js?v=4f843a1180e3" defer></script>
   <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
   <script src="./scenes/circle.js?v=5721ac875e33" defer></script>
   <script src="./scenes/box-path.js?v=ec59cc2f9919" defer></script>
@@ -35,11 +36,11 @@
   <script src="./scenes/lake.js?v=dc7aa39eff7c" defer></script>
   <script src="./scenes/tide.js?v=66dec7fa94b8" defer></script>
   <script src="./scenes/nostril.js?v=23e145a29a7b" defer></script>
-  <script src="./scenes/kitten.js?v=d19568c90640" defer></script>
-  <script src="./scenes/belly.js?v=ef85a51f9eeb" defer></script>
-  <script src="./practice-settings.js?v=321752e6ca2c" defer></script>
-  <script src="./setup.js?v=c6ebd55d518d" defer></script>
-  <script src="./practice.js?v=d82b7a35ed87" defer></script>
+  <script src="./scenes/kitten.js?v=c30269f881b5" defer></script>
+  <script src="./scenes/belly.js?v=c56b0d47916b" defer></script>
+  <script src="./practice-settings.js?v=3f9ac97cd8ef" defer></script>
+  <script src="./setup.js?v=c67df34d05a2" defer></script>
+  <script src="./practice.js?v=df7f9f1138c2" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -433,6 +434,7 @@
       </label>
       <details class="more-settings" id="more-settings">
         <summary>More settings</summary>
+        <label class="check" id="cue-option" hidden><input name="cues" type="checkbox"> <span id="cue-label"></span></label>
         <label class="check" id="spoken-option"><input name="spoken" type="checkbox"> Spoken breathing cues</label>
         <label class="check" id="wake-option"><input name="keepAwake" type="checkbox"> Keep screen awake</label>
         <div class="settings-tools">

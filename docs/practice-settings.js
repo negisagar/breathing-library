@@ -51,6 +51,7 @@ function normalizedSettings(practice, value = {}) {
     ...settings,
     minutes: sessionLengths.includes(source.minutes) ? source.minutes : 0,
     sound: Boolean(practice.soundLabel && source.sound === true),
+    cues: source.cues !== false,
     spoken: source.spoken === true,
     keepAwake: source.keepAwake === true,
     linked: canLink(practice.shape) && source.linked !== false &&

@@ -50,7 +50,7 @@ const drawBelly = (() => {
     const still = reducedMotion.matches;
     const level = still ? 0 : fullness;
     if (!still) player ??= createKittenPlayer(canvas);
-    player?.(still ? null : kittenAction(elapsed, seed, previewDuration));
+    const action = player?.(still ? null : kittenAction(elapsed, seed, previewDuration));
     if (level !== last.level) {
       // The rib cage opens behind the tucked tail. The chin and paws stay put.
       flank.setAttribute('transform', `rotate(${(2.6 * level).toFixed(3)} 890 515)`);
@@ -64,5 +64,6 @@ const drawBelly = (() => {
     if (pose.far !== last.far) far.setAttribute('transform', `rotate(${pose.far} 1522 344)`);
     if (pose.paw !== last.paw) paw.setAttribute('transform', `rotate(${pose.paw} 1370 718)`);
     last = { ...pose, level, elapsed };
+    return action;
   };
 })();

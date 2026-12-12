@@ -15,6 +15,7 @@ const shareLink = get('share-link');
 const themeToggle = get('theme-toggle');
 const speech = typeof SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null;
 const practiceAudio = new BreathingAudioEngine();
+const ambience = new Soundscape();
 const audioLabPanel = get('audio-lab');
 const audioLab = createAudioLab(audioLabPanel, practiceAudio);
 const muteButton = get('mute-session');
@@ -74,17 +75,8 @@ function scheduleAudio(current) {
   let cursor = Math.max(0, elapsed, current.audioCursor);
   while (cursor <= horizon && cursor < finish) {
     const { phase, start, end } = phaseAt(current, cursor);
-    const sound = current.practice.sounds[phase.key];
-    if (sound) {
-      practiceAudio.playPhase({
-        sound,
-        duration: phase.duration / 1000,
-        startAt: current.audioOrigin + cursor / 1000,
-        offset: (cursor - start) / 1000,
-        preset: current.practice.soundPreset,
-        side: phase.side
-      });
-    }
+    ambience.phase(practiceAudio, current.practice, phase,
+      current.audioOrigin + cursor / 1000, (cursor - start) / 1000, current.settings.cues);
     cursor = end;
     current.audioCursor = end;
   }
@@ -95,13 +87,15 @@ async function startSessionAudio(current) {
   const generation = ++audioGeneration;
   retryAudio.hidden = true;
   try {
-    await practiceAudio.unlock(Object.values(current.practice.sounds)[0]);
+    const track = await ambience.prepare(practiceAudio, current.practice, current.settings);
     if (generation !== audioGeneration || session !== current || current.status !== 'running' || document.hidden) return;
     const elapsed = elapsedAt(current);
     current.audioOrigin = practiceAudio.now - elapsed / 1000;
     current.audioCursor = elapsed;
     practiceAudio.setVolume(current.settings.volume);
     practiceAudio.setMuted(current.muted);
+    ambience.start(practiceAudio, track, current.practice.shape, (elapsed + countdownMs) / 1000,
+      (completionAt(current) - elapsed) / 1000);
     scheduleAudio(current);
     audioTimer = setInterval(() => {
       if (generation === audioGeneration && practiceAudio.running) scheduleAudio(current);
@@ -130,9 +124,10 @@ function speakPhase(current, phase, start) {
   const localVoice = speech.getVoices().find(voice => voice.localService && voice.lang.startsWith('en'));
   utterance.lang = localVoice?.lang ?? 'en';
   if (localVoice) utterance.voice = localVoice;
-  utterance.rate = 1.08;
+  utterance.rate = phase.duration < 1600 ? 1.08 : .94;
   utterance.volume = current.settings.volume;
   speech.cancel();
+  if (current.settings.sound) practiceAudio.duckSpeech();
   speech.speak(utterance);
 }
 
@@ -227,7 +222,8 @@ function renderScene(shape, phase, part, cycle, elapsed, status, previewDuration
     }
   }
   const fullness = breathFullness(phase.key, part);
-  renderers[shape]({ phase, part, fullness, cycle, elapsed, status, previewDuration });
+  const action = renderers[shape]({ phase, part, fullness, cycle, elapsed, status, previewDuration });
+  if (shape === 'belly' && status === 'running') ambience.kitten(action, practiceAudio.now);
 }
 
 function updateScreen() {
@@ -447,11 +443,13 @@ get('session-settings').addEventListener('click', () => {
 
 practiceAudio.onInterrupted = () => {
   if (!audioLabPanel.hidden) audioLab.stop(true);
+  stopPreviewSound(true);
   if (session?.audioOrigin !== undefined && session.status === 'running') pause(true);
 };
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    stopPreviewSound(true);
     if (!audioLabPanel.hidden) audioLab.stop(true);
     if (session?.status === 'running' && (session.settings.sound || session.settings.spoken)) pause(true);
   }
