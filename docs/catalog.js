@@ -31,9 +31,10 @@ const practices = {
   'long-exhale': {
     title: 'Long Exhale',
     shape: 'tide',
-    guide: 'Breathe in as the water rises. Let your breath out slowly as it recedes.',
+    guide: 'Breathe in as the water rises. Breathe out slowly as it recedes, letting the ripples settle at your own pace.',
     defaults: { inhale: 3, exhale: 5 },
-    soundLabel: 'Tide sound',
+    soundLabel: 'Gentle water sounds',
+    soundPreset: 'lake',
     sounds: { inhale: 'rise', exhale: 'fall' },
     phases: [['inhale', 'Inhale'], ['exhale', 'Exhale slowly']]
   },

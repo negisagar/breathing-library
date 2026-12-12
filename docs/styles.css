@@ -200,7 +200,7 @@ button { cursor: pointer; }
 .art-circle { --vignette: url("./assets/card-circle.webp"); }
 .art-box { --vignette: url("./assets/card-box.webp"); }
 .art-hum { --vignette: url("./assets/bee-meadow-preview.webp"); }
-.art-exhale { --vignette: url("./assets/card-tide.webp"); }
+.art-exhale { --vignette: url("./assets/lake-preview.webp"); }
 .art-alternate { --vignette: url("./assets/card-nostril.webp"); }
 .card-art:not(.art-belly) {
   background: linear-gradient(var(--art-veil), var(--art-veil)), var(--vignette) center / cover, var(--tile);
@@ -283,28 +283,7 @@ button { cursor: pointer; }
   79%, 96% { rotate: 270deg; }
   100% { rotate: 360deg; }
 }
-.card-moon {
-  position: absolute;
-  top: 20%;
-  right: 25%;
-  width: 35px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #e4ebd5;
-  box-shadow: 0 0 28px #e4ebd555;
-}
-.card-water {
-  position: absolute;
-  inset: 54% -16% -37%;
-  border-radius: 52% 40% 0 0 / 30% 36% 0 0;
-  border-top: 1px solid #d8f7efb3;
-  rotate: -7deg;
-  background: repeating-linear-gradient(172deg, transparent 0 12px, #cbecf219 13px 14px, transparent 15px 24px),
-    linear-gradient(155deg, #89bac3, #315d71 60%, #24485c);
-  box-shadow: 0 -8px 24px #b6e9e52f;
-}
-.practice-card:is(:hover, :focus-visible) .card-water { animation: preview-tide 3.3s ease-in-out 1; }
-@keyframes preview-tide { 50% { transform: translateY(-9px) rotate(3deg); } }
+.card-art.art-exhale { background-position: 50% 27%; }
 .art-alternate { grid-template-columns: repeat(2, auto); justify-content: center; gap: .85rem; }
 .card-nostril {
   display: grid;

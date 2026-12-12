@@ -19,34 +19,20 @@
 .stage[data-shape="nostril"][data-nostril-side="right"] { border-color: #987356; }
 
 .tide-scene {
+  container-type: size;
   isolation: isolate;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, #1628342e, #16283414 48%, #10202b40),
-    url("./assets/tide-lake.webp") center / cover;
+  background: #112940;
 }
-.tide-moon, .tide-horizon { display: none; }
-.tide-water {
-  position: absolute;
-  inset: 35% -13% -35%;
-  translate: 0 calc(35% - var(--breath-level, 0) * 35%);
-  border-radius: 50% 54% 0 0 / 18% 24% 0 0;
-  transform: rotate(-5deg);
-  border-top: 2px solid #bde8e8;
-  background:
-    radial-gradient(ellipse at 42% 0%, #9ed7d863, transparent 50%),
-    repeating-linear-gradient(166deg, transparent 0 25px, #9acfdf13 26px 27px, transparent 30px 48px),
-    linear-gradient(165deg, #497f8bd4, #386d7de3 48%, #28536af2);
-  box-shadow: 0 -8px 28px #d0e9dd32, inset 0 10px 26px #a5dedd45;
-}
-.tide-water::after {
+.tide-scene::before {
   content: "";
   position: absolute;
-  inset: 15% -3% -20%;
-  border-radius: 45% 62% 0 0 / 22% 22% 0 0;
-  border-top: 1px solid #d2eef065;
-  background: linear-gradient(169deg, #94c6d02b, #21516d38);
+  inset: 0;
+  background:
+    linear-gradient(#0d1b3878, #1d28432b 48%, #0b223558),
+    url("./assets/alpine-lake.webp") 48% center / max(100%, 177.7cqh) 100% no-repeat;
 }
+#moonlit-lake { position: absolute; width: 100%; height: 100%; }
 
 .nostril-scene {
   --nostril-ink: #d8e9f4;
@@ -282,7 +268,4 @@
 @media (max-width: 540px) {
   .nostril-scene { padding-inline: .55rem; }
   .nose-side { font-size: .9rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tide-water { translate: 0 17%; }
 }

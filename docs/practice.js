@@ -81,6 +81,7 @@ function scheduleAudio(current) {
         duration: phase.duration / 1000,
         startAt: current.audioOrigin + cursor / 1000,
         offset: (cursor - start) / 1000,
+        preset: current.practice.soundPreset,
         side: phase.side
       });
     }
@@ -219,7 +220,7 @@ function renderScene(shape, phase, part, cycle, elapsed, status) {
   if (stage.dataset.status !== status) stage.dataset.status = status;
   if (stage.dataset.phase !== phaseKey) {
     stage.dataset.phase = phaseKey;
-    if ((shape === 'box' || shape === 'circle') && !reducedMotion.matches &&
+    if ((shape === 'box' || shape === 'circle' || shape === 'tide') && !reducedMotion.matches &&
         status === 'running' && elapsed >= 0) {
       // Keep the new cue legible from the first frame, even at one second per edge.
       message.animate([{ opacity: .68 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });

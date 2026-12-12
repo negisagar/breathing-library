@@ -27,8 +27,8 @@ function previewRhythm(practice, settings) {
   setPreviewPlaying(!reducedMotion.matches);
   function paint(now) {
     const done = now - origin >= timing.cycleMs;
-    // Keep the bee on its destination flower when the one-cycle preview ends.
-    const end = practice.shape === 'bee' ? timing.cycleMs : 0;
+    // Keep the bee on its flower and the lake at the end of the exhale.
+    const end = practice.shape === 'bee' || practice.shape === 'tide' ? timing.cycleMs : 0;
     const elapsed = done ? end : Math.max(0, now - origin);
     const { phase, start, cycle } = phaseAt({ timing }, elapsed);
     const part = (elapsed - start) / phase.duration;

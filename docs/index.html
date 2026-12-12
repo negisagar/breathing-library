@@ -18,12 +18,12 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=c6958548e355">
+  <link rel="stylesheet" href="./styles.css?v=93dd9a0318a6">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
-  <link rel="stylesheet" href="./practice-scenes.css?v=8de0e68f1628">
-  <script src="./catalog.js?v=b74bba039441" defer></script>
+  <link rel="stylesheet" href="./practice-scenes.css?v=cdd082aa30b5">
+  <script src="./catalog.js?v=9ddee1fae185" defer></script>
   <script src="./timeline.js?v=67aa5b6120cf" defer></script>
-  <script src="./practice-audio.js?v=832baa4763b2" defer></script>
+  <script src="./practice-audio.js?v=3a886769297f" defer></script>
   <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
   <script src="./scenes/circle.js?v=5721ac875e33" defer></script>
   <script src="./scenes/box-path.js?v=ec59cc2f9919" defer></script>
@@ -32,12 +32,13 @@
   <script src="./scenes/box.js?v=a5421a67bcce" defer></script>
   <script src="./scenes/bee-flight.js?v=f33eab8a6100" defer></script>
   <script src="./scenes/bee.js?v=e4763774c7e0" defer></script>
-  <script src="./scenes/tide.js?v=f43cbec1a421" defer></script>
+  <script src="./scenes/lake.js?v=dc7aa39eff7c" defer></script>
+  <script src="./scenes/tide.js?v=66dec7fa94b8" defer></script>
   <script src="./scenes/nostril.js?v=547e1fe1f5c2" defer></script>
   <script src="./scenes/belly.js?v=56bf2957b215" defer></script>
   <script src="./practice-settings.js?v=321752e6ca2c" defer></script>
-  <script src="./setup.js?v=de2deb9bfd98" defer></script>
-  <script src="./practice.js?v=7c9a3bb61c6e" defer></script>
+  <script src="./setup.js?v=24aea2f69c21" defer></script>
+  <script src="./practice.js?v=5f4298cb727e" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -94,9 +95,7 @@
           </div>
         </a>
         <a class="practice-card blue" href="#long-exhale">
-          <div class="card-art art-exhale" aria-hidden="true">
-            <span class="card-moon"></span><span class="card-water"></span>
-          </div>
+          <div class="card-art art-exhale" aria-hidden="true"></div>
           <div class="card-copy">
             <h3>Long Exhale</h3>
             <p>Let the tide guide a longer out-breath.</p>
@@ -232,9 +231,7 @@
         </canvas>
       </div>
       <div class="practice-scene tide-scene" aria-hidden="true">
-        <div class="tide-moon"></div>
-        <div class="tide-horizon"></div>
-        <div class="tide-water"></div>
+        <canvas id="moonlit-lake"></canvas>
       </div>
       <div class="practice-scene nostril-scene" aria-hidden="true">
         <div class="nose-side nose-left">

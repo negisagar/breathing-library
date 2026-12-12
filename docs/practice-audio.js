@@ -9,9 +9,17 @@ function buildBreathEnvelope(sound, duration, offset = 0, preset = 'baseline') {
   for (let i = 0; i < curve.length; i++) {
     const x = Math.min(1, (offset + (duration - offset) * i / (curve.length - 1)) / duration);
     let edge = Math.max(0, Math.min(1, x * 14, (1 - x) * 14));
-    if (preset === 'softened') edge *= edge * (3 - 2 * edge);
+    // Keep the transition at high water short, even on very long breaths.
+    if (preset === 'lake') {
+      const ramp = Math.min(1, x * duration / .14, (1 - x) * duration / .14);
+      edge = ramp * ramp * (3 - 2 * ramp);
+    } else if (preset === 'softened') edge *= edge * (3 - 2 * edge);
     let amplitude;
-    if (sound === 'rise') amplitude = (.15 + .85 * Math.sin(x * Math.PI / 2) ** 1.4) * .85;
+    if (preset === 'lake') {
+      const fullness = .5 - .5 * Math.cos(x * Math.PI);
+      const water = sound === 'rise' ? fullness : 1 - fullness;
+      amplitude = .045 + .575 * water;
+    } else if (sound === 'rise') amplitude = (.15 + .85 * Math.sin(x * Math.PI / 2) ** 1.4) * .85;
     else if (sound === 'fall') amplitude = (.12 + .88 * Math.cos(x * Math.PI / 2) ** 1.4) * .85;
     else amplitude = (.85 + .15 * Math.sin(Math.PI * x)) * .22;
     curve[i] = edge * amplitude;
@@ -61,16 +69,36 @@ class BreathingAudioEngine {
     const length = Math.ceil(sampleRate * 30);
     const buffer = this.context.createBuffer(1, length, sampleRate);
     const samples = buffer.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < length; i++) {
-      last = (last + .026 * (this.random() * 2 - 1)) / 1.026;
-      samples[i] = last * 5;
+    // A low wash with irregular, overlapping little laps. Synthesize once,
+    // leaving the audio thread free of per-ripple oscillators and timers.
+    const swells = new Float32Array(3000); // 100 control points per second
+    for (let i = 0; i < 98; i++) {
+      const start = Math.floor(this.random() * swells.length);
+      const span = Math.ceil(25 + 94 * this.random());
+      const gain = .12 + this.random() * .49;
+      for (let j = 0; j < span; j++) {
+        const t = j / span;
+        swells[(start + j) % swells.length] += gain * 6.75 * t * (1 - t) ** 2;
+      }
     }
-    const blend = Math.min(length - 1, Math.ceil(sampleRate * .1));
-    const delta = samples[0] - samples[length - 1];
+    let last = 0, rumble = 0;
+    const low = 1 - Math.exp(-2 * Math.PI * 230 / sampleRate);
+    const high = 1 - Math.exp(-2 * Math.PI * 85 / sampleRate);
+    const normalise = 1 / Math.sqrt(low);
+    for (let i = 0; i < length; i++) {
+      last += low * (this.random() * 2 - 1 - last);
+      rumble += high * (last - rumble);
+      const pos = i * swells.length / length;
+      const k = Math.floor(pos);
+      const swell = swells[k] + (pos - k) * (swells[(k + 1) % swells.length] - swells[k]);
+      const gain = .27 + .48 * swell / (1 + swell);
+      samples[i] = gain * Math.tanh((last - rumble) * normalise);
+    }
+    const blend = Math.min(length - 1, Math.ceil(sampleRate * .005));
     for (let i = 0; i < blend; i++) {
       const u = (i + 1) / blend;
-      samples[length - blend + i] += delta * u * u * (3 - 2 * u);
+      const k = length - blend + i;
+      samples[k] += (samples[0] - samples[k]) * u * u * (3 - 2 * u);
     }
     return buffer;
   }
