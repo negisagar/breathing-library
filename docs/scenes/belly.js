@@ -34,6 +34,8 @@ function kittenGesture(ms, seed) {
 
 const drawBelly = (() => {
   const crest = document.querySelector('.quilt-crest');
+  const fold = document.querySelector('.quilt-fold');
+  const canvas = document.querySelector('.sleeping-kitten canvas');
   const daylight = document.querySelector('.cottage-window');
   const flank = document.getElementById('kitten-flank');
   const near = document.getElementById('kitten-near');
@@ -41,15 +43,19 @@ const drawBelly = (() => {
   const paw = document.getElementById('kitten-paw');
   let seed = Math.random();
   let last = {};
+  let player;
 
-  return ({ elapsed, fullness }) => {
+  return ({ elapsed, fullness, previewDuration }) => {
     if (elapsed < 0 && last.elapsed >= 0) seed = Math.random();
     const still = reducedMotion.matches;
     const level = still ? 0 : fullness;
+    if (!still) player ??= createKittenPlayer(canvas);
+    player?.(still ? null : kittenAction(elapsed, seed, previewDuration));
     if (level !== last.level) {
       // The rib cage opens behind the tucked tail. The chin and paws stay put.
       flank.setAttribute('transform', `rotate(${(2.6 * level).toFixed(3)} 890 515)`);
       crest.style.translate = '0 ' + (-13 * level).toFixed(4) + '%';
+      fold.style.translate = '-50% ' + (-3 * level).toFixed(4) + '%';
       daylight.style.setProperty('--sunlight', (.12 + .64 * level).toFixed(3));
     }
 

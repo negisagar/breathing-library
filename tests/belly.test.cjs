@@ -17,7 +17,7 @@ function scene() {
     .map(file => readFileSync(path.join(__dirname, '../docs', file), 'utf8')).join('\n');
   const { practices, createTimeline, phaseAt, breathFullness, kittenGesture, drawBelly } =
     vm.runInNewContext(source + '\n({ practices, createTimeline, phaseAt, breathFullness, kittenGesture, drawBelly })',
-      { document, reducedMotion });
+      { document, reducedMotion, createKittenPlayer: () => null });
 
   function rhythm(inhale, exhale) {
     const timing = createTimeline(practices.belly, { inhale, exhale });
@@ -84,4 +84,48 @@ test('countdown and reduced motion keep all the scenery and kitten joints still'
   assert.notDeepEqual(at(3000), resting);
   for (let t = 0; t < 40000; t += 125) assert.deepEqual(at(t, true), resting);
   assert.notDeepEqual(at(3000), resting);
+});
+
+const { kittenAction, kittenClips } = vm.runInNewContext(
+  readFileSync(path.join(__dirname, '../docs/scenes/kitten.js'), 'utf8') + '\n({ kittenAction, kittenClips })');
+
+test('all four actions use consecutive frames and leave space to rest between clips', () => {
+  for (const seed of [0, .23, .78]) {
+    let end = 0;
+    for (let slot = 0; slot < 8; slot++) {
+      const clip = kittenClips[slot % 4];
+      const offset = slot * 20000;
+      const frames = new Set();
+      let first;
+      for (let t = offset; t < offset + 20000; t += 20) {
+        const action = kittenAction(t, seed);
+        if (!action) continue;
+        first ??= t;
+        end = t;
+        assert.equal(action.name, clip.name);
+        assert.ok(action.depth >= 0 && action.depth <= 1);
+        frames.add(action.frame);
+      }
+      assert.ok(first >= offset + 5000 && end < offset + 18000);
+      assert.deepEqual([...frames], Array.from({ length: clip.frames }, (_, i) => clip.start + i));
+    }
+  }
+});
+
+test('the yawn fits the preview and the countdown stays still', () => {
+  assert.equal(kittenAction(-1, .5), null);
+  assert.equal(kittenAction(0, .5), null);
+  assert.equal(kittenAction(2000, .5, 6000), null);
+  assert.equal(kittenAction(900, .5, 8000).frame, 0);
+  assert.equal(kittenAction(2000, .5, 8000).name, 'yawn');
+  assert.equal(kittenAction(6400, .5, 8000), null);
+  assert.equal(kittenAction(28500, .5, 60000), null);
+});
+
+test('motion selection varies by session and can be restored at the exact pause time', () => {
+  const before = kittenAction(8300, 0);
+  assert.equal(before.name, 'yawn');
+  assert.equal(kittenAction(8300, .25), null);
+  kittenAction(1800, 0, 8000);
+  assert.deepEqual(kittenAction(8300, 0), before);
 });

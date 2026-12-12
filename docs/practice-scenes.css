@@ -190,9 +190,9 @@
   top: 17.6%;
 }
 .quilt-fold {
-  bottom: -1%;
+  bottom: -4%;
   width: max(102%, 124cqh);
-  height: 70%;
+  height: 63%;
   filter: drop-shadow(0 -6px 9px #2f271e42);
 }
 .sleeping-kitten {
@@ -214,6 +214,20 @@
   background: radial-gradient(closest-side, #2d1a0dba 46%, transparent);
 }
 .sleeping-kitten svg { position: relative; z-index: 1; overflow: visible; }
+/* Register the original 704 x 352 kitten inside the padded video crop. */
+.sleeping-kitten canvas {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  width: 161.93%;
+  left: -30.965%;
+  top: -51.14%;
+  transform-origin: 50% 86%;
+}
+.sleeping-kitten[data-action] canvas { display: block; }
+.sleeping-kitten[data-action] svg { visibility: hidden; }
+.sleeping-kitten[data-action]::before { opacity: .55; }
+.sleeping-kitten[data-action]::after { opacity: 0; }
 @container (aspect-ratio < 4/5) {
   .cottage-window { background: url("./assets/cottage-portrait.webp") center / 100% 100%; }
   .cottage-window::after { --sun-x: 74%; }
@@ -224,5 +238,5 @@
     height: 60%;
     background: url("./assets/quilt-portrait.webp") center / 100% 100%;
   }
-  .quilt-fold { width: 173%; height: 55%; }
+  .quilt-fold { width: 173%; height: 48%; }
 }

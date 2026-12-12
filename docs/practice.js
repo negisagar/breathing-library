@@ -214,7 +214,7 @@ const renderers = {
   circle: drawCircle, box: drawBox, bee: drawBee, tide: drawTide, nostril: drawNostril, belly: drawBelly
 };
 
-function renderScene(shape, phase, part, cycle, elapsed, status) {
+function renderScene(shape, phase, part, cycle, elapsed, status, previewDuration = 0) {
   const phaseKey = elapsed < 0 ? 'countdown' : phase.key;
   if (stage.dataset.shape !== shape) stage.dataset.shape = shape;
   if (stage.dataset.status !== status) stage.dataset.status = status;
@@ -227,7 +227,7 @@ function renderScene(shape, phase, part, cycle, elapsed, status) {
     }
   }
   const fullness = breathFullness(phase.key, part);
-  renderers[shape]({ phase, part, fullness, cycle, elapsed, status });
+  renderers[shape]({ phase, part, fullness, cycle, elapsed, status, previewDuration });
 }
 
 function updateScreen() {
