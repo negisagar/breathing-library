@@ -45,12 +45,12 @@ const drawBelly = (() => {
   let last = {};
   let player;
 
-  return ({ elapsed, fullness, previewDuration }) => {
+  return ({ elapsed, fullness, previewDuration, butterflyAt }) => {
     if (elapsed < 0 && last.elapsed >= 0) seed = Math.random();
     const still = reducedMotion.matches;
     const level = still ? 0 : fullness;
     if (!still) player ??= createKittenPlayer(canvas);
-    const action = player?.(still ? null : kittenAction(elapsed, seed, previewDuration));
+    const action = player?.(still ? null : kittenAction(elapsed, seed, previewDuration, butterflyAt));
     if (level !== last.level) {
       // The rib cage opens behind the tucked tail. The chin and paws stay put.
       flank.setAttribute('transform', `rotate(${(2.6 * level).toFixed(3)} 890 515)`);

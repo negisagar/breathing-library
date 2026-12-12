@@ -121,3 +121,28 @@ test('Box wind moves the grass and pines on each breath and rests throughout bot
   for (const ms of [3000, 7900, 14500]) assert.deepEqual(at(ms, true), fixed);
   assert.equal(frames.length, count);
 });
+
+test('both waves move between the sides and flatten at the holds', () => {
+  for (const back of [true, false]) {
+    const wave = (x, level, t) => boxPath.wave(x, level, t, back);
+    assert.notEqual(wave(.4, .5, 1), wave(.4, .5, 2));
+    for (let i = 0; i <= 100; i++) {
+      const u = i / 100;
+      assert.equal(wave(0, u, i), 1 - u);
+      assert.equal(wave(1, u, i), 1 - u);
+      assert.equal(wave(u, 0, i), 1);
+      assert.equal(wave(u, 1, i), 0);
+      for (const level of [.01, .12, .55, .91, .99]) {
+        const y = wave(u, level, i);
+        assert.ok(y >= 0 && y <= 1);
+      }
+    }
+  }
+});
+
+test('Alternate Nostril starts with six seconds on each of the four phases', () => {
+  const { alternate } = practices;
+  const timing = createTimeline(alternate, alternate.defaults);
+  assert.equal(timing.cycleMs, 24000);
+  assert.ok(timing.phases.every(phase => phase.duration === 6000));
+});

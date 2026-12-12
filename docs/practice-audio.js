@@ -145,7 +145,7 @@ class BreathingAudioEngine {
     envelope.connect(gate);
     gate.connect(this.master);
     // Keep the lake wash and the guide hum behind the listener's own breath.
-    const level = preset === 'lake' ? .42 : preset === 'bee' ? .145 : 1;
+    const level = preset === 'lake' ? .42 : preset === 'bee' ? .225 : 1;
     gate.gain.value = level;
     if (elapsed > .002 && !chime) {
       gate.gain.setValueAtTime(0, start);

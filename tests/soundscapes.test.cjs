@@ -11,7 +11,8 @@ const { practices, normalizedSettings, createTimeline, ambienceLevel, joinAmbien
 
 test('only Circle and Alternate start with chimes, and all backgrounds start off', () => {
   for (const practice of Object.values(practices)) {
-    assert.ok(fs.statSync(path.join(__dirname, '../docs/assets', practice.soundFile + '.mp3')).size < 300000);
+    const limit = practice.shape === 'tide' ? 900000 : 300000;
+    assert.ok(fs.statSync(path.join(__dirname, '../docs/assets', practice.soundFile + '.mp3')).size < limit);
     const settings = normalizedSettings(practice);
     assert.equal(settings.ambient, false);
     assert.equal(settings.cues, ['circle', 'nostril'].includes(practice.shape));
@@ -108,6 +109,7 @@ test('kitten sounds start at the displayed frame and never loop or replay every 
   scene.kitten({ name: 'yawn', frame: 12 }, engine);
   scene.kitten({ name: 'yawn', frame: 13 }, engine);
   scene.kitten(undefined, engine);
+  scene.kitten({ name: 'butterfly', frame: 624 }, engine);
   scene.kitten({ name: 'knead', frame: 160 }, engine);
   scene.kitten(undefined, engine, true);
   scene.kitten(undefined, engine, true);

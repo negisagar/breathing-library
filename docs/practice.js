@@ -223,7 +223,9 @@ function renderScene(shape, phase, part, cycle, elapsed, status, previewDuration
     }
   }
   const fullness = breathFullness(phase.key, part);
-  const action = renderers[shape]({ phase, part, fullness, cycle, elapsed, status, previewDuration });
+  const action = renderers[shape]({
+    phase, part, fullness, cycle, elapsed, status, previewDuration, butterflyAt: session?.butterflyAt
+  });
   if (shape === 'belly' && status === 'running' && elapsed >= 0) {
     ambience.kitten(action, practiceAudio, reducedMotion.matches);
   }
@@ -242,6 +244,11 @@ function updateScreen() {
       session.pendingTiming = undefined;
     }
     const { phase, start, cycle } = phaseAt(session, elapsed);
+    if (shape === 'belly' && cycle >= 11) {
+      // Pin the visit to the eleventh breath even if the rhythm changes later.
+      const { origin, cycleMs, firstCycle } = session.timing;
+      session.butterflyAt ??= origin + (11 - firstCycle) * cycleMs;
+    }
     const part = Math.max(0, Math.min(1, (elapsed - start) / phase.duration));
     speakPhase(session, phase, start);
     renderScene(shape, phase, part, cycle, elapsed, status);

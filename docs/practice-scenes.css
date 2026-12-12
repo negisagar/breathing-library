@@ -203,6 +203,10 @@
   width: min(57cqw, 44cqh);
   aspect-ratio: 2;
 }
+/* Leave room above the kitten for the butterfly on short landscape phones. */
+@media (orientation: landscape) and (max-height: 510px) {
+  .session .sleeping-kitten { width: 40cqh; }
+}
 .sleeping-kitten::before, .sleeping-kitten::after {
   content: "";
   position: absolute;
@@ -222,10 +226,10 @@
   display: none;
   position: absolute;
   z-index: 1;
-  width: 161.93%;
-  left: -30.965%;
-  top: -51.14%;
-  transform-origin: 50% 86%;
+  width: 178.98%;
+  left: -39.49%;
+  top: -85.23%;
+  transform-origin: 50% 88.33%;
 }
 .sleeping-kitten[data-action] canvas { display: block; opacity: var(--action-mix); }
 .sleeping-kitten[data-action] svg {

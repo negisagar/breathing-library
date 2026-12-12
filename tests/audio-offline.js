@@ -105,7 +105,7 @@ async function run() {
   for (const practice of Object.values(practices)) {
     const timing = createTimeline(practice, practice.defaults);
     const cycle = timing.cycleMs / 1000;
-    const duration = cycle * Math.ceil(42 / cycle);
+    const duration = cycle * Math.ceil((practice.shape === 'tide' ? 92 : 42) / cycle);
     const engine = makeAudio(duration + .1, 2);
     engine.setVolume(1);
     const scene = new Soundscape();

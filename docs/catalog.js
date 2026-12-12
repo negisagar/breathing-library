@@ -38,7 +38,7 @@ const practices = {
   'long-exhale': {
     title: 'Long Exhale',
     shape: 'tide',
-    soundFile: 'lake-ontario',
+    soundFile: 'soft-lake',
     guide: 'Breathe in as the water rises. Breathe out slowly as it recedes, letting the ripples settle at your own pace.',
     defaults: { inhale: 3, exhale: 5 },
     soundLabel: 'Water lapping at the shore',
@@ -50,7 +50,7 @@ const practices = {
     shape: 'nostril',
     soundFile: 'harmonies',
     guide: 'Fold your right index and middle fingers. Close your right nostril with your thumb to start. Breathe through the lit side. Use your ring finger to close the left.',
-    defaults: { inhale: 4, exhale: 4 },
+    defaults: { inhale: 6, exhale: 6 },
     soundLabel: 'Soft harmonies',
     cueLabel: 'Left/right chimes',
     defaultCues: true,

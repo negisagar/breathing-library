@@ -52,14 +52,12 @@ test('the moon stays visible above the lake in portraits, landscapes and preview
   }
 });
 
-test('lake water recedes gently without restarting a synthesized wave at each phase', () => {
+test('the lake recording plays alone at a steady gain through both phases', () => {
+  assert.equal(practice.soundFile, 'soft-lake');
   assert.deepEqual(Object.keys(practice.sounds), []);
-  const at = (key, x) => ambienceLevel(practice.shape, key, x);
-  assert.equal(at('inhale', 1), at('exhale', 0));
-  assert.equal(at('exhale', 1), at('inhale', 0));
-  assert.ok(at('inhale', 0) > 0 && at('inhale', 1) < .05);
-  for (let i = 0; i < 100; i++) {
-    assert.ok(at('inhale', i / 100) < at('inhale', (i + 1) / 100));
-    assert.ok(at('exhale', i / 100) > at('exhale', (i + 1) / 100));
+  const gain = ambienceLevel(practice.shape, 'inhale', 0);
+  assert.ok(gain > 0);
+  for (const key of ['inhale', 'exhale']) {
+    for (let i = 0; i <= 100; i++) assert.equal(ambienceLevel(practice.shape, key, i / 100), gain);
   }
 });

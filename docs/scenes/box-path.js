@@ -28,6 +28,18 @@ const boxPath = (() => {
     return Math.max(0, Math.min(1, (side - inset - y) / (side - 2 * inset)));
   }
 
+  // Pin both ends of the surface to the guide. Flatten the ripples as
+  // the firefly reaches a corner, independent of the time spent holding.
+  function wave(x, level, seconds, back) {
+    if (level <= 0 || level >= 1 || x <= 0 || x >= 1) return 1 - level;
+    const u = x * Math.PI;
+    const envelope = Math.sin(u) * Math.min(1, level * 9, (1 - level) * 9);
+    const drift = back
+      ? .038 * Math.sin(2.6 * u + seconds * 1.38) - .016
+      : .049 * Math.sin(2.3 * u - seconds * 1.75) + .012 * Math.sin(4 * u + seconds);
+    return 1 - level + drift * envelope;
+  }
+
   // Match the lit stroke to the flight, including both rounded half-corners.
   const arc = 'A' + radius + ' ' + radius + ' 0 0 1 ';
   const edgePath = 'M' + inset + ' ' + (side - inset) + arc + '0 ' + (side - radius) +
@@ -41,5 +53,5 @@ const boxPath = (() => {
     return t <= 0 ? 0 : t * t * (3 - 2 * t);
   }
 
-  return { point, level, edgePath, glimmer, progress: (key, part) => edges.indexOf(key) + part };
+  return { point, level, wave, edgePath, glimmer, progress: (key, part) => edges.indexOf(key) + part };
 })();

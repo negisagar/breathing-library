@@ -148,3 +148,28 @@ test('motion selection varies by session and can be restored at the exact pause 
   kittenAction(1800, 0, 8000);
   assert.deepEqual(kittenAction(8300, 0), before);
 });
+
+test('the butterfly visits once after ten breaths without interrupting a gesture', () => {
+  for (const at of [20000, 70000, 80000, 120000]) {
+    for (const seed of [0, .25, .6]) {
+      const visit = ms => kittenAction(ms, seed, 0, at);
+      const frames = new Set();
+      let last;
+      for (let t = at - 1000; t < at + 90000; t += 20) {
+        const action = visit(t);
+        if (t < at) assert.deepEqual(action, kittenAction(t, seed));
+        if (action?.name === 'butterfly') {
+          assert.ok(t >= at);
+          if (!frames.size) assert.equal(last, null);
+          else assert.equal(last?.name, 'butterfly');
+          frames.add(action.frame);
+        }
+        if (action && !last && t > at) assert.ok(action.mix < .05);
+        last = action;
+      }
+      assert.deepEqual([...frames], Array.from({ length: 226 }, (_, i) => 564 + i));
+    }
+  }
+  assert.equal(kittenAction(80000, 0, 0, 80000).mix, 0);
+  assert.equal(kittenAction(83000, 0, 100000, 80000), null);
+});

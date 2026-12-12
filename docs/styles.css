@@ -557,10 +557,14 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
 .box-fill {
   position: absolute;
   inset: 0;
-  transform: scaleY(0);
-  transform-origin: bottom;
   border-radius: inherit;
-  background: linear-gradient(#ffd67b2b, #ffc7680a 40%, #ffc76805 64%, #ffbf5638);
+  overflow: hidden;
+}
+.box-fill canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: blur(clamp(1px, .42vmin, 3px));
 }
 .lit-edge { filter: drop-shadow(0 0 5px #ffca60); }
 .lit-edge use { opacity: 0; transition: opacity .32s ease; }
@@ -623,7 +627,7 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
 #setup-art .nostril-indicator { width: 29px; }
 #setup-art .stage[data-shape=nostril] .phase-display { top: 88%; }
 @media (max-height: 510px) {
-  .session .stage:is([data-shape=bee],[data-shape=tide],[data-shape=belly]) .phase-display { top: 25%; }
+  .session .stage:is([data-shape=bee],[data-shape=tide]) .phase-display { top: 25%; }
   .session .stage[data-shape=nostril] .phase-display { top: 75%; }
 }
 .session-audio { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; color: var(--muted); font-size: .88rem; }

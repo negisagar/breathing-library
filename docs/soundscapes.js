@@ -1,16 +1,15 @@
 'use strict';
 
-// Leave space between sparse notes. The lake moves a little throughout
-// each breath, without a new attack at the turn.
+// Leave space between sparse notes. The lake has its own natural rhythm.
 function ambienceLevel(shape, key, x) {
   const rise = .5 - .5 * Math.cos(Math.PI * x);
   const full = key === 'inhale' ? rise : 1 - rise;
   const movement = Math.sin(Math.PI * x) ** 2;
   switch (shape) {
     case 'circle': return .037 + .008 * full;
-    case 'box': return .033 + (key.startsWith('hold') ? 0 : .012 * movement);
+    case 'box': return .026 + (key.startsWith('hold') ? 0 : .009 * movement);
     case 'bee': return .047 + (key === 'inhale' ? .008 : -.009) * movement;
-    case 'tide': return .031 + .012 * full;
+    case 'tide': return .26;
     case 'nostril': return .037 + .006 * movement;
     case 'belly': return .043 - .006 * full;
   }
@@ -131,6 +130,7 @@ class Soundscape {
       if (!action) return;
     }
     const clip = kittenClips.find(item => item.name === action.name);
+    if (!clip) return; // The butterfly visit is silent.
     const remaining = (clip.start + clip.frames - action.frame) / 24;
     const { context, now } = engine;
     const source = context.createBufferSource();
@@ -159,7 +159,7 @@ class Soundscape {
     const start = Math.max(startAt, engine.now);
     const from = offset + start - startAt;
     if (from >= duration) return;
-    for (let i = 0; this.level && i <= 20; i++) {
+    for (let i = 0; this.level && shape !== 'tide' && i <= 20; i++) {
       const t = from + (duration - from) * i / 20;
       const value = ambienceLevel(shape, phase.key, t / duration);
       if (!i) this.level.setValueAtTime(value, start);

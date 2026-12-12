@@ -33,7 +33,7 @@ def band(x, low, high, order=4):
 
 
 def even(x):
-    # Soften close splashes and changes in mic distance without pumping.
+    # Soften changes in mic distance without pumping.
     level = signal.fftconvolve(x*x, signal.windows.hann(RATE), mode='same') * 2 / RATE
     return unit(x / (level + np.mean(x*x)*.26)**.35)
 
@@ -95,12 +95,14 @@ def melody(scene, notes, attack, decay, overtone):
 
 
 def field_recordings(directory):
-    # Dsw4, Lake Ontario. Use the water on the shore without the sub-bass.
-    lake = read(directory, 'Waves.ogg', 182, 39)
-    water = even(band(lake, 370, 3600))
-    detail = even(band(lake, 950, 4650))
-    stereo = np.array([water + .34*detail, water + .34*np.roll(detail, 197)])
-    write('lake-ontario', np.tanh(stereo*.32))
+    # Keep the full stereo recording. Catch the occasional close splash
+    # without adding another layer or shifting the level with each breath.
+    lake = directory / 'capaholiczsfx-waterside-soft-lake-lite-waves-402561.mp3'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(lake),
+                    '-af', 'volume=11dB,alimiter=limit=0.38:attack=5:release=90:level=disabled:latency=1',
+                    '-map_metadata', '-1', '-ac', '2', '-ar', '32000', '-c:a', 'libmp3lame',
+                    '-b:a', '80k', '-metadata', 'title=Waterside Soft Lake Lite Waves',
+                    '-metadata', 'artist=CapaholiczSFX', str(OUT / 'soft-lake.mp3')], check=True)
 
     # ISAKA Yoji (Cory), CC BY 2.1 Japan. Skip the voices at the start.
     # Keep the evening cicada's narrow call, then soften it with distance.

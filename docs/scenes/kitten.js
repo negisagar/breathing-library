@@ -8,13 +8,37 @@ const kittenClips = [
   { name: 'turn', start: 372, frames: 192 }
 ];
 
-function kittenAction(elapsed, seed, previewDuration = 0) {
+const butterfly = { name: 'butterfly', start: 564, frames: 226 };
+
+function regularVisit(elapsed, seed) {
+  const slot = Math.floor(elapsed / 20000);
+  const clip = kittenClips[slot % kittenClips.length];
+  const start = slot * 20000 + 7500 + 2300 * Math.sin(seed * 2 * Math.PI + slot * 4.1);
+  return { clip, start };
+}
+
+function kittenAction(elapsed, seed, previewDuration = 0, butterflyAt = Infinity) {
   if (elapsed < 0) return null;
   // A short preview should never cut an action in half.
   if (previewDuration && previewDuration < 6500) return null;
-  const slot = previewDuration ? 0 : Math.floor(elapsed / 20000);
-  const clip = kittenClips[slot % kittenClips.length];
-  const start = previewDuration ? 900 : slot * 20000 + 7500 + 2300 * Math.sin(seed * 2 * Math.PI + slot * 4.1);
+  let { clip, start } = previewDuration
+    ? { clip: kittenClips[0], start: 900 }
+    : regularVisit(elapsed, seed);
+  if (!previewDuration && elapsed >= butterflyAt && start < butterflyAt + 20000) {
+    // Let any gesture in progress finish. Skip visits that would otherwise
+    // resume mid-gesture when the butterfly leaves.
+    const prior = regularVisit(butterflyAt, seed);
+    const arrival = prior.start < butterflyAt
+      ? Math.max(butterflyAt, prior.start + prior.clip.frames * 1000 / 24 + 500)
+      : butterflyAt;
+    const departure = arrival + butterfly.frames * 1000 / 24;
+    if (elapsed >= arrival && elapsed < departure) {
+      clip = butterfly;
+      start = arrival;
+    } else if (start >= butterflyAt && start < departure + 500) {
+      return null;
+    }
+  }
   const position = (elapsed - start) * 24 / 1000;
   const frame = Math.floor(position);
   if (frame < 0 || frame >= clip.frames) return null;
@@ -22,9 +46,10 @@ function kittenAction(elapsed, seed, previewDuration = 0) {
   // blend follows the breathing clock even between video frames or on pause.
   const edge = Math.min(1, position / 6, (clip.frames - position) / 10);
   const mix = edge * edge * (3 - 2 * edge);
-  // As the kitten stands, its paws sink into the quilt. Keep its ears
-  // clear of the cue on shallow landscape screens.
-  const depth = clip.name === 'turn' ? Math.sin(Math.PI * frame / clip.frames) ** 2 : 0;
+  // The kitten sinks into the quilt as it stands or reaches up. Leave
+  // enough space above its ears for the butterfly to clear the cue.
+  const rises = clip.name === 'turn' || clip === butterfly;
+  const depth = rises ? Math.sin(Math.PI * frame / clip.frames) ** 2 : 0;
   return { name: clip.name, frame: clip.start + frame, depth, mix };
 }
 
@@ -55,11 +80,12 @@ function createKittenPlayer(canvas) {
   function contact(bytes) {
     ctx.save();
     ctx.globalCompositeOperation = 'destination-over';
+    const floor = height - 80;
     for (let x = 6; x < width; x += 12) {
       let y = height - 1;
-      while (y > 240 && bytes[(y * width + x) * 4 + 3] < 180) y--;
-      if (y <= 240) continue;
-      ctx.globalAlpha = Math.min(1, (y - 240) / 38);
+      while (y > floor && bytes[(y * width + x) * 4 + 3] < 180) y--;
+      if (y <= floor) continue;
+      ctx.globalAlpha = Math.min(1, (y - floor) / 38);
       ctx.drawImage(brush, x - 36, y - 12);
     }
     ctx.restore();
