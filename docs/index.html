@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=ae9bc79f5055">
+  <link rel="stylesheet" href="./styles.css?v=75d98f3e5180">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
   <link rel="stylesheet" href="./practice-scenes.css?v=8de0e68f1628">
   <script src="./catalog.js?v=b74bba039441" defer></script>
@@ -26,8 +26,9 @@
   <script src="./practice-audio.js?v=832baa4763b2" defer></script>
   <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
   <script src="./scenes/circle.js?v=5721ac875e33" defer></script>
-  <script src="./scenes/box-path.js?v=7eed3f3dd059" defer></script>
-  <script src="./scenes/box.js?v=28184e3e409e" defer></script>
+  <script src="./scenes/box-path.js?v=ec59cc2f9919" defer></script>
+  <script src="./scenes/box-grass.js?v=b53193fd6819" defer></script>
+  <script src="./scenes/box.js?v=cd776a425285" defer></script>
   <script src="./scenes/bee-flight.js?v=f33eab8a6100" defer></script>
   <script src="./scenes/bee.js?v=e4763774c7e0" defer></script>
   <script src="./scenes/tide.js?v=f43cbec1a421" defer></script>
@@ -129,6 +130,10 @@
     </div>
     <h1 id="session-title"></h1>
     <div class="stage" id="stage" data-shape="circle">
+      <div class="box-grass" aria-hidden="true">
+        <svg viewBox="0 0 320 240" preserveAspectRatio="none" focusable="false"></svg>
+        <svg viewBox="0 0 320 240" preserveAspectRatio="none" focusable="false"></svg>
+      </div>
       <div class="stage-art" aria-hidden="true">
         <div class="stage-circle">
           <div class="circle-aura"></div>
@@ -185,16 +190,22 @@
                 <path d="M0 0 C-11 -6 -37 -3 -32 9 C-29 16 -9 9 0 0Z" fill="url(#wing-gold)" stroke-width="1.2"/>
                 <path d="M0 0 Q-16 2 -30 9 M-14 3 L-22 0 M-18 5 L-22 10" stroke-width=".8"/>
               </g>
-              <path id="box-edge" d="M0 374V26" stroke-linecap="round"/>
-              <path id="box-corner" d="M8 -2 Q9 7 18 8 Q9 9 8 18 Q7 9 -2 8 Q7 7 8 -2" fill="#ffe5a3"/>
+              <path id="box-edge" stroke-linecap="round"/>
+              <path id="box-star" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10"/>
             </defs>
             <rect width="400" height="400" rx="26" stroke="#ffdea3" stroke-opacity=".58" stroke-width="1.3" vector-effect="non-scaling-stroke"/>
             <g class="lit-edge" stroke="#ffdd87" stroke-width="3">
               <use href="#box-edge"/><use href="#box-edge" transform="rotate(90 200 200)"/>
               <use href="#box-edge" transform="rotate(180 200 200)"/><use href="#box-edge" transform="rotate(270 200 200)"/>
             </g>
-            <use href="#box-corner"/><use href="#box-corner" transform="rotate(90 200 200)"/>
-            <use href="#box-corner" transform="rotate(180 200 200)"/><use href="#box-corner" transform="rotate(270 200 200)"/>
+            <g class="box-stars" fill="#ffe5a3">
+              <use href="#box-star"/><use href="#box-star"/><use href="#box-star"/><use href="#box-star"/>
+            </g>
+            <g class="box-glimmer" opacity="0">
+              <circle r="38" fill="url(#lantern)"/>
+              <use href="#box-star" fill="#fff9c5" transform="rotate(45) scale(.85)"/>
+              <use href="#box-star" fill="#fffff1" transform="scale(1.55)"/>
+            </g>
             <g class="firefly-trail" fill="#fff4b2"></g>
             <g class="firefly">
               <circle class="firefly-light" r="65" fill="url(#lantern)"/>

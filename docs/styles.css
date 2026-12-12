@@ -557,6 +557,23 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
     radial-gradient(ellipse at 50% 46%, #22180cb3, #23170866 58%, #0f160c55 90%),
     url("./assets/box-glade.webp") center / cover;
 }
+.box-grass { display: none; }
+.stage[data-shape="box"] .box-grass {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: -1;
+}
+.box-grass svg {
+  width: min(45%, 62dvh, 570px);
+  height: min(33dvh, 58vw, 370px);
+  overflow: visible;
+}
+.box-grass svg:last-child { transform: scaleX(-1); }
+.box-grass g { transform-origin: center bottom; }
+#setup-art .box-grass svg { width: 29%; height: clamp(40px, 7dvh, 62px); }
 .stage-art { display: grid; grid-area: 1 / 1; place-items: center; }
 .stage-circle, .stage-box {
   position: relative;
@@ -720,7 +737,7 @@ input[type="range"], progress { accent-color: var(--sage); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
   .practice-card:is(:hover, :focus-visible), .button:active { transform: none; }
-  .firefly, .firefly-trail, .box-fill { display: none; }
+  .firefly, .firefly-trail, .box-fill, .box-glimmer { display: none; }
 }
 
 .timings input[type=range]:focus-visible { outline-offset: -3px; border-radius: 12px; }

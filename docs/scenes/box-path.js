@@ -28,5 +28,18 @@ const boxPath = (() => {
     return Math.max(0, Math.min(1, (side - inset - y) / (side - 2 * inset)));
   }
 
-  return { point, level, progress: (key, part) => edges.indexOf(key) + part };
+  // Match the lit stroke to the flight, including both rounded half-corners.
+  const arc = 'A' + radius + ' ' + radius + ' 0 0 1 ';
+  const edgePath = 'M' + inset + ' ' + (side - inset) + arc + '0 ' + (side - radius) +
+    'V' + radius + arc + inset + ' ' + inset;
+
+  // Leave the star lit long enough to emerge from behind the firefly.
+  // End the glimmer before the next arrival, even with one-second holds.
+  function glimmer(ms, duration) {
+    const end = Math.min(duration * .9, 1450);
+    const t = Math.min(1, ms / 220, (end - ms) / (end * .6));
+    return t <= 0 ? 0 : t * t * (3 - 2 * t);
+  }
+
+  return { point, level, edgePath, glimmer, progress: (key, part) => edges.indexOf(key) + part };
 })();

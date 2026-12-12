@@ -7,6 +7,25 @@ const drawBox = (() => {
   const light = box.querySelector('.firefly-light');
   const wings = box.querySelectorAll('.left-wing, .right-wing');
   const trail = box.querySelector('.firefly-trail');
+  const glow = box.querySelector('.box-glimmer');
+  const corners = Array.from(box.querySelectorAll('.box-stars use'), (star, index) => {
+    const { x, y } = boxPath.point(index);
+    const position = 'translate(' + x + ' ' + y + ')';
+    star.setAttribute('transform', position);
+    return position;
+  });
+  box.querySelector('#box-edge').setAttribute('d', boxPath.edgePath);
+
+  function lightCorner(index, ms, duration) {
+    const strength = boxPath.glimmer(ms, duration);
+    if (strength) {
+      glow.setAttribute('transform', corners[index] + ' scale(' + (.85 + strength * .57) + ')');
+      glow.setAttribute('opacity', strength);
+    } else if (glow.getAttribute('opacity') !== '0') {
+      glow.setAttribute('opacity', 0);
+    }
+  }
+
   const sparks = Array.from({ length: 13 }, (_, i) => {
     const spark = document.createElementNS(trail.namespaceURI, 'circle');
     spark.setAttribute('r', 2.75 - i * .145);
@@ -15,9 +34,12 @@ const drawBox = (() => {
     return spark;
   });
 
-  return ({ phase, part, cycle, elapsed }) => {
+  return ({ phase, part, cycle, elapsed, fullness }) => {
+    drawBoxGrass(phase, part, fullness, reducedMotion.matches);
     if (reducedMotion.matches) return;
-    const progress = boxPath.progress(phase.key, part);
+    const edge = boxPath.progress(phase.key, 0);
+    lightCorner(edge, edge === 0 && cycle === 1 ? 0 : part * phase.duration, phase.duration);
+    const progress = edge + part;
     const { x, y, heading } = boxPath.point(progress);
     const clock = Math.max(0, elapsed);
     const flutter = Math.sin(clock * .033);

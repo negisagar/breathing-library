@@ -63,3 +63,18 @@ test('the firefly and its trail round all corners without jumping or reversing',
   assert.equal(before.y, start.y);
   assert.equal(before.heading - start.heading, 360);
 });
+
+test('each corner glimmers once and fades before the next star', () => {
+  for (const duration of [1000, 2000, 4000, 15000, 30000]) {
+    const brightness = ms => boxPath.glimmer(ms, duration);
+    assert.equal(brightness(0), 0);
+    assert.ok(brightness(100) > 0);
+    assert.equal(brightness(250), 1);
+    assert.ok(brightness(550) > 0);
+    assert.equal(brightness(Math.min(1500, duration)), 0);
+    assert.equal(brightness(duration), 0);
+    for (let t = 250; t < duration; t += 25) {
+      assert.ok(brightness(t) >= brightness(t + 25));
+    }
+  }
+});
