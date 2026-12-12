@@ -15,18 +15,23 @@ function kittenAction(elapsed, seed, previewDuration = 0) {
   const slot = previewDuration ? 0 : Math.floor(elapsed / 20000);
   const clip = kittenClips[slot % kittenClips.length];
   const start = previewDuration ? 900 : slot * 20000 + 7500 + 2300 * Math.sin(seed * 2 * Math.PI + slot * 4.1);
-  const frame = Math.floor((elapsed - start) * 24 / 1000);
+  const position = (elapsed - start) * 24 / 1000;
+  const frame = Math.floor(position);
   if (frame < 0 || frame >= clip.frames) return null;
+  // Ease through the shared sleeping pose. Use fractional frames so the
+  // blend follows the breathing clock even between video frames or on pause.
+  const edge = Math.min(1, position / 6, (clip.frames - position) / 10);
+  const mix = edge * edge * (3 - 2 * edge);
   // As the kitten stands, its paws sink into the quilt. Keep its ears
   // clear of the cue on shallow landscape screens.
   const depth = clip.name === 'turn' ? Math.sin(Math.PI * frame / clip.frames) ** 2 : 0;
-  return { name: clip.name, frame: clip.start + frame, depth };
+  return { name: clip.name, frame: clip.start + frame, depth, mix };
 }
 
 // The MP4 contains a colour frame above its grayscale opacity mask. This keeps
 // fine fur edges transparent even in browsers without native alpha video.
 function createKittenPlayer(canvas) {
-  const surface = canvas.parentElement;
+  const surface = canvas.closest('.sleeping-kitten');
   const ctx = canvas.getContext('2d');
   const scratch = document.createElement('canvas');
   const pixels = scratch.getContext('2d', { willReadFrequently: true });
@@ -64,8 +69,15 @@ function createKittenPlayer(canvas) {
   video.muted = true;
   video.playsInline = true;
   video.preload = 'auto';
-  let wanted, seeking, painted;
+  let wanted, seeking, painted, mix, entry;
   let failed = false;
+
+  function blend() {
+    if (painted && mix !== wanted.mix) {
+      surface.style.setProperty('--action-mix', wanted.mix.toFixed(4));
+      mix = wanted.mix;
+    }
+  }
 
   function rest() {
     if (painted) delete surface.dataset.action;
@@ -95,6 +107,7 @@ function createKittenPlayer(canvas) {
       ? `translateY(${ready.depth * 5}%) scale(${1 - ready.depth * .055})`
       : '';
     painted = ready;
+    blend();
     if (surface.dataset.action !== ready.name) surface.dataset.action = ready.name;
   }
 
@@ -133,8 +146,14 @@ function createKittenPlayer(canvas) {
   load();
 
   return action => {
-    wanted = action;
-    if (!wanted || painted?.name !== wanted.name) rest();
-    if (wanted) seek();
+    if (!action || painted?.name !== action.name) rest();
+    // If the download misses the opening pose, stay asleep until the next
+    // action. Count from entry so a restored pause can still show any frame.
+    if (entry?.name !== action?.name) entry = action;
+    const missedStart = action && !painted && action.frame - entry.frame > 2;
+    wanted = missedStart ? null : action;
+    if (!wanted) return;
+    blend();
+    seek();
   };
 }

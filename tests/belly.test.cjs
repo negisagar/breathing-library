@@ -112,6 +112,25 @@ test('all four actions use consecutive frames and leave space to rest between cl
   }
 });
 
+test('each action blends in and out on the session clock, including between frames', () => {
+  kittenClips.forEach((clip, slot) => {
+    const start = slot * 20000 + 7500 + 2300 * Math.sin(slot * 4.1);
+    const at = ms => kittenAction(start + ms, 0);
+    const duration = clip.frames * 1000 / 24;
+    assert.equal(at(-1), null);
+    assert.equal(at(0).mix, 0);
+    assert.equal(at(10).frame, at(30).frame);
+    assert.ok(at(10).mix > 0 && at(10).mix < at(30).mix);
+    assert.equal(at(125).mix, .5);
+    assert.equal(at(250).mix, 1);
+    assert.equal(at(duration - 500).mix, 1);
+    assert.ok(at(duration - 100).mix < at(duration - 200).mix);
+    assert.ok(at(duration - 1).mix < .001);
+    assert.equal(at(duration + 1), null);
+    assert.equal(at(125).mix, .5);
+  });
+});
+
 test('the yawn fits the preview and the countdown stays still', () => {
   assert.equal(kittenAction(-1, .5), null);
   assert.equal(kittenAction(0, .5), null);

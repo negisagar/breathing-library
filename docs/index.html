@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
   <link rel="stylesheet" href="./styles.css?v=167a367f8568">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
-  <link rel="stylesheet" href="./practice-scenes.css?v=545ad3fb446b">
+  <link rel="stylesheet" href="./practice-scenes.css?v=fdb0d5b9f4b1">
   <script src="./catalog.js?v=782c2bf3ac7e" defer></script>
   <script src="./timeline.js?v=67aa5b6120cf" defer></script>
   <script src="./practice-audio.js?v=3a886769297f" defer></script>
@@ -35,7 +35,7 @@
   <script src="./scenes/lake.js?v=dc7aa39eff7c" defer></script>
   <script src="./scenes/tide.js?v=66dec7fa94b8" defer></script>
   <script src="./scenes/nostril.js?v=23e145a29a7b" defer></script>
-  <script src="./scenes/kitten.js?v=cd2facfaafc4" defer></script>
+  <script src="./scenes/kitten.js?v=d19568c90640" defer></script>
   <script src="./scenes/belly.js?v=ef85a51f9eeb" defer></script>
   <script src="./practice-settings.js?v=321752e6ca2c" defer></script>
   <script src="./setup.js?v=c6ebd55d518d" defer></script>
@@ -299,33 +299,35 @@
           </svg>
           <div class="quilt-portrait"></div>
           <div class="sleeping-kitten">
-            <canvas width="608" height="320" data-clips="./assets/kitten-motions.mp4"></canvas>
-            <svg viewBox="0 0 1774 887" focusable="false">
-              <defs>
-                <!-- Each joint uses a little overlapping fur from the same painting. -->
-                <image id="tabby" data-href="./assets/sleeping-kitten.webp" width="1774" height="887"/>
-                <clipPath id="kitten-rest">
-                  <path d="M0 500L112 468Q330 580 671 572L870 317L885 0H905V153L1090 222L1174 136V0H1470V226L1655 427H1774V887H1440V812L1270 762L1210 824V887H0Z"/>
-                </clipPath>
-                <clipPath id="kitten-back">
-                  <path d="M0 0H903L900 320L751 644L0 622Z"/>
-                </clipPath>
-                <clipPath id="ear-near">
-                  <path d="M897 0H1185V180L1100 290L922 330L897 137Z"/>
-                </clipPath>
-                <clipPath id="ear-far">
-                  <path d="M1460 0H1774V470L1600 451L1380 314L1460 207Z"/>
-                </clipPath>
-                <clipPath id="paw-tip">
-                  <path d="M1202 887L1208 762Q1233 707 1321 702Q1417 697 1466 773L1472 887Z"/>
-                </clipPath>
-              </defs>
-              <use id="kitten-flank" href="#tabby" clip-path="url(#kitten-back)"/>
-              <use href="#tabby" clip-path="url(#kitten-rest)"/>
-              <use id="kitten-paw" href="#tabby" clip-path="url(#paw-tip)"/>
-              <use id="kitten-near" href="#tabby" clip-path="url(#ear-near)"/>
-              <use id="kitten-far" href="#tabby" clip-path="url(#ear-far)"/>
-            </svg>
+            <div class="kitten-pose">
+              <canvas width="608" height="320" data-clips="./assets/kitten-motions.mp4"></canvas>
+              <svg viewBox="0 0 1774 887" focusable="false">
+                <defs>
+                  <!-- Each joint uses a little overlapping fur from the same painting. -->
+                  <image id="tabby" data-href="./assets/sleeping-kitten.webp" width="1774" height="887"/>
+                  <clipPath id="kitten-rest">
+                    <path d="M0 500L112 468Q330 580 671 572L870 317L885 0H905V153L1090 222L1174 136V0H1470V226L1655 427H1774V887H1440V812L1270 762L1210 824V887H0Z"/>
+                  </clipPath>
+                  <clipPath id="kitten-back">
+                    <path d="M0 0H903L900 320L751 644L0 622Z"/>
+                  </clipPath>
+                  <clipPath id="ear-near">
+                    <path d="M897 0H1185V180L1100 290L922 330L897 137Z"/>
+                  </clipPath>
+                  <clipPath id="ear-far">
+                    <path d="M1460 0H1774V470L1600 451L1380 314L1460 207Z"/>
+                  </clipPath>
+                  <clipPath id="paw-tip">
+                    <path d="M1202 887L1208 762Q1233 707 1321 702Q1417 697 1466 773L1472 887Z"/>
+                  </clipPath>
+                </defs>
+                <use id="kitten-flank" href="#tabby" clip-path="url(#kitten-back)"/>
+                <use href="#tabby" clip-path="url(#kitten-rest)"/>
+                <use id="kitten-paw" href="#tabby" clip-path="url(#paw-tip)"/>
+                <use id="kitten-near" href="#tabby" clip-path="url(#ear-near)"/>
+                <use id="kitten-far" href="#tabby" clip-path="url(#ear-far)"/>
+              </svg>
+            </div>
           </div>
         </div>
         <!-- The near fold moves only a fraction as far as the crest. -->

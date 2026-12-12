@@ -213,7 +213,10 @@
   inset: 88% 9% 1% 5%;
   background: radial-gradient(closest-side, #2d1a0dba 46%, transparent);
 }
-.sleeping-kitten svg { position: relative; z-index: 1; overflow: visible; }
+/* Isolate the two poses from the quilt and its shadows during the dissolve.
+   A block SVG keeps the resting paws on the same baseline as the video. */
+.kitten-pose { position: relative; isolation: isolate; z-index: 1; }
+.sleeping-kitten svg { display: block; position: relative; z-index: 1; overflow: visible; }
 /* Register the original 704 x 352 kitten inside the padded video crop. */
 .sleeping-kitten canvas {
   display: none;
@@ -224,10 +227,13 @@
   top: -51.14%;
   transform-origin: 50% 86%;
 }
-.sleeping-kitten[data-action] canvas { display: block; }
-.sleeping-kitten[data-action] svg { visibility: hidden; }
-.sleeping-kitten[data-action]::before { opacity: .55; }
-.sleeping-kitten[data-action]::after { opacity: 0; }
+.sleeping-kitten[data-action] canvas { display: block; opacity: var(--action-mix); }
+.sleeping-kitten[data-action] svg {
+  opacity: calc(1 - var(--action-mix));
+  mix-blend-mode: plus-lighter;
+}
+.sleeping-kitten[data-action]::before { opacity: calc(1 - .45 * var(--action-mix)); }
+.sleeping-kitten[data-action]::after { opacity: calc(1 - var(--action-mix)); }
 @container (aspect-ratio < 4/5) {
   .cottage-window { background: url("./assets/cottage-portrait.webp") center / 100% 100%; }
   .cottage-window::after { --sun-x: 74%; }
