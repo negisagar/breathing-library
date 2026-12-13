@@ -56,10 +56,10 @@ const practices = {
     defaultCues: true,
     sounds: { inhale: 'chime-in', exhale: 'chime-out' },
     phases: [
+      ['exhale', 'Exhale left', 'left'],
       ['inhale', 'Inhale left', 'left'],
       ['exhale', 'Exhale right', 'right'],
-      ['inhale', 'Inhale right', 'right'],
-      ['exhale', 'Exhale left', 'left']
+      ['inhale', 'Inhale right', 'right']
     ]
   },
   belly: {

@@ -35,9 +35,9 @@ function guide(inhale, exhale) {
 test('the lit nostril changes only at the start of each exhale, with no extra pause', () => {
   const at = guide(3, 7);
   for (const [start, end, label, side] of [
-    [0, 3000, 'Inhale left', 'left'], [3000, 10000, 'Exhale right', 'right'],
-    [10000, 13000, 'Inhale right', 'right'], [13000, 20000, 'Exhale left', 'left'],
-    [20000, 23000, 'Inhale left', 'left']
+    [0, 7000, 'Exhale left', 'left'], [7000, 10000, 'Inhale left', 'left'],
+    [10000, 17000, 'Exhale right', 'right'], [17000, 20000, 'Inhale right', 'right'],
+    [20000, 27000, 'Exhale left', 'left']
   ]) {
     for (const ms of [start, end - 1]) {
       assert.equal(at(ms).side, side);
@@ -51,15 +51,14 @@ test('the waves drift inward on each inhale and outward on each exhale', () => {
     const at = guide(inhale, exhale);
     const half = (inhale + exhale) * 1000;
     for (const start of [0, half]) {
-      const turn = start + inhale * 1000;
-      assert.equal(at(start).offset, 0);
-      assert.ok(at(turn).offset > 0);
+      const turn = start + exhale * 1000;
+      assert.ok(at(start).offset > 0);
+      assert.equal(at(turn).offset, 0);
       for (let i = 1; i <= 100; i++) {
-        // At the exact turn the other nostril starts its own wave pattern.
-        const a = start + (i - 1) * inhale * 10;
-        const b = turn + (i - 1) * exhale * 10;
-        assert.ok(at(a + inhale * 10 - 1).offset > at(a).offset);
-        assert.ok(at(b + exhale * 10 - 1).offset < at(b).offset);
+        const a = start + (i - 1) * exhale * 10;
+        const b = turn + (i - 1) * inhale * 10;
+        assert.ok(at(a + exhale * 10 - 1).offset < at(a).offset);
+        assert.ok(at(b + inhale * 10 - 1).offset > at(b).offset);
       }
     }
   }
@@ -67,10 +66,10 @@ test('the waves drift inward on each inhale and outward on each exhale', () => {
 
 test('airflow fades at each turn and longer breaths carry more waves', () => {
   const at = guide(3, 9);
-  assert.ok(at(1500).opacity > at(0).opacity);
-  assert.ok(at(7500).opacity > at(3000).opacity);
-  assert.ok(at(7500).offset > at(1500).offset);
-  assert.equal(at(0).opacity, at(3000).opacity);
+  assert.ok(at(4500).opacity > at(0).opacity);
+  assert.ok(at(10500).opacity > at(9000).opacity);
+  assert.ok(at(4500).offset > at(10500).offset);
+  assert.equal(at(0).opacity, at(9000).opacity);
 });
 
 test('countdown, pause, completion and reduced motion skip wave updates', () => {
@@ -78,6 +77,6 @@ test('countdown, pause, completion and reduced motion skip wave updates', () => 
   assert.equal(at(-1).offset, undefined);
   assert.equal(at(5678, 'paused').offset, undefined);
   assert.equal(at(5678, 'finished').offset, undefined);
-  assert.deepEqual(at(5678, 'running', true), { label: 'Exhale right', side: 'right', offset: undefined, opacity: undefined });
-  assert.deepEqual(at(15000, 'running', true), { label: 'Exhale left', side: 'left', offset: undefined, opacity: undefined });
+  assert.deepEqual(at(5678, 'running', true), { label: 'Inhale left', side: 'left', offset: undefined, opacity: undefined });
+  assert.deepEqual(at(15000, 'running', true), { label: 'Inhale right', side: 'right', offset: undefined, opacity: undefined });
 });
