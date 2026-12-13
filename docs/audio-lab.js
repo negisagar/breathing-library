@@ -36,6 +36,7 @@ function createAudioLab(panel, audio) {
         if (audio.now < end) frame = requestAnimationFrame(render);
         else {
           frame = undefined;
+          audio.stop();
           feedback.textContent = 'Finished';
         }
       }

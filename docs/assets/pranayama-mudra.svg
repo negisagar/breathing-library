@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246 318" fill="none" stroke="#ffe8be" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="palm" x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#ffdfae" stop-opacity=".78"/>
+      <stop offset=".48" stop-color="#db986a" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#814b44" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".22" y2="1">
+      <stop stop-color="#ffdbab"/>
+      <stop offset=".6" stop-color="#d68961"/>
+      <stop offset="1" stop-color="#ac6050"/>
+    </linearGradient>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop offset=".82" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="wrist"><rect width="246" height="318" fill="url(#fade)" stroke="none"/></mask>
+  </defs>
+  <g mask="url(#wrist)">
+    <!-- Palm facing forward, little and ring fingers together. -->
+    <path fill="url(#palm)" d="M37 320q2-26 1-41c-1-22-20-29-24-68-3-28 5-58 9-78 2-11-1-23 0-33l1-52q1-15 12-15c9 0 13 11 13 21l3 55 3-87Q56 5 69 5c11 0 15 12 15 21l1 82 45 4q23 7 28 36c4 18 8 25 19 21 13-5 26-26 47-26q14 0 15 9c1 7-10 14-20 22q-13 11-24 28c-17 26-38 39-57 49q-20 11-18 29l3 40"/>
+    <path stroke-opacity=".66" stroke-width="1.6" d="M52 109q2 9-2 19m-23-11q11-5 20-2m12-13q10-4 21-2M29 91q9-4 17-1m15-18q9-3 18 0M29 66q7-3 14-1m19-22q9-2 15 0M23 149q23-17 51-8m-49 23q24-11 57-1m-50 21q28-14 56-9m-49 69q34 23 69 13m-64 13q31 7 54 2"/>
+    <path fill="#ffdea3" fill-opacity=".19" stroke="none" d="M84 237q-6-38 40-58l40-15q8 11 22-1l24-16 21-2-46 43q-28 51-101 49"/>
+    <path stroke-width="1.8" d="M81 229q-1-39 45-53 27-8 34-28m-6 12q4 19 23 22m14-18q2 8 10 13"/>
+    <path fill="#682e32" stroke="none" opacity=".28" d="M71 120l78 19-12 42q-5 13-32 7-18 12-34-3Z"/>
+    <!-- The two curled fingers face the viewer. -->
+    <path fill="url(#fold)" d="M78 105q1-24 18-24 19 0 20 26l-4 57q0 16-17 16t-17-16l-3-25q-1-14 3-34Z"/>
+    <path fill="url(#fold)" d="M115 113q1-19 17-19 17 0 19 21l-2 21-5 27q-3 14-18 12-15-1-15-15l2-25Z"/>
+    <path stroke-width="1.4" stroke-opacity=".65" d="M82 115q12-4 25 0m-25 4q10-3 21 0m17 5q12-3 23 2m-22 2q11-2 18 1"/>
+    <path stroke-width="1.5" fill="#ffe5c0" fill-opacity=".42" d="M85 158q-1-9 10-9t10 9l-1 11q-9 5-18 0Zm35-4q1-8 11-7t9 10l-3 9q-8 4-18-1Z"/>
+  </g>
+</svg>
