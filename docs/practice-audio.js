@@ -56,6 +56,10 @@ class BreathingAudioEngine {
   get now() { return this.context?.currentTime ?? 0; }
 
   async unlock(sound) {
+    if (this.idleTimer !== undefined) {
+      clearTimeout(this.idleTimer);
+      this.idleTimer = undefined;
+    }
     if (!this.context || this.context.state === 'closed') {
       if (!this.supported) throw new Error('Web Audio is unavailable');
       const context = new this.AudioContextClass();
@@ -68,15 +72,29 @@ class BreathingAudioEngine {
       this.focus.connect(this.compressor);
       this.compressor.connect(context.destination);
       context.addEventListener('statechange', () => {
-        if (this.context === context && context.state !== 'running') this.onInterrupted?.();
+        if (this.context === context && !this.idle && context.state !== 'running') this.onInterrupted?.();
       });
     }
 
     const context = this.context;
     // Call resume during the input event even when a buffer still needs preparing.
-    const ready = this.running ? Promise.resolve() : context.resume();
+    const ready = this.running && !this.idle ? Promise.resolve() : context.resume();
+    this.idle = false;
     if (Object.hasOwn(tideCutoffs, sound)) this.noise ??= this.makeNoise();
-    await ready;
+    // Some browsers leave resume() pending when no output is available.
+    // Give the session a chance to offer a retry and keep its visual clock.
+    if (this.running) await ready;
+    else {
+      let timer;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Audio startup timed out')), 2500);
+      });
+      try {
+        await Promise.race([ready, timeout]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
     if (this.context !== context || !this.running) throw new Error('Audio could not start');
   }
 
@@ -263,6 +281,17 @@ class BreathingAudioEngine {
 
   stop(immediate = false) {
     const now = this.now;
+    // Leave time for the longest fade (220 ms). A quick resume or the
+    // transition from preview to session cancels the pending suspension.
+    if (this.running && this.context.suspend && this.idleTimer === undefined) {
+      const context = this.context;
+      this.idleTimer = setTimeout(() => {
+        this.idleTimer = undefined;
+        if (this.context !== context || !this.running) return;
+        this.idle = true;
+        context.suspend().catch(() => { this.idle = false; });
+      }, 350);
+    }
     if (this.focus) {
       this.focus.gain.cancelScheduledValues(now);
       this.focus.gain.setTargetAtTime(1, now, .12);
@@ -289,6 +318,8 @@ class BreathingAudioEngine {
 
   async dispose() {
     this.stop(true);
+    if (this.idleTimer !== undefined) clearTimeout(this.idleTimer);
+    this.idleTimer = undefined;
     const context = this.context;
     this.master?.disconnect();
     this.focus?.disconnect();

@@ -4,7 +4,7 @@ const drawBoxWind = (() => {
   const banks = document.querySelectorAll('.box-grass svg');
   const layers = [];
   let pines;
-  let lastStillPose;
+  let lastStillPose, lastPhase, lastStep;
 
   // Paint the two banks once, with a repeatable arrangement of reeds and oat heads.
   function plant(bank, side) {
@@ -66,6 +66,12 @@ const drawBoxWind = (() => {
     const bend = still ? .5 : fullness;
     const resting = still || bend === 0 || bend === 1;
     if (resting && bend === lastStillPose) return;
+    // Slow scenery needs at most 30 updates per second. The firefly still
+    // follows each display frame. Always draw the exact hold positions.
+    const step = Math.floor(part * phase.duration * .03);
+    if (!resting && lastStillPose === undefined && phase === lastPhase && step === lastStep) return;
+    lastPhase = phase;
+    lastStep = step;
     lastStillPose = resting ? bend : undefined;
     const envelope = still ? 0 : 4 * bend * (1 - bend);
     const time = part * phase.duration / 790;

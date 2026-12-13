@@ -17,10 +17,14 @@ function regularVisit(elapsed, seed) {
   return { clip, start };
 }
 
+function canShowKitten(previewDuration) {
+  return !previewDuration || previewDuration >= 6500;
+}
+
 function kittenAction(elapsed, seed, previewDuration = 0, butterflyAt = Infinity) {
   if (elapsed < 0) return null;
   // A short preview should never cut an action in half.
-  if (previewDuration && previewDuration < 6500) return null;
+  if (!canShowKitten(previewDuration)) return null;
   let { clip, start } = previewDuration
     ? { clip: kittenClips[0], start: 900 }
     : regularVisit(elapsed, seed);

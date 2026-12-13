@@ -1,3 +1,4 @@
+.site-header, #library { container-type: inline-size; }
 .site-header {
   position: relative;
   z-index: 1;
@@ -96,7 +97,7 @@
 }
 .dusk-sky { opacity: 0; }
 .theme-ready .dusk-sky { transition: opacity 1.25s ease-in-out; }
-:root[data-theme=dusk] .dusk-sky { opacity: 1; }
+:root[data-theme=dusk] .dusk-sky.ready { opacity: 1; }
 .hero::before, .hero::after {
   content: "";
   position: absolute;
@@ -492,4 +493,16 @@
   .sunlight { left: 80.6%; top: 35%; }
   .flock { left: 48%; top: 23%; width: 10%; }
   .flock i::before, .flock i::after { border-width: 1px; }
+}
+
+@container (width < 19rem) {
+  .header-inner { flex-wrap: wrap; gap: .2rem; padding-block: .5rem; }
+  .library-nav { margin-left: auto; }
+  .hero h1 { font-size: 13.5cqw; }
+  .hero-copy, .card-copy { overflow-wrap: anywhere; }
+  .hero-action.button { max-width: 100%; padding-inline: .5rem; }
+  .practice-grid { grid-template-columns: 1fr; }
+  .card-art { height: 38cqw; }
+  .section-heading { gap: 0; }
+  .section-heading::after { display: none; }
 }

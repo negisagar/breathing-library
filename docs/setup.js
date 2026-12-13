@@ -145,7 +145,7 @@ function updateSetupControls(event) {
   }
   const hint = get('timing-hint');
   hint.hidden = shape !== 'tide' && !(session && session.status !== 'finished');
-  writeText(hint, shape === 'tide' ? 'The exhale stays at least one second longer.' :
+  writeText(hint, hint.hidden ? '' : shape === 'tide' ? 'The exhale stays at least one second longer.' :
     'Your new rhythm starts with the next cycle.');
   previewRhythm(practice, readSettings());
 }
@@ -201,6 +201,9 @@ function openSetup(id, query = new URLSearchParams()) {
   dialog.returnValue = '';
   fillSetup(practice, settings);
   if (!dialog.open) dialog.showModal();
-  dialog.scrollTop = 0;
-  (settings.linked ? formControls.rhythm : formControls.inhale).focus({ preventScroll: true });
+  const options = get('setup-options');
+  options.scrollTop = 0;
+  const slider = settings.linked ? formControls.rhythm : formControls.inhale;
+  const fits = slider.getBoundingClientRect().bottom <= options.getBoundingClientRect().bottom;
+  (fits ? slider : get('setup-title')).focus({ preventScroll: true });
 }

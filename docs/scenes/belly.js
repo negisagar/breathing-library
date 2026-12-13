@@ -49,7 +49,7 @@ const drawBelly = (() => {
     if (elapsed < 0 && last.elapsed >= 0) seed = Math.random();
     const still = reducedMotion.matches;
     const level = still ? 0 : fullness;
-    if (!still) player ??= createKittenPlayer(canvas);
+    if (!still && canShowKitten(previewDuration)) player ??= createKittenPlayer(canvas);
     const action = player?.(still ? null : kittenAction(elapsed, seed, previewDuration, butterflyAt));
     if (level !== last.level) {
       // The rib cage opens behind the tucked tail. The chin and paws stay put.

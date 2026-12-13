@@ -18,36 +18,36 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f6250'/%3E%3Cpath d='M7 20l7-8 5 6 3-4 3 6' fill='none' stroke='%23d3e4b2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=5e18c6f9720e">
-  <link rel="stylesheet" href="./library.css?v=46623ba200dc">
+  <link rel="stylesheet" href="./styles.css?v=b079e1da49a5">
+  <link rel="stylesheet" href="./library.css?v=737cc6d3b7e6">
   <link rel="stylesheet" href="./bee.css?v=29ca770fcab0">
   <link rel="stylesheet" href="./practice-scenes.css?v=1d3d2a9d1f0b">
   <script src="./catalog.js?v=4dff7eecf31c" defer></script>
   <script src="./timeline.js?v=67aa5b6120cf" defer></script>
   <script src="./soundscapes.js?v=21cd17958863" defer></script>
-  <script src="./practice-audio.js?v=6437355e3080" defer></script>
-  <script src="./audio-lab.js?v=69e86cf18f9a" defer></script>
+  <script src="./practice-audio.js?v=535eb9e45dfc" defer></script>
+  <script src="./audio-lab.js?v=ffc10da87909" defer></script>
   <script src="./scenes/circle.js?v=5721ac875e33" defer></script>
   <script src="./scenes/box-path.js?v=2e71cfeca006" defer></script>
-  <script src="./scenes/box-pines.js?v=cd28b4f7bcd3" defer></script>
-  <script src="./scenes/box-wind.js?v=52952eb2f4e1" defer></script>
+  <script src="./scenes/box-pines.js?v=48b0e01a88c4" defer></script>
+  <script src="./scenes/box-wind.js?v=32ad7fb33053" defer></script>
   <script src="./scenes/box.js?v=9c6218b13aac" defer></script>
   <script src="./scenes/bee-flight.js?v=f33eab8a6100" defer></script>
   <script src="./scenes/bee.js?v=e4763774c7e0" defer></script>
   <script src="./scenes/lake.js?v=dc7aa39eff7c" defer></script>
   <script src="./scenes/tide.js?v=66dec7fa94b8" defer></script>
   <script src="./scenes/nostril.js?v=23e145a29a7b" defer></script>
-  <script src="./scenes/kitten.js?v=1bb3b1678300" defer></script>
-  <script src="./scenes/belly.js?v=600ad17f063a" defer></script>
+  <script src="./scenes/kitten.js?v=a7055af2255a" defer></script>
+  <script src="./scenes/belly.js?v=524e672d0c68" defer></script>
   <script src="./practice-settings.js?v=482f41b21d05" defer></script>
-  <script src="./setup.js?v=b79b81ba3b5d" defer></script>
-  <script src="./library.js?v=a24af9652b69" defer></script>
-  <script src="./practice.js?v=170f8c388da0" defer></script>
+  <script src="./setup.js?v=95cd92bed52b" defer></script>
+  <script src="./library.js?v=348520c084c1" defer></script>
+  <script src="./practice.js?v=f6bcaaf1a23d" defer></script>
 </head>
 <body>
   <header class="site-header" id="top">
     <div class="shell header-inner">
-      <a class="brand" href="#" aria-label="Breathing Room library">
+      <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true"></span>
         <span>Breathing Room <small>Manali Yogashala</small></span>
       </a>
@@ -77,10 +77,12 @@
         <div class="flock">
           <i></i><i></i><i></i>
         </div>
-        <picture class="dusk-sky">
-          <source media="(max-width: 600px)" srcset="./assets/manali-dusk-mobile.webp">
-          <img src="./assets/manali-dusk.webp" alt="" width="1296" height="864" fetchpriority="low">
-        </picture>
+        <template id="dusk-view">
+          <picture class="dusk-sky">
+            <source media="(max-width: 600px)" srcset="./assets/manali-dusk-mobile.webp">
+            <img src="./assets/manali-dusk.webp" alt="" width="1296" height="864">
+          </picture>
+        </template>
         <div class="valley-mist"></div>
       </div>
       <div class="shell hero-copy">
@@ -371,7 +373,7 @@
       <button type="button" class="button primary" id="play-pause">Pause</button>
     </div>
     <div class="session-audio" id="session-audio" hidden>
-      <button type="button" class="button secondary" id="mute-session" aria-pressed="false">Mute</button>
+      <button type="button" class="button secondary" id="mute-session">Mute</button>
       <label for="session-volume">Volume</label>
       <input id="session-volume" type="range" min="0" max="100" value="20">
       <button type="button" class="button secondary" id="retry-audio" hidden>Enable sound</button>
@@ -408,63 +410,65 @@
 
   <dialog id="setup" aria-labelledby="setup-title" aria-describedby="setup-guide">
     <form id="setup-form">
-      <div class="preview">
-        <div id="setup-art" aria-hidden="true"></div>
-        <button type="button" id="preview-toggle" aria-label="Stop preview">Preview</button>
-      </div>
-      <h2 id="setup-title"></h2>
-      <p id="setup-guide"></p>
-      <fieldset class="timings">
-        <legend>Breathing rhythm</legend>
-        <div class="timing-grid">
+      <div id="setup-options">
+        <div class="preview">
+          <div id="setup-art" aria-hidden="true"></div>
+          <button type="button" id="preview-toggle" aria-label="Stop preview">Preview</button>
+        </div>
+        <h2 id="setup-title" tabindex="-1"></h2>
+        <p id="setup-guide"></p>
+        <fieldset class="timings">
+          <legend>Breathing rhythm</legend>
+          <div class="timing-grid">
+            <div>
+              <label for="inhale">Inhale</label><span id="inhale-value"></span>
+              <input id="inhale" name="inhale" type="range" min="1" max="30">
+            </div>
+            <div data-hold>
+              <label for="hold-in">Hold<span class="sr-only"> after inhale</span></label><span id="holdIn-value"></span>
+              <input id="hold-in" name="holdIn" type="range" min="1" max="15">
+            </div>
+            <div>
+              <label for="exhale" id="exhale-label">Exhale</label><span id="exhale-value"></span>
+              <input id="exhale" aria-describedby="timing-hint" name="exhale" type="range" min="1" max="30">
+            </div>
+            <div data-hold>
+              <label for="hold-out">Hold<span class="sr-only"> after exhale</span></label><span id="holdOut-value"></span>
+              <input id="hold-out" name="holdOut" type="range" min="1" max="15">
+            </div>
+          </div>
+          <input name="rhythm" type="range" aria-label="Seconds per phase" min="1" max="30">
+          <label class="check" id="link-option"><input type="checkbox" name="linked"> Keep all timings equal</label>
+          <p id="timing-hint" hidden></p>
+        </fieldset>
+        <fieldset class="lengths">
+          <legend>Session length</legend>
           <div>
-            <label for="inhale">Inhale</label><span id="inhale-value"></span>
-            <input id="inhale" name="inhale" type="range" min="1" max="30">
+            <label><input type="radio" name="minutes" value="0" checked><span>Open</span></label>
+            <label><input type="radio" name="minutes" value="3"><span>3 min</span></label>
+            <label><input type="radio" name="minutes" value="5"><span>5 min</span></label>
+            <label><input type="radio" name="minutes" value="10"><span>10 min</span></label>
           </div>
-          <div data-hold>
-            <label for="hold-in">Hold<span class="sr-only"> after inhale</span></label><span id="holdIn-value"></span>
-            <input id="hold-in" name="holdIn" type="range" min="1" max="15">
-          </div>
-          <div>
-            <label for="exhale" id="exhale-label">Exhale</label><span id="exhale-value"></span>
-            <input id="exhale" name="exhale" type="range" min="1" max="30">
-          </div>
-          <div data-hold>
-            <label for="hold-out">Hold<span class="sr-only"> after exhale</span></label><span id="holdOut-value"></span>
-            <input id="hold-out" name="holdOut" type="range" min="1" max="15">
-          </div>
+        </fieldset>
+        <div class="sound-options" role="group" aria-label="Practice sounds">
+          <label class="check" id="cue-option" hidden><input name="cues" type="checkbox"> <span id="cue-label"></span></label>
+          <label class="check" id="sound-option" hidden><input name="sound" type="checkbox"> <span id="sound-label"></span></label>
         </div>
-        <input name="rhythm" type="range" aria-label="Seconds per phase" min="1" max="30">
-        <label class="check" id="link-option"><input type="checkbox" name="linked"> Keep all timings equal</label>
-        <p id="timing-hint" hidden></p>
-      </fieldset>
-      <fieldset class="lengths">
-        <legend>Session length</legend>
-        <div>
-          <label><input type="radio" name="minutes" value="0" checked><span>Open</span></label>
-          <label><input type="radio" name="minutes" value="3"><span>3 min</span></label>
-          <label><input type="radio" name="minutes" value="5"><span>5 min</span></label>
-          <label><input type="radio" name="minutes" value="10"><span>10 min</span></label>
-        </div>
-      </fieldset>
-      <div class="sound-options" role="group" aria-label="Practice sounds">
-        <label class="check" id="cue-option" hidden><input name="cues" type="checkbox"> <span id="cue-label"></span></label>
-        <label class="check" id="sound-option" hidden><input name="sound" type="checkbox"> <span id="sound-label"></span></label>
+        <label class="setup-volume" id="setup-volume" hidden>Volume
+          <input name="volume" type="range" min="0" max="100" value="20">
+        </label>
+        <details class="more-settings" id="more-settings">
+          <summary>More settings</summary>
+          <label class="check" id="spoken-option"><input name="spoken" type="checkbox"> Spoken breathing cues</label>
+          <label class="check" id="wake-option"><input name="keepAwake" type="checkbox"> Keep screen awake</label>
+          <div class="settings-tools">
+            <button type="button" id="copy-timing">Copy timing link</button>
+            <button type="button" id="reset-settings">Reset defaults</button>
+          </div>
+          <p class="copy-status" id="copy-status" role="status"></p>
+          <input id="share-link" type="url" aria-label="Practice timing link" readonly hidden>
+        </details>
       </div>
-      <label class="setup-volume" id="setup-volume" hidden>Volume
-        <input name="volume" type="range" min="0" max="100" value="20">
-      </label>
-      <details class="more-settings" id="more-settings">
-        <summary>More settings</summary>
-        <label class="check" id="spoken-option"><input name="spoken" type="checkbox"> Spoken breathing cues</label>
-        <label class="check" id="wake-option"><input name="keepAwake" type="checkbox"> Keep screen awake</label>
-        <div class="settings-tools">
-          <button type="button" id="copy-timing">Copy timing link</button>
-          <button type="button" id="reset-settings">Reset defaults</button>
-        </div>
-        <p class="copy-status" id="copy-status" role="status"></p>
-        <input id="share-link" type="url" aria-label="Practice timing link" readonly hidden>
-      </details>
       <div class="dialog-actions">
         <button type="button" class="button secondary" id="cancel-setup">Cancel</button>
         <button type="submit" class="button primary" id="submit-setup">Start session</button>

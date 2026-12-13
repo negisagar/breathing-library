@@ -13,11 +13,12 @@ function scene() {
     querySelector: selector => selector === '.quilt-crest' ? crest : light,
     getElementById: id => ({ setAttribute: (_, value) => { values[id] = value; } })
   };
-  const source = ['catalog.js', 'timeline.js', 'scenes/belly.js']
+  let loads = 0;
+  const source = ['catalog.js', 'timeline.js', 'scenes/kitten.js', 'scenes/belly.js']
     .map(file => readFileSync(path.join(__dirname, '../docs', file), 'utf8')).join('\n');
   const { practices, createTimeline, phaseAt, breathFullness, kittenGesture, drawBelly } =
-    vm.runInNewContext(source + '\n({ practices, createTimeline, phaseAt, breathFullness, kittenGesture, drawBelly })',
-      { document, reducedMotion, createKittenPlayer: () => null });
+    vm.runInNewContext(source + '\ncreateKittenPlayer = playerStub; ({ practices, createTimeline, phaseAt, breathFullness, kittenGesture, drawBelly })',
+      { document, reducedMotion, playerStub() { loads++; return () => null; } });
 
   function rhythm(inhale, exhale) {
     const timing = createTimeline(practices.belly, { inhale, exhale });
@@ -29,8 +30,20 @@ function scene() {
       return { ...values, lift: parseFloat(crest.style.translate.split(' ')[1]) };
     };
   }
-  return { rhythm, kittenGesture };
+  return { rhythm, kittenGesture, drawBelly, loads: () => loads };
 }
+
+test('only load kitten clips for a full session or a preview long enough to show a yawn', () => {
+  const short = scene();
+  short.drawBelly({ elapsed: 0, fullness: 0, previewDuration: 6000 });
+  assert.equal(short.loads(), 0);
+  short.drawBelly({ elapsed: -3000, fullness: 0 });
+  assert.equal(short.loads(), 1);
+  const long = scene();
+  long.drawBelly({ elapsed: 0, fullness: 0, previewDuration: 7000 });
+  long.drawBelly({ elapsed: 500, fullness: .1, previewDuration: 7000 });
+  assert.equal(long.loads(), 1);
+});
 
 test('the quilt and flank rise and settle over both full phases', () => {
   const { rhythm } = scene();

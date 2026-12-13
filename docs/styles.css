@@ -54,7 +54,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid #e0f0bc; outline-offset: 4px; }
 .shell { width: min(1160px, calc(100% - 80px)); margin-inline: auto; }
 
-.session-heading h1, dialog h2 {
+dialog h2 {
   font-family: var(--display);
   font-weight: 400;
   line-height: .98;
@@ -98,19 +98,33 @@ button { cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 html:has(dialog[open]) { overflow: hidden; }
 dialog {
-  --gutter: clamp(1rem, 4vw, 1.45rem);
+  --gutter: clamp(16px, 4vw, 23px);
+  container-type: inline-size;
+  margin: auto;
   width: min(484px, calc(100% - 22px));
+  max-width: calc(100% - 22px);
   max-height: calc(100dvh - 22px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #698676 transparent;
+  overflow: hidden;
   border: 1px solid #6c846d;
-  border-radius: 1.35rem;
-  padding: 0 var(--gutter);
+  border-radius: min(1.35rem, 22px);
+  padding: 0;
   background: var(--dialog);
   color: var(--ink);
   box-shadow: 0 28px 80px #040c09a6;
+}
+/* Only the options scroll. A focused control can never slide under the buttons. */
+#setup-form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+}
+#setup-options {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: .65rem;
+  scrollbar-width: thin;
+  scrollbar-color: #698676 transparent;
+  padding: 0 var(--gutter) .5rem;
 }
 dialog[open] { animation: setup-in .27s var(--ease-out) both; }
 @keyframes setup-in { from { opacity: 0; transform: translateY(6px) scale(.99); } }
@@ -125,7 +139,7 @@ dialog h2 { font-size: clamp(2rem, 7vw, 2.6rem); margin: .76rem 0 .34rem; }
   display: flex;
   align-items: center;
   gap: .42rem;
-  min-height: 34px;
+  min-height: 40px;
   padding: 0 .75rem;
   color: var(--ink);
   border: 1px solid #ffffff38;
@@ -150,7 +164,7 @@ dialog input[type=range] { margin: 0; width: 100%; min-width: 0; height: 44px; c
 @media (forced-colors: none) {
   .timings input[type=range] {
     appearance: none;
-    background: linear-gradient(to right, var(--sage) var(--filled), #52675d var(--filled)) center / 100% 5px no-repeat;
+    background: linear-gradient(to right, var(--sage) var(--filled), #748a7e var(--filled)) center / 100% 5px no-repeat;
   }
   .timings input[type=range]::-webkit-slider-thumb {
     appearance: none;
@@ -200,14 +214,13 @@ input[type="number"] {
 input[type="checkbox"] { accent-color: var(--sage); }
 .check { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
 .sound-options { display: flex; flex-wrap: wrap; column-gap: 1rem; margin-top: .3rem; }
-.sound-options .check { flex: 1 0 max-content; }
+.sound-options .check { flex: 1 1 max-content; min-width: 0; }
+dialog .check input { flex: none; }
 .dialog-actions, .transport-actions { display: flex; justify-content: end; flex-wrap: wrap; gap: .58rem; margin-top: 1rem; }
 
 .dialog-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  padding: .8rem 0 1rem;
+  flex: none;
+  padding: .8rem var(--gutter) 1rem;
   background: var(--dialog);
   border-top: 1px solid var(--border);
   margin-top: 0;
@@ -218,7 +231,21 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
 @media (max-height: 680px) {
   dialog h2 { margin-top: .5rem; font-size: 2rem; }
   .timings, .lengths { margin-top: .55rem; }
-  .dialog-actions { padding: .5rem 0; }
+  .dialog-actions { padding-block: .5rem; }
+}
+
+/* Large type can need a single column even on a wide device. */
+@container (width < 19rem) {
+  #setup-options { overflow-wrap: anywhere; }
+  .timing-grid { grid-template-columns: 1fr; }
+  .timings:has([name=linked]:checked) .timing-grid,
+  .lengths div { display: grid; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .dialog-actions { display: grid; grid-template-columns: 2fr 3fr; gap: 6px; padding-block: 8px; }
+  .dialog-actions .button { font-size: min(.91rem, 9cqw); min-width: 0; padding: 6px 3px; overflow-wrap: anywhere; }
+  #preview-toggle { padding: 0; gap: 0; font-size: 0; min-width: 44px; justify-content: center; }
+  #preview-toggle::before { width: 11px; height: 11px; }
+  #setup-art #stage-message { font-size: min(1.1rem, 6cqw); }
+  #setup-art .stage[data-shape=belly] #stage-message { font-size: min(1.12rem, 6cqw); }
 }
 
 .session {
@@ -275,7 +302,7 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
   .session { padding-block: .5rem; }
   #session-title { font-size: 1.45rem; }
   .session .session-audio { position: absolute; bottom: .55rem; right: .9rem; margin: 0; }
-  .session-audio label { display: none; }
+  .session-audio label { position: absolute; clip-path: inset(50%); }
   .session .session-audio input { width: min(13vw, 110px); }
   .session:has(.session-audio:not([hidden])) .transport-actions { align-self: start; }
 }
@@ -433,11 +460,12 @@ dialog input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color
   .session .stage[data-shape=nostril] .phase-display { top: 75%; }
 }
 .session-audio { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; color: var(--muted); font-size: .88rem; }
-.session-audio input { width: min(9rem, 40%); }
-.session-audio .button[aria-pressed="true"] { border-color: var(--sage); color: var(--sage); }
+.session-audio input { width: min(9rem, 40%); height: 40px; }
+.session-audio:has(#retry-audio:not([hidden])) > :not(#retry-audio) { display: none; }
+.session-audio .button[data-muted="true"] { border-color: var(--sage); color: var(--sage); }
 .setup-volume { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; color: var(--muted); }
 .more-settings { margin-top: .65rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .88rem; }
-.more-settings summary { padding: .65rem 0; cursor: pointer; color: var(--sage); }
+.more-settings summary { min-height: 44px; padding: .65rem 0; cursor: pointer; color: var(--sage); }
 .more-settings .check { display: flex; width: fit-content; min-height: 40px; }
 #share-link {
   min-height: 44px;

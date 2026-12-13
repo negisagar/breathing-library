@@ -54,10 +54,51 @@ class MockAudioContext {
   }
 }
 
-function loadEngine() {
+function loadEngine(timers = {}) {
   const source = fs.readFileSync(path.join(__dirname, '../docs/practice-audio.js'), 'utf8');
-  return vm.runInNewContext(source + '\n({ BreathingAudioEngine, buildBreathEnvelope });', { AudioContext: MockAudioContext });
+  return vm.runInNewContext(source + '\n({ BreathingAudioEngine, buildBreathEnvelope });', { AudioContext: MockAudioContext, ...timers });
 }
+
+function audioWithTimers(Context = MockAudioContext) {
+  const pending = new Map();
+  const { BreathingAudioEngine } = loadEngine({
+    setTimeout(callback, delay) { pending.set(delay, callback); return delay; },
+    clearTimeout(id) { pending.delete(id); }
+  });
+  return { audio: new BreathingAudioEngine(Context), pending };
+}
+
+test('pausing lets the sound fade before suspension and quick resumes cancel the timer', async () => {
+  const { audio, pending } = audioWithTimers();
+  await audio.unlock();
+  const context = audio.context;
+  context.suspend = async () => { context.state = 'suspended'; };
+  audio.stop();
+  assert.ok(pending.has(350));
+  assert.equal(audio.running, true);
+  await audio.unlock();
+  assert.equal(pending.size, 0);
+  audio.stop();
+  pending.get(350)();
+  assert.equal(audio.running, false);
+  await audio.unlock();
+  assert.equal(audio.running, true);
+  assert.equal(audio.context, context);
+});
+
+test('a stalled audio device times out and can be retried', async () => {
+  class BlockedContext extends MockAudioContext {
+    resume() { return new Promise(() => {}); }
+  }
+  const { audio, pending } = audioWithTimers(BlockedContext);
+  const attempt = audio.unlock();
+  pending.get(2500)();
+  await assert.rejects(attempt, /timed out/);
+  assert.equal(pending.size, 0);
+  audio.context.resume = MockAudioContext.prototype.resume;
+  await audio.unlock();
+  assert.equal(audio.running, true);
+});
 
 test('baseline gain is normalized, duration independent and zero at both edges', () => {
   const { buildBreathEnvelope } = loadEngine();

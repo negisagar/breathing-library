@@ -59,7 +59,7 @@ function elapsedAt(current, now = performance.now()) {
 
 function stopSessionAudio(immediate = false) {
   audioGeneration++;
-  clearInterval(audioTimer);
+  clearTimeout(audioTimer);
   audioTimer = undefined;
   if (session?.settings.spoken) speech?.cancel();
   ambience.stopKitten();
@@ -67,18 +67,24 @@ function stopSessionAudio(immediate = false) {
   if (session) session.audioOrigin = undefined;
 }
 
-function scheduleAudio(current) {
+// Wake just before the next phase and schedule its exact start on the
+// audio clock. A late callback resumes at the elapsed offset.
+function scheduleAudio(current, generation) {
+  if (generation !== audioGeneration || !practiceAudio.running) return;
   const elapsed = elapsedAt(current);
-  const horizon = elapsed + 125;
+  const cursor = Math.max(0, elapsed, current.audioCursor);
   const finish = completionAt(current);
-  // Move strictly forward from each phase end, including across a queued timing change.
-  let cursor = Math.max(0, elapsed, current.audioCursor);
-  while (cursor <= horizon && cursor < finish) {
+  if (cursor >= finish) return;
+  const lead = 125;
+  if (cursor <= elapsed + lead) {
     const { phase, start, end } = phaseAt(current, cursor);
     ambience.phase(practiceAudio, current.practice, phase,
       current.audioOrigin + cursor / 1000, (cursor - start) / 1000, current.settings.cues);
-    cursor = end;
     current.audioCursor = end;
+  }
+  const next = Math.max(0, current.audioCursor);
+  if (next < finish) {
+    audioTimer = setTimeout(() => scheduleAudio(current, generation), Math.max(8, next - elapsed - lead));
   }
 }
 
@@ -96,22 +102,23 @@ async function startSessionAudio(current) {
     practiceAudio.setMuted(current.muted);
     ambience.start(practiceAudio, track, current.practice.shape, (elapsed + countdownMs) / 1000,
       (completionAt(current) - elapsed) / 1000);
-    scheduleAudio(current);
-    audioTimer = setInterval(() => {
-      if (generation === audioGeneration && practiceAudio.running) scheduleAudio(current);
-    }, 25);
+    // The lake loops at a constant gain. Kitten effects follow painted frames.
+    if (current.practice.shape !== 'tide' && (track?.bed || current.practice.shape !== 'belly')) {
+      scheduleAudio(current, generation);
+    }
   } catch {
     if (generation !== audioGeneration || session !== current) return;
     current.origin = performance.now() - elapsedAt(current);
     stopSessionAudio(true);
     retryAudio.hidden = false;
+    showControls();
   }
 }
 
 function syncAudioControls() {
   get('session-audio').hidden = !session.settings.sound && !session.settings.spoken;
   sessionVolume.value = Math.round(session.settings.volume * 100);
-  muteButton.setAttribute('aria-pressed', session.muted);
+  syncMuteButton();
   retryAudio.hidden = true;
 }
 
@@ -183,6 +190,7 @@ function leaveSession() {
 }
 
 function handleRoute() {
+  const returning = session || dialog.open;
   const { id, query } = practiceRoute(location.hash);
   if (session?.id === id && !query.size) return;
   if (session) leaveSession();
@@ -193,8 +201,17 @@ function handleRoute() {
     openSetup(id, query);
   } else {
     if (dialog.open) dialog.close('navigation');
-    if (id === 'practice-library') get(id).scrollIntoView();
+    if (id === 'practice-library') {
+      if (returning) focusPractice();
+      else get(id).scrollIntoView();
+    }
   }
+}
+
+function focusPractice() {
+  const card = library.querySelector('.practice-card[href="#' + selected + '"]');
+  card?.focus({ preventScroll: true });
+  card?.scrollIntoView({ block: 'nearest' });
 }
 
 const renderers = {
@@ -402,8 +419,7 @@ dialog.addEventListener('close', () => {
   }
   if (practiceRoute(location.hash).id !== selected) return;
   history.replaceState(null, '', '#practice-library');
-  handleRoute();
-  document.querySelector('.practice-card[href="#' + selected + '"]')?.focus({ preventScroll: true });
+  if (!document.activeElement?.matches('.practice-card')) focusPractice();
 });
 
 playPause.addEventListener('click', () => {
@@ -412,10 +428,15 @@ playPause.addEventListener('click', () => {
   else startSession(session.id, session.settings);
 });
 
+function syncMuteButton() {
+  muteButton.dataset.muted = session.muted;
+  writeText(muteButton, session.muted ? 'Unmute' : 'Mute');
+}
+
 function toggleMute() {
   session.muted = !session.muted;
   session.settings.muted = session.muted;
-  muteButton.setAttribute('aria-pressed', session.muted);
+  syncMuteButton();
   if (session.muted && session.settings.spoken) speech?.cancel();
   practiceAudio.setMuted(session.muted);
   persistSettings(session.id, session.settings);

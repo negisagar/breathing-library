@@ -70,7 +70,9 @@ function plantPines(canvas) {
         flex: (8 + random() * 6) * radians, tile: Math.floor(random() * count)
       };
     });
-    return { x, y, stem, twigs, flex: (5 + random() * 2) * radians };
+    // Bound all rotations by the branch length plus the longest twig.
+    const reach = Math.hypot(dx, dy) + 144;
+    return { x, y, reach, stem, twigs, flex: (5 + random() * 2) * radians };
   });
 
   let bend, envelope, time;
@@ -92,6 +94,10 @@ function plantPines(canvas) {
     ctx.globalAlpha = .86;
     ctx.fillStyle = '#231d16';
     for (const branch of branches) {
+      // Tall portrait crops often leave most of the original forest offscreen.
+      if (left + (branch.x + branch.reach) * scale < 0 ||
+          left + (branch.x - branch.reach) * scale > width ||
+          top + (branch.y + branch.reach) * scale < 0) continue;
       ctx.save();
       ctx.translate(branch.x, branch.y);
       ctx.rotate(-branch.flex * wind(branch.x / 146));

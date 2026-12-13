@@ -5,6 +5,13 @@
   const toggle = document.getElementById('theme-toggle');
 
   function applyTheme(dusk) {
+    // Leave the alternate picture out of the initial page requests.
+    const template = document.getElementById('dusk-view');
+    if (dusk && template) {
+      const picture = template.content.querySelector('picture');
+      picture.querySelector('img').addEventListener('load', () => picture.classList.add('ready'), { once: true });
+      template.replaceWith(picture);
+    }
     root.dataset.theme = dusk ? 'dusk' : 'dawn';
     document.getElementById('theme-color').content = dusk ? '#111a24' : '#101c18';
     toggle.setAttribute('aria-label', dusk ? 'Switch to dawn' : 'Switch to dusk');
