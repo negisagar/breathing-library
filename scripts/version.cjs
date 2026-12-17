@@ -15,7 +15,7 @@ function generate() {
       return '"./' + url + '"';
     });
   for (const file of fs.readdirSync(path.join(root, 'assets')).sort()) {
-    if (!file.endsWith('.txt') && file !== 'og-image.png') files.push('assets/' + file);
+    if (!file.endsWith('.txt') && !['og-image.png', 'og-image.jpg'].includes(file)) files.push('assets/' + file);
   }
   const manifest = files.map(file => [file, hash(file === 'index.html' ? html : read(file.split('?')[0]))]);
   const revision = hash(JSON.stringify(manifest));

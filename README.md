@@ -66,7 +66,7 @@ Physical testing on iOS and Android, including built-in speakers, headphones, an
 
 The library takes inspiration from MengTo's [Sylva field guide](https://github.com/MengTo/Skills/tree/main/agent-skills/web-design/sylva-field-guide-layout), [Moss Glass Controls](https://github.com/MengTo/Skills/tree/main/agent-skills/ui/moss-glass-controls), and [Animation Systems](https://github.com/MengTo/Skills/tree/main/agent-skills/web-design/animation-systems). The site uses its own CSS and JavaScript for the layouts and motion. The self-hosted fonts are [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif).
 
-The original [dawn illustration](docs/assets/manali-dawn.webp), [dusk variant](docs/assets/manali-dusk.webp), and five practice card backgrounds were created with built-in ImageGen. A [social preview](docs/assets/og-image.png) uses the dawn illustration.
+The original [dawn illustration](docs/assets/manali-dawn.webp), [dusk variant](docs/assets/manali-dusk.webp), and five practice card backgrounds were created with built-in ImageGen. A [social preview](docs/assets/og-image.jpg) uses the dawn illustration, with a high-quality JPEG sized for WhatsApp and X. The [original PNG](docs/assets/og-image.png) is retained.
 
 <details>
 <summary>ImageGen prompt</summary>
